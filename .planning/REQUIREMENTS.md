@@ -11,7 +11,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [ ] **INPT-01**: User can upload a resume as PDF and have it parsed into structured data
 - [ ] **INPT-02**: User can paste or type a target job description
-- [ ] **INPT-03**: User can create and manage a full experience bank (projects, jobs, skills, certifications, education)
+- [x] **INPT-03**: User can create and manage a full experience bank (projects, jobs, skills, certifications, education)
 
 ### AI Tailoring
 

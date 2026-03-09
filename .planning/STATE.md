@@ -2,23 +2,23 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: Phase 2 -- Visual Editor
-current_plan: 02-05 (checkpoint pending)
-status: unknown
-stopped_at: Plan 02-05 tasks 1-3 complete; awaiting human verification (Task 4)
-last_updated: "2026-03-09T17:47:35.625Z"
+current_phase: Phase 3 -- PDF Ingestion & Experience Bank
+current_plan: 03-02 (complete)
+status: in_progress
+stopped_at: Plans 03-01 and 03-02 complete
+last_updated: "2026-03-09T18:44:45Z"
 progress:
   total_phases: 5
   completed_phases: 2
-  total_plans: 9
-  completed_plans: 9
+  total_plans: 14
+  completed_plans: 11
 ---
 
 # Project State: ResumeForge
 
 **Last updated:** 2026-03-09
-**Current phase:** Phase 2 -- Visual Editor
-**Current plan:** 02-05 (checkpoint pending)
+**Current phase:** Phase 3 -- PDF Ingestion & Experience Bank
+**Current plan:** 03-01 (complete)
 **Overall status:** In progress
 
 ## Phase Status
@@ -26,8 +26,8 @@ progress:
 | Phase | Name | Status | Progress |
 |-------|------|--------|----------|
 | 1 | Document Model & LaTeX Pipeline | Complete | 100% (4/4 plans) |
-| 2 | Visual Editor | In progress | 100% (5/5 plans, checkpoint pending) |
-| 3 | PDF Ingestion & Experience Bank | Not started | 0% |
+| 2 | Visual Editor | Complete | 100% (5/5 plans) |
+| 3 | PDF Ingestion & Experience Bank | In progress | 20% (1/5 plans) |
 | 4 | AI Tailoring | Not started | 0% |
 | 5 | Analysis & Feedback | Not started | 0% |
 
@@ -38,16 +38,16 @@ progress:
 - Research completed (stack, features, architecture, pitfalls) -- see research/SUMMARY.md
 - Roadmap created with 5 phases covering all 15 requirements
 - **Phase 1 complete:** Document model, LaTeX pipeline, templates, basic form UI, Zustand store
-- **Plan 02-01 complete:** shadcn/ui initialized with 12 components, split-pane EditorLayout with resizable panels, EditorPanel embedding Phase 1 form, PreviewPanel stub, 69 passing tests
-- **Plan 02-02 complete:** useDebouncedCompile hook (800ms debounce, AbortController, blob URL lifecycle), PreviewPanel with iframe PDF rendering, PreviewToolbar with compile status and download, 95 passing tests
-- **Plan 02-03 complete:** 10 section-type-specific form components replacing monolithic ResumeForm, SectionEntryForm dispatcher, collapsible accordion sections, 17 new component tests
-- **Plan 02-04 complete:** @dnd-kit drag-and-drop for sections, entries, and bullets with 3 Zustand reorder actions, 9 TDD tests, 104 total passing tests
-- **Plan 02-05 (tasks 1-3 complete, checkpoint pending):** zundo temporal middleware for undo/redo (50 entries, 500ms throttle), EditorToolbar with keyboard shortcuts, responsive mobile tabbed layout, 127 passing tests
+- **Phase 2 complete:** Visual editor with shadcn/ui, live PDF preview, section forms, drag-and-drop, undo/redo, responsive layout
+- **Plan 03-01 complete:** SQLite database via Drizzle ORM, experience bank types, repository CRUD, Zod validation, REST API (6 endpoints), 32 new tests
 
 ## What Is Next
 
-**Immediate:** Human verification of complete Phase 2 visual editor (Task 4 checkpoint)
-- After approval: Phase 2 complete, proceed to Phase 3 planning
+**Immediate:** Plans 03-02 through 03-05 for PDF ingestion and experience bank UI
+- 03-02 (in parallel): PDF text extraction + Claude parsing
+- 03-03: Upload UI + parse review flow
+- 03-04: Experience bank UI + bank seeding
+- 03-05: LaTeX parsing + end-to-end polish
 
 ## Decisions Made
 
@@ -76,6 +76,10 @@ progress:
 | persist(temporal(store)) middleware order | 2026-03-09 | temporal wraps base for history, persist wraps temporal for localStorage; history excluded from persistence |
 | lodash.throttle at 500ms for undo history | 2026-03-09 | Groups rapid keystrokes into single undo steps; prevents unbounded history during typing |
 | Mobile tabbed toggle layout | 2026-03-09 | Simpler than stacked vertical; editor OR preview on narrow viewports |
+| Raw better-sqlite3 transactions for bulkCreate | 2026-03-09 | Drizzle async transactions incompatible with synchronous better-sqlite3; use native transactions |
+| Database in .data/ directory | 2026-03-09 | Keeps SQLite file organized and gitignored, separate from source |
+| JSON columns for bullets/skills | 2026-03-09 | Avoids over-normalization; full round-trip fidelity with simple schema |
+| getDb() singleton with initDb(':memory:') | 2026-03-09 | Production uses file-based SQLite; tests use in-memory for speed and isolation |
 
 ## Blockers
 
@@ -83,9 +87,9 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Plan 02-05 tasks 1-3 complete; awaiting human verification (Task 4)
-- **Resume with:** Human verifies visual editor at http://localhost:3000, then approve or report issues
+- **Stopped at:** Plan 03-01 complete; 03-02 executing in parallel
+- **Resume with:** Execute plans 03-03 through 03-05
 
 ---
 *State initialized: 2026-03-09*
-*Last plan completed: 02-05 (2026-03-09, checkpoint pending)*
+*Last plan completed: 03-01 (2026-03-09)*
