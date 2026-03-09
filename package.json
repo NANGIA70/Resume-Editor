@@ -11,6 +11,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "escape-latex": "^1.2.0",
     "nanoid": "^5.1.6",
     "next": "16.1.6",
     "react": "19.2.3",
@@ -21,6 +22,7 @@
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
+    "@types/escape-latex": "^0.1.36",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
