@@ -119,12 +119,6 @@ export function EditorToolbar() {
           <TooltipContent>Ctrl+Y (Cmd+Shift+Z on Mac)</TooltipContent>
         </Tooltip>
       </TooltipProvider>
-      <Separator orientation="vertical" className="mx-1 h-5" />
-      <span className="text-xs text-gray-400">
-        {canUndo
-          ? `${pastStates.length} undo${pastStates.length > 1 ? 's' : ''}`
-          : ''}
-      </span>
     </div>
   );
 }
