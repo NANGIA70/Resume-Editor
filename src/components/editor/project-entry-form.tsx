@@ -5,14 +5,31 @@
  *
  * Form for project section entries.
  * Shows project name, URL, dates, technologies (as comma-separated tags), and bullets.
+ * Bullets are reorderable via drag-and-drop.
  */
 
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { useResumeStore } from '@/lib/store/resume-store';
 import type { ResumeSection, ResumeEntry } from '@/types/resume';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
+import { SortableBullet } from './sortable-bullet';
 
 interface ProjectEntryFormProps {
   section: ResumeSection;
@@ -24,6 +41,21 @@ export function ProjectEntryForm({ section, entry }: ProjectEntryFormProps) {
   const addBullet = useResumeStore((s) => s.addBullet);
   const removeBullet = useResumeStore((s) => s.removeBullet);
   const updateBullet = useResumeStore((s) => s.updateBullet);
+  const reorderBullets = useResumeStore((s) => s.reorderBullets);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  function handleBulletDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
+    if (over && active.id !== over.id) {
+      reorderBullets(section.id, entry.id, active.id as string, over.id as string);
+    }
+  }
 
   return (
     <div className="space-y-4">
@@ -84,26 +116,40 @@ export function ProjectEntryForm({ section, entry }: ProjectEntryFormProps) {
         </div>
       </div>
 
-      {/* Bullet Points */}
+      {/* Bullet Points with drag-and-drop reordering */}
       <div className="space-y-2">
         <Label>Description</Label>
-        {entry.bullets.map((bullet) => (
-          <div key={bullet.id} className="flex gap-2">
-            <Textarea
-              className="min-h-[40px] flex-1"
-              value={bullet.text}
-              onChange={(e) => updateBullet(section.id, entry.id, bullet.id, e.target.value)}
-              rows={2}
-            />
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => removeBullet(section.id, entry.id, bullet.id)}
-            >
-              Remove
-            </Button>
-          </div>
-        ))}
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          modifiers={[restrictToVerticalAxis]}
+          onDragEnd={handleBulletDragEnd}
+        >
+          <SortableContext
+            items={entry.bullets.map((b) => b.id)}
+            strategy={verticalListSortingStrategy}
+          >
+            {entry.bullets.map((bullet) => (
+              <SortableBullet key={bullet.id} id={bullet.id}>
+                <div className="flex gap-2">
+                  <Textarea
+                    className="min-h-[40px] flex-1"
+                    value={bullet.text}
+                    onChange={(e) => updateBullet(section.id, entry.id, bullet.id, e.target.value)}
+                    rows={2}
+                  />
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => removeBullet(section.id, entry.id, bullet.id)}
+                  >
+                    Remove
+                  </Button>
+                </div>
+              </SortableBullet>
+            ))}
+          </SortableContext>
+        </DndContext>
         <Button
           variant="outline"
           size="sm"

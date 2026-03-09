@@ -3,15 +3,30 @@
 /**
  * SectionList component
  *
- * Renders all resume sections as collapsible accordion items.
- * Each section header shows the section title and type badge.
- * The section body contains entries rendered via SectionEntryForm,
- * plus add/remove controls for entries and the section itself.
+ * Renders all resume sections as collapsible accordion items with
+ * drag-and-drop reordering via @dnd-kit. Sections can be reordered
+ * by dragging section headers. Entries within each section can also
+ * be reordered via nested DndContext.
  */
 
 import { useState } from 'react';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { useResumeStore } from '@/lib/store/resume-store';
-import type { ResumeSectionType } from '@/types/resume';
+import type { ResumeSection, ResumeSectionType } from '@/types/resume';
 import {
   Accordion,
   AccordionContent,
@@ -22,6 +37,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { SectionEntryForm } from './section-entry-form';
+import { SortableSection } from './sortable-section';
+import { SortableEntry } from './sortable-entry';
 
 const sectionTypes: ResumeSectionType[] = [
   'experience',
@@ -42,76 +59,125 @@ export function SectionList() {
   const removeSection = useResumeStore((s) => s.removeSection);
   const addEntry = useResumeStore((s) => s.addEntry);
   const removeEntry = useResumeStore((s) => s.removeEntry);
+  const reorderSections = useResumeStore((s) => s.reorderSections);
+  const reorderEntries = useResumeStore((s) => s.reorderEntries);
 
   const [newSectionType, setNewSectionType] = useState<ResumeSectionType>('experience');
 
-  return (
-    <div className="space-y-4">
-      <Accordion defaultValue={sections.map((s) => s.id)}>
-        {sections.map((section) => (
-          <AccordionItem key={section.id} value={section.id}>
-            <AccordionTrigger className="hover:no-underline">
-              <div className="flex items-center gap-2">
-                <span className="font-semibold">{section.title}</span>
-                <Badge variant="secondary">{section.type}</Badge>
-              </div>
-            </AccordionTrigger>
-            <AccordionContent>
-              {/* Section title edit */}
-              <div className="mb-4">
-                <Input
-                  value={section.title}
-                  onChange={(e) =>
-                    updateSection(section.id, { title: e.target.value })
-                  }
-                  placeholder="Section title"
-                />
-              </div>
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
 
-              {/* Entries */}
-              <div className="space-y-4">
-                {section.entries.map((entry) => (
-                  <div
-                    key={entry.id}
-                    className="rounded-lg border bg-muted/30 p-4"
-                  >
-                    <SectionEntryForm section={section} entry={entry} />
-                    <div className="mt-3 flex justify-end">
+  function handleSectionDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
+    if (over && active.id !== over.id) {
+      reorderSections(active.id as string, over.id as string);
+    }
+  }
+
+  function handleEntryDragEnd(section: ResumeSection) {
+    return (event: DragEndEvent) => {
+      const { active, over } = event;
+      if (over && active.id !== over.id) {
+        reorderEntries(section.id, active.id as string, over.id as string);
+      }
+    };
+  }
+
+  const sectionIds = sections.map((s) => s.id);
+
+  return (
+    <div className="space-y-4 pl-6">
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        modifiers={[restrictToVerticalAxis]}
+        onDragEnd={handleSectionDragEnd}
+      >
+        <SortableContext items={sectionIds} strategy={verticalListSortingStrategy}>
+          <Accordion multiple defaultValue={sectionIds}>
+            {sections.map((section) => (
+              <SortableSection key={section.id} id={section.id}>
+                <AccordionItem value={section.id}>
+                  <AccordionTrigger className="hover:no-underline">
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold">{section.title}</span>
+                      <Badge variant="secondary">{section.type}</Badge>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    {/* Section title edit */}
+                    <div className="mb-4">
+                      <Input
+                        value={section.title}
+                        onChange={(e) =>
+                          updateSection(section.id, { title: e.target.value })
+                        }
+                        placeholder="Section title"
+                      />
+                    </div>
+
+                    {/* Entries with nested DndContext for entry reordering */}
+                    <DndContext
+                      sensors={sensors}
+                      collisionDetection={closestCenter}
+                      modifiers={[restrictToVerticalAxis]}
+                      onDragEnd={handleEntryDragEnd(section)}
+                    >
+                      <SortableContext
+                        items={section.entries.map((e) => e.id)}
+                        strategy={verticalListSortingStrategy}
+                      >
+                        <div className="space-y-4 pl-5">
+                          {section.entries.map((entry) => (
+                            <SortableEntry key={entry.id} id={entry.id}>
+                              <div className="rounded-lg border bg-muted/30 p-4">
+                                <SectionEntryForm section={section} entry={entry} />
+                                <div className="mt-3 flex justify-end">
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="text-destructive"
+                                    onClick={() => removeEntry(section.id, entry.id)}
+                                  >
+                                    Remove Entry
+                                  </Button>
+                                </div>
+                              </div>
+                            </SortableEntry>
+                          ))}
+                        </div>
+                      </SortableContext>
+                    </DndContext>
+
+                    {/* Section controls */}
+                    <div className="mt-4 flex gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => addEntry(section.id)}
+                      >
+                        + Add Entry
+                      </Button>
                       <Button
                         variant="ghost"
                         size="sm"
                         className="text-destructive"
-                        onClick={() => removeEntry(section.id, entry.id)}
+                        onClick={() => removeSection(section.id)}
                       >
-                        Remove Entry
+                        Remove Section
                       </Button>
                     </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Section controls */}
-              <div className="mt-4 flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => addEntry(section.id)}
-                >
-                  + Add Entry
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-destructive"
-                  onClick={() => removeSection(section.id)}
-                >
-                  Remove Section
-                </Button>
-              </div>
-            </AccordionContent>
-          </AccordionItem>
-        ))}
-      </Accordion>
+                  </AccordionContent>
+                </AccordionItem>
+              </SortableSection>
+            ))}
+          </Accordion>
+        </SortableContext>
+      </DndContext>
 
       {/* Add Section control */}
       <div className="flex items-center gap-2">
