@@ -39,6 +39,14 @@ vi.stubGlobal('URL', {
 // Import AFTER mocks are in place
 import { useDebouncedCompile } from '@/hooks/use-debounced-compile';
 
+/** Helper to flush all pending microtasks (promises) */
+function flushMicrotasks(): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, 0);
+    vi.advanceTimersByTime(0);
+  });
+}
+
 describe('useDebouncedCompile', () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -84,9 +92,10 @@ describe('useDebouncedCompile', () => {
 
     renderHook(() => useDebouncedCompile(mockDocument));
 
-    // Advance past debounce
+    // Advance past debounce and flush microtasks
     await act(async () => {
       vi.advanceTimersByTime(800);
+      await flushMicrotasks();
     });
 
     expect(mockFetch).toHaveBeenCalledTimes(1);
@@ -117,6 +126,7 @@ describe('useDebouncedCompile', () => {
     // Wait for debounce to fire from last edit
     await act(async () => {
       vi.advanceTimersByTime(800);
+      await flushMicrotasks();
     });
 
     // Only ONE fetch call, not three
@@ -124,19 +134,16 @@ describe('useDebouncedCompile', () => {
   });
 
   it('aborts in-flight requests when a new edit arrives during compilation', async () => {
-    const abortSpy = vi.fn();
-    const originalAbortController = globalThis.AbortController;
+    // Track abort calls via the signal
+    const abortedSignals: AbortSignal[] = [];
 
-    // Track AbortController instances
-    const mockAbortController = vi.fn().mockImplementation(() => {
-      const controller = new originalAbortController();
-      vi.spyOn(controller, 'abort').mockImplementation(abortSpy);
-      return controller;
+    // First fetch captures the signal and hangs
+    mockFetch.mockImplementation((_url: string, init: RequestInit) => {
+      if (init?.signal) {
+        abortedSignals.push(init.signal);
+      }
+      return new Promise(() => {}); // hangs forever
     });
-    vi.stubGlobal('AbortController', mockAbortController);
-
-    // First fetch hangs (never resolves)
-    mockFetch.mockImplementation(() => new Promise(() => {}));
 
     const { rerender } = renderHook(
       ({ doc }) => useDebouncedCompile(doc),
@@ -146,19 +153,22 @@ describe('useDebouncedCompile', () => {
     // Trigger first compilation
     await act(async () => {
       vi.advanceTimersByTime(800);
+      await flushMicrotasks();
     });
     expect(mockFetch).toHaveBeenCalledTimes(1);
+    const firstSignal = abortedSignals[0];
+    expect(firstSignal.aborted).toBe(false);
 
     // New edit arrives -- should abort the in-flight request
     rerender({ doc: { ...mockDocument, updatedAt: '2026-01-01T00:00:01Z' } });
     await act(async () => {
       vi.advanceTimersByTime(800);
+      await flushMicrotasks();
     });
 
-    expect(abortSpy).toHaveBeenCalled();
-
-    // Restore
-    vi.stubGlobal('AbortController', originalAbortController);
+    // The first request's signal should now be aborted
+    expect(firstSignal.aborted).toBe(true);
+    expect(mockFetch).toHaveBeenCalledTimes(2);
   });
 
   it('creates a blob URL on success and revokes the previous one', async () => {
@@ -176,8 +186,9 @@ describe('useDebouncedCompile', () => {
     // First compilation
     await act(async () => {
       vi.advanceTimersByTime(800);
-      // Let microtasks resolve (fetch, blob, state updates)
-      await vi.runAllTimersAsync();
+      await flushMicrotasks();
+      await flushMicrotasks();
+      await flushMicrotasks();
     });
 
     expect(result.current.pdfUrl).toBe('blob:first-url');
@@ -187,7 +198,9 @@ describe('useDebouncedCompile', () => {
     rerender({ doc: { ...mockDocument, updatedAt: '2026-01-01T00:00:01Z' } });
     await act(async () => {
       vi.advanceTimersByTime(800);
-      await vi.runAllTimersAsync();
+      await flushMicrotasks();
+      await flushMicrotasks();
+      await flushMicrotasks();
     });
 
     expect(result.current.pdfUrl).toBe('blob:second-url');
@@ -201,7 +214,9 @@ describe('useDebouncedCompile', () => {
 
     await act(async () => {
       vi.advanceTimersByTime(800);
-      await vi.runAllTimersAsync();
+      await flushMicrotasks();
+      await flushMicrotasks();
+      await flushMicrotasks();
     });
 
     expect(result.current.error).toBe('LaTeX compilation failed');
@@ -218,7 +233,8 @@ describe('useDebouncedCompile', () => {
 
     await act(async () => {
       vi.advanceTimersByTime(800);
-      await vi.runAllTimersAsync();
+      await flushMicrotasks();
+      await flushMicrotasks();
     });
 
     expect(result.current.error).toBeNull();
@@ -232,6 +248,7 @@ describe('useDebouncedCompile', () => {
     // Start compilation
     await act(async () => {
       vi.advanceTimersByTime(800);
+      await flushMicrotasks();
     });
 
     expect(mockFetch).toHaveBeenCalledTimes(1);
@@ -239,15 +256,11 @@ describe('useDebouncedCompile', () => {
     // Unmount should clean up
     unmount();
 
-    // Revoke any blob URLs
-    // If a URL was created, it should be revoked on unmount
-    // The main assertion is that no errors are thrown during cleanup
-    // and that pending timers don't cause issues
-    await act(async () => {
+    // Verify no additional fetch calls happen after unmount
+    act(() => {
       vi.advanceTimersByTime(1600);
     });
 
-    // No additional fetch calls after unmount
     expect(mockFetch).toHaveBeenCalledTimes(1);
   });
 });
