@@ -28,7 +28,12 @@ export function getAnthropicClient(): Anthropic {
     );
   }
 
-  cachedClient = new Anthropic({ apiKey });
+  cachedClient = new Anthropic({
+    apiKey,
+    // Explicitly use the Anthropic API directly, ignoring any proxy
+    // env vars (e.g. ANTHROPIC_BASE_URL) that may be set in the shell
+    baseURL: 'https://api.anthropic.com',
+  });
   return cachedClient;
 }
 

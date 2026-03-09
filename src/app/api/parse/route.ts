@@ -109,22 +109,19 @@ export async function POST(request: Request) {
   // 8. Send to Claude for structured parsing
   try {
     const client = getAnthropicClient();
+
+    const schemaPrompt = `\n\nYou MUST respond with valid JSON matching this schema exactly:\n${JSON.stringify(resumeParseJsonSchema, null, 2)}\n\nRespond with ONLY the JSON object, no additional text.`;
+
     const response = await client.messages.create({
       model: 'claude-sonnet-4-20250514',
       max_tokens: 8192,
-      system: RESUME_PARSE_SYSTEM_PROMPT,
+      system: RESUME_PARSE_SYSTEM_PROMPT + schemaPrompt,
       messages: [
         {
           role: 'user',
           content: normalizedText,
         },
       ],
-      output_config: {
-        format: {
-          type: 'json_schema',
-          schema: resumeParseJsonSchema,
-        },
-      },
     });
 
     // 9. Parse Claude's response
@@ -136,16 +133,25 @@ export async function POST(request: Request) {
       );
     }
 
-    const parsedResult: ClaudeParseResult = JSON.parse(textBlock.text);
+    // Extract JSON from response (Claude may wrap in markdown code blocks)
+    let jsonText = textBlock.text.trim();
+    const jsonMatch = jsonText.match(/```(?:json)?\s*([\s\S]*?)```/);
+    if (jsonMatch) {
+      jsonText = jsonMatch[1].trim();
+    }
+
+    const parsedResult: ClaudeParseResult = JSON.parse(jsonText);
 
     // 10. Enrich and return
     const resumeDocument = enrichParseResult(parsedResult);
     return NextResponse.json(resumeDocument, { status: 200 });
-  } catch {
+  } catch (err) {
+    console.error('Parse API error:', err);
+    const message = err instanceof Error ? err.message : 'Unknown error';
     return NextResponse.json(
       {
-        error:
-          'Resume parsing temporarily unavailable. Please try again later.',
+        error: 'Resume parsing failed. Please try again later.',
+        details: message,
       },
       { status: 502 }
     );
