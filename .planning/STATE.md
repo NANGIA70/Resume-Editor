@@ -18,7 +18,7 @@ progress:
 
 **Last updated:** 2026-03-09
 **Current phase:** Phase 3 -- PDF Ingestion & Experience Bank
-**Current plan:** 03-01 (complete)
+**Current plan:** 03-02 (complete)
 **Overall status:** In progress
 
 ## Phase Status
@@ -27,7 +27,7 @@ progress:
 |-------|------|--------|----------|
 | 1 | Document Model & LaTeX Pipeline | Complete | 100% (4/4 plans) |
 | 2 | Visual Editor | Complete | 100% (5/5 plans) |
-| 3 | PDF Ingestion & Experience Bank | In progress | 20% (1/5 plans) |
+| 3 | PDF Ingestion & Experience Bank | In progress | 40% (2/5 plans) |
 | 4 | AI Tailoring | Not started | 0% |
 | 5 | Analysis & Feedback | Not started | 0% |
 
@@ -40,11 +40,11 @@ progress:
 - **Phase 1 complete:** Document model, LaTeX pipeline, templates, basic form UI, Zustand store
 - **Phase 2 complete:** Visual editor with shadcn/ui, live PDF preview, section forms, drag-and-drop, undo/redo, responsive layout
 - **Plan 03-01 complete:** SQLite database via Drizzle ORM, experience bank types, repository CRUD, Zod validation, REST API (6 endpoints), 32 new tests
+- **Plan 03-02 complete:** PDF text extraction pipeline (pdf-parse), Anthropic SDK client, Claude structured output for resume parsing, enrichment into ResumeDocument, POST /api/parse endpoint, 40 new tests
 
 ## What Is Next
 
-**Immediate:** Plans 03-02 through 03-05 for PDF ingestion and experience bank UI
-- 03-02 (in parallel): PDF text extraction + Claude parsing
+**Immediate:** Plans 03-03 through 03-05 for upload UI and experience bank
 - 03-03: Upload UI + parse review flow
 - 03-04: Experience bank UI + bank seeding
 - 03-05: LaTeX parsing + end-to-end polish
@@ -80,6 +80,9 @@ progress:
 | Database in .data/ directory | 2026-03-09 | Keeps SQLite file organized and gitignored, separate from source |
 | JSON columns for bullets/skills | 2026-03-09 | Avoids over-normalization; full round-trip fidelity with simple schema |
 | getDb() singleton with initDb(':memory:') | 2026-03-09 | Production uses file-based SQLite; tests use in-memory for speed and isolation |
+| Stable output_config.format for structured output | 2026-03-09 | Use messages.create with output_config.format (not beta API) for Claude JSON schema output |
+| @vitest-environment node for API route tests | 2026-03-09 | jsdom cannot handle multipart FormData on Request objects; use node environment |
+| Claude Sonnet for resume parsing | 2026-03-09 | claude-sonnet-4-20250514 is 5x cheaper than Opus and sufficient for structured extraction |
 
 ## Blockers
 
@@ -87,9 +90,9 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Plan 03-01 complete; 03-02 executing in parallel
-- **Resume with:** Execute plans 03-03 through 03-05
+- **Stopped at:** Plans 03-01 and 03-02 complete
+- **Resume with:** Execute plans 03-03 through 03-05 (upload UI, bank UI, LaTeX parsing)
 
 ---
 *State initialized: 2026-03-09*
-*Last plan completed: 03-01 (2026-03-09)*
+*Last plan completed: 03-02 (2026-03-09)*
