@@ -9,7 +9,7 @@
 | Phase | Name | Requirements | Delivers |
 |-------|------|--------------|----------|
 | 1 | Document Model & LaTeX Pipeline | Complete    | 2026-03-09 |
-| 2 | Visual Editor | In Progress (4/5) | Form-based resume editing with live PDF preview |
+| 2 | Visual Editor | Complete    | 2026-03-09 |
 | 3 | PDF Ingestion & Experience Bank | INPT-01, INPT-03 | PDF upload/parsing, full experience bank CRUD |
 | 4 | AI Tailoring | INPT-02, TAIL-01, TAIL-02, TAIL-03, TAIL-04, TAIL-05 | JD input, AI rewriting, match score, intensity levels, content swaps, inline annotations |
 | 5 | Analysis & Feedback | ANLZ-01, ANLZ-02, ANLZ-03, ANLZ-04 | ATS checks, section feedback, explanation annotations, real-time score updates |
@@ -73,7 +73,7 @@ Plans:
 **Depends on:** Phase 1 (document model, LaTeX pipeline, templates)
 **Unlocks:** Phase 3 (parsed resume populates editor), Phase 4 (AI suggestions displayed in editor)
 
-**Plans:** 4/5 plans complete
+**Plans:** 5/5 plans complete
 
 Plans:
 - [x] 02-01-PLAN.md -- shadcn/ui setup + split-pane EditorLayout with resizable panels (completed 2026-03-09)
