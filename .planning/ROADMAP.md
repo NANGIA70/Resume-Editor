@@ -8,7 +8,7 @@
 
 | Phase | Name | Requirements | Delivers |
 |-------|------|--------------|----------|
-| 1 | Document Model & LaTeX Pipeline | EDIT-02, EDIT-03 | Resume data model, LaTeX compilation, ATS-friendly templates, PDF download |
+| 1 | Document Model & LaTeX Pipeline | Complete    | 2026-03-09 |
 | 2 | Visual Editor | EDIT-01 | Form-based resume editing with live PDF preview |
 | 3 | PDF Ingestion & Experience Bank | INPT-01, INPT-03 | PDF upload/parsing, full experience bank CRUD |
 | 4 | AI Tailoring | INPT-02, TAIL-01, TAIL-02, TAIL-03, TAIL-04, TAIL-05 | JD input, AI rewriting, match score, intensity levels, content swaps, inline annotations |
@@ -42,7 +42,7 @@
 **Depends on:** Nothing (foundation phase)
 **Unlocks:** Phase 2 (editor), Phase 3 (parsing target model), Phase 4 (AI output format)
 
-**Plans:** 4 plans
+**Plans:** 4/4 plans complete
 
 Plans:
 - [x] 01-01-PLAN.md -- Project scaffold, ResumeDocument data model, Zod schema, test infrastructure (completed 2026-03-09)
