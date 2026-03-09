@@ -16,19 +16,19 @@ const partialISODate = z.string().regex(
 
 export const resumeBulletSchema = z.object({
   id: z.string(),
-  text: z.string().min(1).max(500),
+  text: z.string().max(500).default(''),
   bankBulletId: z.string().optional(),
   visible: z.boolean().default(true),
 });
 
 export const resumeEntrySchema = z.object({
   id: z.string(),
-  title: z.string().min(1).max(200),
-  organization: z.string().max(200).optional(),
-  location: z.string().max(100).optional(),
-  startDate: partialISODate.optional(),
-  endDate: partialISODate.optional(),
-  url: z.string().url().optional(),
+  title: z.string().max(200).default(''),
+  organization: z.string().max(200).optional().default(''),
+  location: z.string().max(100).optional().default(''),
+  startDate: z.string().optional().default(''),
+  endDate: z.string().optional().default(''),
+  url: z.string().optional(),
   bullets: z.array(resumeBulletSchema),
   skills: z.array(z.string()),
   bankEntryId: z.string().optional(),

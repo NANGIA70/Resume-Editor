@@ -60,16 +60,18 @@ export function getVisibleSections(doc: ResumeDocument): ResumeSection[] {
 
 /**
  * Get visible entries from a section.
+ * Skips entries with empty titles (newly added entries not yet filled in).
  */
 export function getVisibleEntries(section: ResumeSection): ResumeEntry[] {
-  return section.entries.filter((e) => e.visible);
+  return section.entries.filter((e) => e.visible && e.title.trim() !== '');
 }
 
 /**
  * Get visible bullets from an entry.
+ * Skips bullets with empty text.
  */
 export function getVisibleBullets(entry: ResumeEntry): ResumeBullet[] {
-  return entry.bullets.filter((b) => b.visible);
+  return entry.bullets.filter((b) => b.visible && b.text.trim() !== '');
 }
 
 /**
@@ -140,7 +142,7 @@ export function renderBulletList(
   bullets: ResumeBullet[],
   options: { leftmargin?: string; nosep?: boolean } = {}
 ): string {
-  const visible = bullets.filter((b) => b.visible);
+  const visible = bullets.filter((b) => b.visible && b.text.trim() !== '');
   if (visible.length === 0) return '';
 
   const itemizeOptions: string[] = [];

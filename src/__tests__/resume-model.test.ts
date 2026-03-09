@@ -21,8 +21,8 @@ describe('ResumeDocument Model', () => {
     expect(result.success).toBe(false);
   });
 
-  it('rejects a document with invalid date format', () => {
-    const invalidDateResume: ResumeDocument = {
+  it('accepts a document with freeform date strings (lenient for in-progress editing)', () => {
+    const freeformDateResume: ResumeDocument = {
       ...sampleResume,
       sections: [
         {
@@ -30,15 +30,15 @@ describe('ResumeDocument Model', () => {
           entries: [
             {
               ...sampleResume.sections[0].entries[0],
-              startDate: 'June 2023', // Invalid: must be YYYY, YYYY-MM, or YYYY-MM-DD
+              startDate: 'June 2023', // Freeform dates accepted for editing flexibility
             },
           ],
         },
         ...sampleResume.sections.slice(1),
       ],
     };
-    const result = resumeDocumentSchema.safeParse(invalidDateResume);
-    expect(result.success).toBe(false);
+    const result = resumeDocumentSchema.safeParse(freeformDateResume);
+    expect(result.success).toBe(true);
   });
 
   it('accepts a document with empty sections array', () => {
