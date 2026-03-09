@@ -2,31 +2,31 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: Phase 1 -- Document Model & LaTeX Pipeline
-current_plan: 01-04 (checkpoint pending human verification)
-status: unknown
-stopped_at: Plan 01-04 checkpoint (human verification pending)
-last_updated: "2026-03-09T15:14:58.042Z"
+current_phase: Phase 2 -- Visual Editor
+current_plan: 02-02
+status: in_progress
+stopped_at: Completed 02-01-PLAN.md
+last_updated: "2026-03-09T16:07:15Z"
 progress:
   total_phases: 5
   completed_phases: 1
-  total_plans: 4
-  completed_plans: 4
+  total_plans: 5
+  completed_plans: 1
 ---
 
 # Project State: ResumeForge
 
 **Last updated:** 2026-03-09
-**Current phase:** Phase 1 -- Document Model & LaTeX Pipeline
-**Current plan:** 01-04 (checkpoint pending human verification)
+**Current phase:** Phase 2 -- Visual Editor
+**Current plan:** 02-02 (next)
 **Overall status:** In progress
 
 ## Phase Status
 
 | Phase | Name | Status | Progress |
 |-------|------|--------|----------|
-| 1 | Document Model & LaTeX Pipeline | In progress | 100% (4/4 plans, checkpoint pending) |
-| 2 | Visual Editor | Not started | 0% |
+| 1 | Document Model & LaTeX Pipeline | Complete | 100% (4/4 plans) |
+| 2 | Visual Editor | In progress | 20% (1/5 plans) |
 | 3 | PDF Ingestion & Experience Bank | Not started | 0% |
 | 4 | AI Tailoring | Not started | 0% |
 | 5 | Analysis & Feedback | Not started | 0% |
@@ -37,20 +37,15 @@ progress:
 - 15 v1 requirements defined in REQUIREMENTS.md
 - Research completed (stack, features, architecture, pitfalls) -- see research/SUMMARY.md
 - Roadmap created with 5 phases covering all 15 requirements
-- **Plan 01-01 complete:** Next.js 16 scaffolded, ResumeDocument model defined (6 interfaces), Zod v4 schemas, sample fixture, Vitest with 5 passing tests and 29 Wave 0 stubs
-- **Plan 01-02 complete:** LaTeX escaping module (escape-latex + smart quotes), 3 ATS-friendly templates (Classic/Modern/Minimal), template registry with generateLatex dispatcher, 55 tests passing
-- **Plan 01-03 complete:** pdflatex compilation service, POST /api/compile endpoint, ATS parseability validation with pdf-parse, 75 tests passing
-- **Plan 01-04 built:** Zustand store, resume form, template selector, PDF download flow -- awaiting human checkpoint verification
+- **Phase 1 complete:** Document model, LaTeX pipeline, templates, basic form UI, Zustand store
+- **Plan 02-01 complete:** shadcn/ui initialized with 12 components, split-pane EditorLayout with resizable panels, EditorPanel embedding Phase 1 form, PreviewPanel stub, 69 passing tests
 
 ## What Is Next
 
-**Immediate:** Human verification of end-to-end PDF generation and template switching (Plan 01-04 checkpoint)
-- Verify form pre-populated with sample data
-- Download PDFs with all 3 templates
-- Verify ATS parseability (selectable text)
-- Verify localStorage persistence
-
-**After checkpoint:** Phase 1 complete, plan Phase 2 (Visual Editor)
+**Immediate:** Plan 02-02 -- Live PDF Preview
+- Add iframe with blob URL to PreviewPanel
+- Debounced compilation hook (800ms) with AbortController
+- Loading indicator and error handling
 
 ## Decisions Made
 
@@ -68,6 +63,8 @@ progress:
 | Direct pdflatex via child_process | 2026-03-09 | Local dev uses direct pdflatex; Docker containerization deferred to deployment |
 | Zustand with persist for state | 2026-03-09 | Simpler API than React Context; built-in localStorage support via persist middleware |
 | Native HTML + Tailwind for Phase 1 form | 2026-03-09 | Functional form over polished UI; component library deferred to Phase 2 |
+| react-resizable-panels v4 API | 2026-03-09 | v4 uses orientation/id instead of direction/autoSaveId; shadcn wrapper matches |
+| Vitest jest-dom setup file | 2026-03-09 | Added src/test-setup.ts for component testing matchers project-wide |
 
 ## Blockers
 
@@ -75,10 +72,9 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Plan 01-04 checkpoint (human verification pending)
-- **Resume with:** Human verifies end-to-end PDF generation, then complete Phase 1
+- **Stopped at:** Completed 02-01-PLAN.md
+- **Resume with:** Execute Plan 02-02 (Live PDF Preview)
 
 ---
 *State initialized: 2026-03-09*
-*Last plan completed: 01-03 (2026-03-09)*
-*Last plan built: 01-04 (2026-03-09, checkpoint pending)*
+*Last plan completed: 02-01 (2026-03-09)*
