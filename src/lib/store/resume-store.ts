@@ -1,7 +1,13 @@
 'use client';
 
 /**
- * Zustand store for ResumeDocument state with localStorage persistence.
+ * Zustand store for ResumeDocument state with localStorage persistence
+ * and undo/redo support via zundo temporal middleware.
+ *
+ * Middleware order: persist(temporal(store))
+ * - temporal wraps the base store to track history (undo/redo)
+ * - persist wraps temporal to save current state to localStorage
+ * - persist partialize ensures only document is saved, not temporal history
  *
  * Provides all CRUD operations for the resume document including
  * metadata, sections, entries, and bullets. Initializes with the
@@ -10,6 +16,8 @@
 
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { temporal } from 'zundo';
+import throttle from 'lodash.throttle';
 import { nanoid } from 'nanoid';
 import { arrayMove } from '@dnd-kit/sortable';
 import type {
@@ -73,251 +81,262 @@ function touchUpdatedAt(doc: ResumeDocument): ResumeDocument {
 
 export const useResumeStore = create<ResumeStore>()(
   persist(
-    (set) => ({
-      document: sampleResume,
+    temporal(
+      (set) => ({
+        document: sampleResume,
 
-      setDocument: (doc) => set({ document: doc }),
+        setDocument: (doc) => set({ document: doc }),
 
-      updateMetadata: (meta) =>
-        set((state) => ({
-          document: touchUpdatedAt({
-            ...state.document,
-            metadata: { ...state.document.metadata, ...meta },
+        updateMetadata: (meta) =>
+          set((state) => ({
+            document: touchUpdatedAt({
+              ...state.document,
+              metadata: { ...state.document.metadata, ...meta },
+            }),
+          })),
+
+        updateSection: (sectionId, updates) =>
+          set((state) => ({
+            document: touchUpdatedAt({
+              ...state.document,
+              sections: state.document.sections.map((sec) =>
+                sec.id === sectionId ? { ...sec, ...updates } : sec
+              ),
+            }),
+          })),
+
+        addSection: (type) =>
+          set((state) => ({
+            document: touchUpdatedAt({
+              ...state.document,
+              sections: [
+                ...state.document.sections,
+                {
+                  id: `sec-${nanoid(8)}`,
+                  type,
+                  title: sectionTitleDefaults[type],
+                  order: state.document.sections.length,
+                  entries: [],
+                  visible: true,
+                },
+              ],
+            }),
+          })),
+
+        removeSection: (sectionId) =>
+          set((state) => ({
+            document: touchUpdatedAt({
+              ...state.document,
+              sections: state.document.sections.filter(
+                (sec) => sec.id !== sectionId
+              ),
+            }),
+          })),
+
+        addEntry: (sectionId) =>
+          set((state) => ({
+            document: touchUpdatedAt({
+              ...state.document,
+              sections: state.document.sections.map((sec) =>
+                sec.id === sectionId
+                  ? {
+                      ...sec,
+                      entries: [
+                        ...sec.entries,
+                        {
+                          id: `entry-${nanoid(8)}`,
+                          title: '',
+                          bullets: [],
+                          skills: [],
+                          visible: true,
+                        },
+                      ],
+                    }
+                  : sec
+              ),
+            }),
+          })),
+
+        removeEntry: (sectionId, entryId) =>
+          set((state) => ({
+            document: touchUpdatedAt({
+              ...state.document,
+              sections: state.document.sections.map((sec) =>
+                sec.id === sectionId
+                  ? {
+                      ...sec,
+                      entries: sec.entries.filter((e) => e.id !== entryId),
+                    }
+                  : sec
+              ),
+            }),
+          })),
+
+        updateEntry: (sectionId, entryId, updates) =>
+          set((state) => ({
+            document: touchUpdatedAt({
+              ...state.document,
+              sections: state.document.sections.map((sec) =>
+                sec.id === sectionId
+                  ? {
+                      ...sec,
+                      entries: sec.entries.map((e) =>
+                        e.id === entryId ? { ...e, ...updates } : e
+                      ),
+                    }
+                  : sec
+              ),
+            }),
+          })),
+
+        addBullet: (sectionId, entryId) =>
+          set((state) => ({
+            document: touchUpdatedAt({
+              ...state.document,
+              sections: state.document.sections.map((sec) =>
+                sec.id === sectionId
+                  ? {
+                      ...sec,
+                      entries: sec.entries.map((e) =>
+                        e.id === entryId
+                          ? {
+                              ...e,
+                              bullets: [
+                                ...e.bullets,
+                                {
+                                  id: `bullet-${nanoid(8)}`,
+                                  text: '',
+                                  visible: true,
+                                },
+                              ],
+                            }
+                          : e
+                      ),
+                    }
+                  : sec
+              ),
+            }),
+          })),
+
+        removeBullet: (sectionId, entryId, bulletId) =>
+          set((state) => ({
+            document: touchUpdatedAt({
+              ...state.document,
+              sections: state.document.sections.map((sec) =>
+                sec.id === sectionId
+                  ? {
+                      ...sec,
+                      entries: sec.entries.map((e) =>
+                        e.id === entryId
+                          ? {
+                              ...e,
+                              bullets: e.bullets.filter(
+                                (b) => b.id !== bulletId
+                              ),
+                            }
+                          : e
+                      ),
+                    }
+                  : sec
+              ),
+            }),
+          })),
+
+        updateBullet: (sectionId, entryId, bulletId, text) =>
+          set((state) => ({
+            document: touchUpdatedAt({
+              ...state.document,
+              sections: state.document.sections.map((sec) =>
+                sec.id === sectionId
+                  ? {
+                      ...sec,
+                      entries: sec.entries.map((e) =>
+                        e.id === entryId
+                          ? {
+                              ...e,
+                              bullets: e.bullets.map((b) =>
+                                b.id === bulletId ? { ...b, text } : b
+                              ),
+                            }
+                          : e
+                      ),
+                    }
+                  : sec
+              ),
+            }),
+          })),
+
+        reorderSections: (activeId, overId) =>
+          set((state) => {
+            const sections = state.document.sections;
+            const activeIndex = sections.findIndex((s) => s.id === activeId);
+            const overIndex = sections.findIndex((s) => s.id === overId);
+            if (activeIndex === -1 || overIndex === -1) return state;
+
+            const reordered = arrayMove(sections, activeIndex, overIndex).map(
+              (s, i) => ({ ...s, order: i })
+            );
+            return {
+              document: touchUpdatedAt({ ...state.document, sections: reordered }),
+            };
           }),
-        })),
 
-      updateSection: (sectionId, updates) =>
-        set((state) => ({
-          document: touchUpdatedAt({
-            ...state.document,
-            sections: state.document.sections.map((sec) =>
-              sec.id === sectionId ? { ...sec, ...updates } : sec
-            ),
-          }),
-        })),
+        reorderEntries: (sectionId, activeId, overId) =>
+          set((state) => ({
+            document: touchUpdatedAt({
+              ...state.document,
+              sections: state.document.sections.map((sec) => {
+                if (sec.id !== sectionId) return sec;
+                const activeIndex = sec.entries.findIndex((e) => e.id === activeId);
+                const overIndex = sec.entries.findIndex((e) => e.id === overId);
+                if (activeIndex === -1 || overIndex === -1) return sec;
+                return { ...sec, entries: arrayMove(sec.entries, activeIndex, overIndex) };
+              }),
+            }),
+          })),
 
-      addSection: (type) =>
-        set((state) => ({
-          document: touchUpdatedAt({
-            ...state.document,
-            sections: [
-              ...state.document.sections,
-              {
-                id: `sec-${nanoid(8)}`,
-                type,
-                title: sectionTitleDefaults[type],
-                order: state.document.sections.length,
-                entries: [],
-                visible: true,
-              },
-            ],
-          }),
-        })),
+        reorderBullets: (sectionId, entryId, activeId, overId) =>
+          set((state) => ({
+            document: touchUpdatedAt({
+              ...state.document,
+              sections: state.document.sections.map((sec) => {
+                if (sec.id !== sectionId) return sec;
+                return {
+                  ...sec,
+                  entries: sec.entries.map((e) => {
+                    if (e.id !== entryId) return e;
+                    const activeIndex = e.bullets.findIndex((b) => b.id === activeId);
+                    const overIndex = e.bullets.findIndex((b) => b.id === overId);
+                    if (activeIndex === -1 || overIndex === -1) return e;
+                    return { ...e, bullets: arrayMove(e.bullets, activeIndex, overIndex) };
+                  }),
+                };
+              }),
+            }),
+          })),
 
-      removeSection: (sectionId) =>
-        set((state) => ({
-          document: touchUpdatedAt({
-            ...state.document,
-            sections: state.document.sections.filter(
-              (sec) => sec.id !== sectionId
-            ),
-          }),
-        })),
+        setTemplateId: (templateId) =>
+          set((state) => ({
+            document: touchUpdatedAt({
+              ...state.document,
+              templateId,
+            }),
+          })),
 
-      addEntry: (sectionId) =>
-        set((state) => ({
-          document: touchUpdatedAt({
-            ...state.document,
-            sections: state.document.sections.map((sec) =>
-              sec.id === sectionId
-                ? {
-                    ...sec,
-                    entries: [
-                      ...sec.entries,
-                      {
-                        id: `entry-${nanoid(8)}`,
-                        title: '',
-                        bullets: [],
-                        skills: [],
-                        visible: true,
-                      },
-                    ],
-                  }
-                : sec
-            ),
-          }),
-        })),
-
-      removeEntry: (sectionId, entryId) =>
-        set((state) => ({
-          document: touchUpdatedAt({
-            ...state.document,
-            sections: state.document.sections.map((sec) =>
-              sec.id === sectionId
-                ? {
-                    ...sec,
-                    entries: sec.entries.filter((e) => e.id !== entryId),
-                  }
-                : sec
-            ),
-          }),
-        })),
-
-      updateEntry: (sectionId, entryId, updates) =>
-        set((state) => ({
-          document: touchUpdatedAt({
-            ...state.document,
-            sections: state.document.sections.map((sec) =>
-              sec.id === sectionId
-                ? {
-                    ...sec,
-                    entries: sec.entries.map((e) =>
-                      e.id === entryId ? { ...e, ...updates } : e
-                    ),
-                  }
-                : sec
-            ),
-          }),
-        })),
-
-      addBullet: (sectionId, entryId) =>
-        set((state) => ({
-          document: touchUpdatedAt({
-            ...state.document,
-            sections: state.document.sections.map((sec) =>
-              sec.id === sectionId
-                ? {
-                    ...sec,
-                    entries: sec.entries.map((e) =>
-                      e.id === entryId
-                        ? {
-                            ...e,
-                            bullets: [
-                              ...e.bullets,
-                              {
-                                id: `bullet-${nanoid(8)}`,
-                                text: '',
-                                visible: true,
-                              },
-                            ],
-                          }
-                        : e
-                    ),
-                  }
-                : sec
-            ),
-          }),
-        })),
-
-      removeBullet: (sectionId, entryId, bulletId) =>
-        set((state) => ({
-          document: touchUpdatedAt({
-            ...state.document,
-            sections: state.document.sections.map((sec) =>
-              sec.id === sectionId
-                ? {
-                    ...sec,
-                    entries: sec.entries.map((e) =>
-                      e.id === entryId
-                        ? {
-                            ...e,
-                            bullets: e.bullets.filter(
-                              (b) => b.id !== bulletId
-                            ),
-                          }
-                        : e
-                    ),
-                  }
-                : sec
-            ),
-          }),
-        })),
-
-      updateBullet: (sectionId, entryId, bulletId, text) =>
-        set((state) => ({
-          document: touchUpdatedAt({
-            ...state.document,
-            sections: state.document.sections.map((sec) =>
-              sec.id === sectionId
-                ? {
-                    ...sec,
-                    entries: sec.entries.map((e) =>
-                      e.id === entryId
-                        ? {
-                            ...e,
-                            bullets: e.bullets.map((b) =>
-                              b.id === bulletId ? { ...b, text } : b
-                            ),
-                          }
-                        : e
-                    ),
-                  }
-                : sec
-            ),
-          }),
-        })),
-
-      reorderSections: (activeId, overId) =>
-        set((state) => {
-          const sections = state.document.sections;
-          const activeIndex = sections.findIndex((s) => s.id === activeId);
-          const overIndex = sections.findIndex((s) => s.id === overId);
-          if (activeIndex === -1 || overIndex === -1) return state;
-
-          const reordered = arrayMove(sections, activeIndex, overIndex).map(
-            (s, i) => ({ ...s, order: i })
-          );
-          return {
-            document: touchUpdatedAt({ ...state.document, sections: reordered }),
-          };
+        resetToSample: () => set({ document: sampleResume }),
+      }),
+      {
+        limit: 50,
+        partialize: (state) => ({
+          document: state.document,
         }),
-
-      reorderEntries: (sectionId, activeId, overId) =>
-        set((state) => ({
-          document: touchUpdatedAt({
-            ...state.document,
-            sections: state.document.sections.map((sec) => {
-              if (sec.id !== sectionId) return sec;
-              const activeIndex = sec.entries.findIndex((e) => e.id === activeId);
-              const overIndex = sec.entries.findIndex((e) => e.id === overId);
-              if (activeIndex === -1 || overIndex === -1) return sec;
-              return { ...sec, entries: arrayMove(sec.entries, activeIndex, overIndex) };
-            }),
-          }),
-        })),
-
-      reorderBullets: (sectionId, entryId, activeId, overId) =>
-        set((state) => ({
-          document: touchUpdatedAt({
-            ...state.document,
-            sections: state.document.sections.map((sec) => {
-              if (sec.id !== sectionId) return sec;
-              return {
-                ...sec,
-                entries: sec.entries.map((e) => {
-                  if (e.id !== entryId) return e;
-                  const activeIndex = e.bullets.findIndex((b) => b.id === activeId);
-                  const overIndex = e.bullets.findIndex((b) => b.id === overId);
-                  if (activeIndex === -1 || overIndex === -1) return e;
-                  return { ...e, bullets: arrayMove(e.bullets, activeIndex, overIndex) };
-                }),
-              };
-            }),
-          }),
-        })),
-
-      setTemplateId: (templateId) =>
-        set((state) => ({
-          document: touchUpdatedAt({
-            ...state.document,
-            templateId,
-          }),
-        })),
-
-      resetToSample: () => set({ document: sampleResume }),
-    }),
+        handleSet: (handleSet) =>
+          throttle<typeof handleSet>(handleSet, 500),
+      }
+    ),
     {
       name: 'resume-forge-storage',
+      partialize: (state) => ({ document: state.document }),
     }
   )
 );
