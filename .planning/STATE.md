@@ -2,14 +2,14 @@
 
 **Last updated:** 2026-03-09
 **Current phase:** Phase 1 -- Document Model & LaTeX Pipeline
-**Current plan:** 01-03 (next)
+**Current plan:** 01-04 (next)
 **Overall status:** In progress
 
 ## Phase Status
 
 | Phase | Name | Status | Progress |
 |-------|------|--------|----------|
-| 1 | Document Model & LaTeX Pipeline | In progress | 50% (2/4 plans) |
+| 1 | Document Model & LaTeX Pipeline | In progress | 75% (3/4 plans) |
 | 2 | Visual Editor | Not started | 0% |
 | 3 | PDF Ingestion & Experience Bank | Not started | 0% |
 | 4 | AI Tailoring | Not started | 0% |
@@ -23,13 +23,15 @@
 - Roadmap created with 5 phases covering all 15 requirements
 - **Plan 01-01 complete:** Next.js 16 scaffolded, ResumeDocument model defined (6 interfaces), Zod v4 schemas, sample fixture, Vitest with 5 passing tests and 29 Wave 0 stubs
 - **Plan 01-02 complete:** LaTeX escaping module (escape-latex + smart quotes), 3 ATS-friendly templates (Classic/Modern/Minimal), template registry with generateLatex dispatcher, 55 tests passing
+- **Plan 01-03 complete:** pdflatex compilation service, POST /api/compile endpoint, ATS parseability validation with pdf-parse, 75 tests passing
 
 ## What Is Next
 
-**Immediate:** Execute Plan 01-03 (LaTeX compiler service, /api/compile route, ATS parseability validation)
-- Build compiler service that calls pdflatex
-- Create /api/compile API route
-- Add ATS parseability validation
+**Immediate:** Execute Plan 01-04 (Basic form UI, template selector, PDF download flow, end-to-end verification)
+- Build basic resume editing form
+- Add template selector component
+- Implement PDF download flow
+- End-to-end verification
 
 ## Decisions Made
 
@@ -43,6 +45,8 @@
 | Static fixture IDs | 2026-03-09 | Deterministic test behavior over random nanoid generation |
 | escape-latex as base escaping layer | 2026-03-09 | npm package handles 10 special chars; custom layer adds smart quote normalization |
 | Helpers extraction for templates | 2026-03-09 | Shared helpers.ts eliminates duplication across Classic/Modern/Minimal templates |
+| pdf-parse v1.1.1 over v2 | 2026-03-09 | v2 has breaking class-based API; v1 function-call API is simpler and stable |
+| Direct pdflatex via child_process | 2026-03-09 | Local dev uses direct pdflatex; Docker containerization deferred to deployment |
 
 ## Blockers
 
@@ -50,9 +54,9 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 01-02-PLAN.md
-- **Resume with:** Execute 01-03-PLAN.md
+- **Stopped at:** Completed 01-03-PLAN.md
+- **Resume with:** Execute 01-04-PLAN.md
 
 ---
 *State initialized: 2026-03-09*
-*Last plan completed: 01-02 (2026-03-09)*
+*Last plan completed: 01-03 (2026-03-09)*
