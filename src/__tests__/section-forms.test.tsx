@@ -110,3 +110,143 @@ describe('SummaryForm', () => {
     expect(mockUpdateMetadata).toHaveBeenCalledWith({ summary: 'Updated summary' });
   });
 });
+
+// ===== SectionEntryForm Dispatcher Tests =====
+
+import { SectionEntryForm } from '@/components/editor/section-entry-form';
+import type { ResumeSection, ResumeEntry } from '@/types/resume';
+
+const makeEntry = (overrides?: Partial<ResumeEntry>): ResumeEntry => ({
+  id: 'entry-1',
+  title: 'Test Title',
+  organization: 'Test Org',
+  location: 'Test Location',
+  startDate: '2023-01',
+  endDate: '2024-01',
+  url: 'https://example.com',
+  bullets: [{ id: 'bullet-1', text: 'Did something', visible: true }],
+  skills: ['TypeScript', 'React'],
+  visible: true,
+  ...overrides,
+});
+
+const makeSection = (type: ResumeSection['type'], overrides?: Partial<ResumeSection>): ResumeSection => ({
+  id: 'sec-1',
+  type,
+  title: 'Test Section',
+  order: 0,
+  entries: [makeEntry()],
+  visible: true,
+  ...overrides,
+});
+
+describe('SectionEntryForm dispatcher', () => {
+  it('dispatches to ExperienceEntryForm for type experience', () => {
+    const section = makeSection('experience');
+    render(<SectionEntryForm section={section} entry={section.entries[0]} />);
+    // Experience form shows "Job Title" label
+    expect(screen.getByLabelText('Job Title')).toBeInTheDocument();
+    expect(screen.getByLabelText('Organization')).toBeInTheDocument();
+  });
+
+  it('dispatches to ExperienceEntryForm for type volunteer', () => {
+    const section = makeSection('volunteer');
+    render(<SectionEntryForm section={section} entry={section.entries[0]} />);
+    expect(screen.getByLabelText('Job Title')).toBeInTheDocument();
+  });
+
+  it('dispatches to EducationEntryForm for type education', () => {
+    const section = makeSection('education');
+    render(<SectionEntryForm section={section} entry={section.entries[0]} />);
+    expect(screen.getByLabelText('Degree')).toBeInTheDocument();
+    expect(screen.getByLabelText('Institution')).toBeInTheDocument();
+  });
+
+  it('dispatches to SkillsEntryForm for type skills', () => {
+    const section = makeSection('skills');
+    const entry = makeEntry({ title: 'Languages', skills: ['TypeScript', 'Python'] });
+    render(<SectionEntryForm section={section} entry={entry} />);
+    expect(screen.getByLabelText('Category')).toBeInTheDocument();
+    expect(screen.getByLabelText('Skills (comma-separated)')).toBeInTheDocument();
+  });
+
+  it('dispatches to ProjectEntryForm for type projects', () => {
+    const section = makeSection('projects');
+    render(<SectionEntryForm section={section} entry={section.entries[0]} />);
+    expect(screen.getByLabelText('Project Name')).toBeInTheDocument();
+    expect(screen.getByLabelText('URL')).toBeInTheDocument();
+  });
+
+  it('dispatches to CertificationEntryForm for type certifications', () => {
+    const section = makeSection('certifications');
+    render(<SectionEntryForm section={section} entry={section.entries[0]} />);
+    expect(screen.getByLabelText('Certification Name')).toBeInTheDocument();
+    expect(screen.getByLabelText('Issuer')).toBeInTheDocument();
+  });
+
+  it('dispatches to CustomEntryForm for type custom', () => {
+    const section = makeSection('custom');
+    render(<SectionEntryForm section={section} entry={section.entries[0]} />);
+    expect(screen.getByLabelText('Title')).toBeInTheDocument();
+    expect(screen.getByLabelText('Organization')).toBeInTheDocument();
+    expect(screen.getByLabelText('Location')).toBeInTheDocument();
+  });
+});
+
+// ===== Individual Entry Form Tests =====
+
+describe('ExperienceEntryForm', () => {
+  it('renders title, organization, location, dates, and bullets fields', () => {
+    const section = makeSection('experience');
+    render(<SectionEntryForm section={section} entry={section.entries[0]} />);
+    expect(screen.getByLabelText('Job Title')).toHaveValue('Test Title');
+    expect(screen.getByLabelText('Organization')).toHaveValue('Test Org');
+    expect(screen.getByLabelText('Location')).toHaveValue('Test Location');
+    expect(screen.getByLabelText('Start Date')).toHaveValue('2023-01');
+    expect(screen.getByLabelText('End Date')).toHaveValue('2024-01');
+    expect(screen.getByDisplayValue('Did something')).toBeInTheDocument();
+  });
+
+  it('calls updateEntry when title changes', () => {
+    const section = makeSection('experience');
+    render(<SectionEntryForm section={section} entry={section.entries[0]} />);
+    fireEvent.change(screen.getByLabelText('Job Title'), {
+      target: { value: 'New Title' },
+    });
+    expect(mockUpdateEntry).toHaveBeenCalledWith('sec-1', 'entry-1', { title: 'New Title' });
+  });
+});
+
+describe('EducationEntryForm', () => {
+  it('renders degree, institution, location, dates fields', () => {
+    const section = makeSection('education');
+    render(<SectionEntryForm section={section} entry={section.entries[0]} />);
+    expect(screen.getByLabelText('Degree')).toHaveValue('Test Title');
+    expect(screen.getByLabelText('Institution')).toHaveValue('Test Org');
+    expect(screen.getByLabelText('Location')).toHaveValue('Test Location');
+    expect(screen.getByLabelText('Start Date')).toHaveValue('2023-01');
+    expect(screen.getByLabelText('End Date')).toHaveValue('2024-01');
+  });
+});
+
+describe('SkillsEntryForm', () => {
+  it('renders category and comma-separated skills fields', () => {
+    const entry = makeEntry({ title: 'Languages', skills: ['TypeScript', 'Python'] });
+    const section = makeSection('skills');
+    render(<SectionEntryForm section={section} entry={entry} />);
+    expect(screen.getByLabelText('Category')).toHaveValue('Languages');
+    expect(screen.getByLabelText('Skills (comma-separated)')).toHaveValue('TypeScript, Python');
+  });
+
+  it('calls updateEntry with parsed skills array on change', () => {
+    const entry = makeEntry({ title: 'Languages', skills: ['TypeScript'] });
+    const section = makeSection('skills');
+    render(<SectionEntryForm section={section} entry={entry} />);
+    fireEvent.change(screen.getByLabelText('Skills (comma-separated)'), {
+      target: { value: 'TypeScript, Go, Rust' },
+    });
+    expect(mockUpdateEntry).toHaveBeenCalledWith('sec-1', 'entry-1', {
+      skills: ['TypeScript', 'Go', 'Rust'],
+    });
+  });
+});
