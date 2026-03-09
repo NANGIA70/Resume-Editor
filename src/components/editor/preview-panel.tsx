@@ -3,19 +3,57 @@
 /**
  * PreviewPanel component
  *
- * Right panel stub for PDF preview. Plan 02-02 will add the
- * iframe with debounced compilation and blob URL management.
+ * Right panel with iframe PDF preview, loading state, and error display.
+ * Uses useDebouncedCompile to automatically compile the resume document
+ * after 800ms of inactivity.
  */
 
+import { useResumeStore } from '@/lib/store/resume-store';
+import { useDebouncedCompile } from '@/hooks/use-debounced-compile';
+import { PreviewToolbar } from './preview-toolbar';
+
 export function PreviewPanel() {
+  const document = useResumeStore((s) => s.document);
+  const { pdfUrl, isCompiling, error } = useDebouncedCompile(document);
+
+  const fileName = `${document.metadata.firstName || 'Resume'}_${document.metadata.lastName || ''}_Resume.pdf`.replace(/\s+/g, '_');
+
   return (
-    <div
-      className="flex h-full items-center justify-center bg-gray-100 p-4"
-      data-testid="preview-panel"
-    >
-      <div className="text-center text-gray-500">
-        <p className="text-lg font-medium">PDF Preview</p>
-        <p className="text-sm">Live preview will appear here</p>
+    <div className="flex h-full flex-col" data-testid="preview-panel">
+      <PreviewToolbar
+        isCompiling={isCompiling}
+        error={error}
+        pdfUrl={pdfUrl}
+        fileName={fileName}
+      />
+      <div className="flex-1 bg-gray-100">
+        {error ? (
+          <div className="flex h-full items-center justify-center p-4">
+            <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-center">
+              <p className="text-sm font-medium text-red-700">Compilation Error</p>
+              <p className="mt-1 text-xs text-red-600">{error}</p>
+            </div>
+          </div>
+        ) : pdfUrl ? (
+          <iframe
+            src={pdfUrl}
+            className="h-full w-full border-0"
+            title="Resume Preview"
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center">
+            <div className="text-center text-gray-500">
+              {isCompiling ? (
+                <>
+                  <div className="mx-auto mb-2 h-8 w-8 animate-spin rounded-full border-2 border-gray-300 border-t-blue-600" />
+                  <p className="text-sm">Compiling preview...</p>
+                </>
+              ) : (
+                <p className="text-sm">Preview will appear here</p>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

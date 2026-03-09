@@ -60,6 +60,16 @@ vi.mock('@/lib/latex/templates/index', () => ({
   templates: {},
 }));
 
+// Mock the useDebouncedCompile hook so PreviewPanel doesn't make fetch calls
+vi.mock('@/hooks/use-debounced-compile', () => ({
+  useDebouncedCompile: vi.fn(() => ({
+    pdfUrl: null,
+    isCompiling: false,
+    error: null,
+    compile: vi.fn(),
+  })),
+}));
+
 import { EditorLayout } from '@/components/editor/editor-layout';
 import { EditorPanel } from '@/components/editor/editor-panel';
 import { PreviewPanel } from '@/components/editor/preview-panel';
@@ -113,9 +123,13 @@ describe('PreviewPanel', () => {
     expect(screen.getByTestId('preview-panel')).toBeInTheDocument();
   });
 
-  it('renders a placeholder element for PDF preview', () => {
+  it('renders the preview toolbar', () => {
     render(<PreviewPanel />);
-    expect(screen.getByText('PDF Preview')).toBeInTheDocument();
-    expect(screen.getByText('Live preview will appear here')).toBeInTheDocument();
+    expect(screen.getByTestId('preview-toolbar')).toBeInTheDocument();
+  });
+
+  it('renders a placeholder when no PDF is loaded', () => {
+    render(<PreviewPanel />);
+    expect(screen.getByText('Preview will appear here')).toBeInTheDocument();
   });
 });
