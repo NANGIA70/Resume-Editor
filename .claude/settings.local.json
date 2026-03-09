@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx get-shit-done-cc@latest:*)",
+      "Bash(export:*)",
+      "Bash(brew install:*)",
+      "WebSearch",
+      "Bash(export PATH=\"/opt/homebrew/bin:$PATH\" && cd \"/Users/aditya.nangia/Projects/Personal - Resume App\" && curl -s -X POST http://localhost:3000/api/compile -H \"Content-Type: application/json\" -d '{\"templateId\":\"classic\",\"metadata\":{\"firstName\":\"Jane\",\"lastName\":\"Doe\",\"email\":\"jane@example.com\",\"phone\":\"555-0100\",\"location\":\"San Francisco, CA\"},\"sections\":[{\"id\":\"s1\",\"type\":\"experience\",\"title\":\"Experience\",\"visible\":true,\"entries\":[{\"id\":\"e1\",\"title\":\"Software Engineer\",\"organization\":\"Acme Corp\",\"location\":\"SF\",\"startDate\":\"2020-01\",\"endDate\":\"2024-01\",\"visible\":true,\"bullets\":[{\"id\":\"b1\",\"text\":\"Built things\",\"visible\":true}]}]}]}' -o /tmp/test-resume.pdf -w \"\\\\nHTTP Status: %{http_code}\\\\n\" 2>&1)",
+      "Bash(tail:*)",
+      "Bash(export PATH=\"/opt/homebrew/bin:/Library/TeX/texbin:$PATH\" && cd \"/Users/aditya.nangia/Projects/Personal - Resume App\" && npx vitest run src/__tests__/compile-api.test.ts 2>&1)",
+      "Bash(sleep 5:*)",
+      "Bash(sleep 8:*)",
+      "Bash(curl:*)",
+      "Bash(cd \"/Users/aditya.nangia/Projects/Personal - Resume App\" && export PATH=\"/opt/homebrew/bin:/Library/TeX/texbin:$PATH\" && npx vitest run --reporter=verbose 2>&1)"
+    ]
+  }
+}
