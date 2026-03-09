@@ -11,6 +11,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { nanoid } from 'nanoid';
+import { arrayMove } from '@dnd-kit/sortable';
 import type {
   ResumeDocument,
   ResumeMetadata,
@@ -46,6 +47,9 @@ export interface ResumeStore {
     bulletId: string,
     text: string
   ) => void;
+  reorderSections: (activeId: string, overId: string) => void;
+  reorderEntries: (sectionId: string, activeId: string, overId: string) => void;
+  reorderBullets: (sectionId: string, entryId: string, activeId: string, overId: string) => void;
   setTemplateId: (templateId: string) => void;
   resetToSample: () => void;
 }
@@ -250,6 +254,55 @@ export const useResumeStore = create<ResumeStore>()(
                   }
                 : sec
             ),
+          }),
+        })),
+
+      reorderSections: (activeId, overId) =>
+        set((state) => {
+          const sections = state.document.sections;
+          const activeIndex = sections.findIndex((s) => s.id === activeId);
+          const overIndex = sections.findIndex((s) => s.id === overId);
+          if (activeIndex === -1 || overIndex === -1) return state;
+
+          const reordered = arrayMove(sections, activeIndex, overIndex).map(
+            (s, i) => ({ ...s, order: i })
+          );
+          return {
+            document: touchUpdatedAt({ ...state.document, sections: reordered }),
+          };
+        }),
+
+      reorderEntries: (sectionId, activeId, overId) =>
+        set((state) => ({
+          document: touchUpdatedAt({
+            ...state.document,
+            sections: state.document.sections.map((sec) => {
+              if (sec.id !== sectionId) return sec;
+              const activeIndex = sec.entries.findIndex((e) => e.id === activeId);
+              const overIndex = sec.entries.findIndex((e) => e.id === overId);
+              if (activeIndex === -1 || overIndex === -1) return sec;
+              return { ...sec, entries: arrayMove(sec.entries, activeIndex, overIndex) };
+            }),
+          }),
+        })),
+
+      reorderBullets: (sectionId, entryId, activeId, overId) =>
+        set((state) => ({
+          document: touchUpdatedAt({
+            ...state.document,
+            sections: state.document.sections.map((sec) => {
+              if (sec.id !== sectionId) return sec;
+              return {
+                ...sec,
+                entries: sec.entries.map((e) => {
+                  if (e.id !== entryId) return e;
+                  const activeIndex = e.bullets.findIndex((b) => b.id === activeId);
+                  const overIndex = e.bullets.findIndex((b) => b.id === overId);
+                  if (activeIndex === -1 || overIndex === -1) return e;
+                  return { ...e, bullets: arrayMove(e.bullets, activeIndex, overIndex) };
+                }),
+              };
+            }),
           }),
         })),
 
