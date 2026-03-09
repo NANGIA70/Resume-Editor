@@ -42,6 +42,14 @@
 **Depends on:** Nothing (foundation phase)
 **Unlocks:** Phase 2 (editor), Phase 3 (parsing target model), Phase 4 (AI output format)
 
+**Plans:** 4 plans
+
+Plans:
+- [ ] 01-01-PLAN.md -- Project scaffold, ResumeDocument data model, Zod schema, test infrastructure
+- [ ] 01-02-PLAN.md -- LaTeX escaping and 3 ATS-friendly templates (Classic, Modern, Minimal) with TDD
+- [ ] 01-03-PLAN.md -- LaTeX compiler service, /api/compile route, ATS parseability validation
+- [ ] 01-04-PLAN.md -- Basic form UI, template selector, PDF download flow, end-to-end verification
+
 ---
 
 ## Phase 2: Visual Editor
