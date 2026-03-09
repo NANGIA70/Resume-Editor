@@ -25,7 +25,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [ ] **EDIT-01**: User can edit resume content through a visual editor (LaTeX hidden behind the scenes)
 - [x] **EDIT-02**: LaTeX-based PDF generation produces professional, ATS-friendly output
-- [ ] **EDIT-03**: User can choose from 3-5 ATS-friendly resume templates
+- [x] **EDIT-03**: User can choose from 3-5 ATS-friendly resume templates
 
 ### Analysis & Feedback
 

@@ -2,14 +2,14 @@
 
 **Last updated:** 2026-03-09
 **Current phase:** Phase 1 -- Document Model & LaTeX Pipeline
-**Current plan:** 01-04 (next)
+**Current plan:** 01-04 (checkpoint pending human verification)
 **Overall status:** In progress
 
 ## Phase Status
 
 | Phase | Name | Status | Progress |
 |-------|------|--------|----------|
-| 1 | Document Model & LaTeX Pipeline | In progress | 75% (3/4 plans) |
+| 1 | Document Model & LaTeX Pipeline | In progress | 100% (4/4 plans, checkpoint pending) |
 | 2 | Visual Editor | Not started | 0% |
 | 3 | PDF Ingestion & Experience Bank | Not started | 0% |
 | 4 | AI Tailoring | Not started | 0% |
@@ -24,14 +24,17 @@
 - **Plan 01-01 complete:** Next.js 16 scaffolded, ResumeDocument model defined (6 interfaces), Zod v4 schemas, sample fixture, Vitest with 5 passing tests and 29 Wave 0 stubs
 - **Plan 01-02 complete:** LaTeX escaping module (escape-latex + smart quotes), 3 ATS-friendly templates (Classic/Modern/Minimal), template registry with generateLatex dispatcher, 55 tests passing
 - **Plan 01-03 complete:** pdflatex compilation service, POST /api/compile endpoint, ATS parseability validation with pdf-parse, 75 tests passing
+- **Plan 01-04 built:** Zustand store, resume form, template selector, PDF download flow -- awaiting human checkpoint verification
 
 ## What Is Next
 
-**Immediate:** Execute Plan 01-04 (Basic form UI, template selector, PDF download flow, end-to-end verification)
-- Build basic resume editing form
-- Add template selector component
-- Implement PDF download flow
-- End-to-end verification
+**Immediate:** Human verification of end-to-end PDF generation and template switching (Plan 01-04 checkpoint)
+- Verify form pre-populated with sample data
+- Download PDFs with all 3 templates
+- Verify ATS parseability (selectable text)
+- Verify localStorage persistence
+
+**After checkpoint:** Phase 1 complete, plan Phase 2 (Visual Editor)
 
 ## Decisions Made
 
@@ -47,6 +50,8 @@
 | Helpers extraction for templates | 2026-03-09 | Shared helpers.ts eliminates duplication across Classic/Modern/Minimal templates |
 | pdf-parse v1.1.1 over v2 | 2026-03-09 | v2 has breaking class-based API; v1 function-call API is simpler and stable |
 | Direct pdflatex via child_process | 2026-03-09 | Local dev uses direct pdflatex; Docker containerization deferred to deployment |
+| Zustand with persist for state | 2026-03-09 | Simpler API than React Context; built-in localStorage support via persist middleware |
+| Native HTML + Tailwind for Phase 1 form | 2026-03-09 | Functional form over polished UI; component library deferred to Phase 2 |
 
 ## Blockers
 
@@ -54,9 +59,10 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 01-03-PLAN.md
-- **Resume with:** Execute 01-04-PLAN.md
+- **Stopped at:** Plan 01-04 checkpoint (human verification pending)
+- **Resume with:** Human verifies end-to-end PDF generation, then complete Phase 1
 
 ---
 *State initialized: 2026-03-09*
 *Last plan completed: 01-03 (2026-03-09)*
+*Last plan built: 01-04 (2026-03-09, checkpoint pending)*
