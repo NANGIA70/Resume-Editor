@@ -53,7 +53,7 @@ export async function POST(request: Request) {
     const firstName = document.metadata.firstName.replace(/[^a-zA-Z0-9]/g, '');
     const lastName = document.metadata.lastName.replace(/[^a-zA-Z0-9]/g, '');
 
-    return new NextResponse(pdfBuffer, {
+    return new NextResponse(new Uint8Array(pdfBuffer), {
       status: 200,
       headers: {
         'Content-Type': 'application/pdf',

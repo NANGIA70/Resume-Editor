@@ -1,0 +1,270 @@
+'use client';
+
+/**
+ * Zustand store for ResumeDocument state with localStorage persistence.
+ *
+ * Provides all CRUD operations for the resume document including
+ * metadata, sections, entries, and bullets. Initializes with the
+ * sample resume fixture for easy testing.
+ */
+
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { nanoid } from 'nanoid';
+import type {
+  ResumeDocument,
+  ResumeMetadata,
+  ResumeSection,
+  ResumeSectionType,
+  ResumeEntry,
+} from '@/types/resume';
+import { sampleResume } from '@/lib/resume/fixtures';
+
+export interface ResumeStore {
+  document: ResumeDocument;
+  setDocument: (doc: ResumeDocument) => void;
+  updateMetadata: (meta: Partial<ResumeMetadata>) => void;
+  updateSection: (sectionId: string, updates: Partial<ResumeSection>) => void;
+  addSection: (type: ResumeSectionType) => void;
+  removeSection: (sectionId: string) => void;
+  addEntry: (sectionId: string) => void;
+  removeEntry: (sectionId: string, entryId: string) => void;
+  updateEntry: (
+    sectionId: string,
+    entryId: string,
+    updates: Partial<ResumeEntry>
+  ) => void;
+  addBullet: (sectionId: string, entryId: string) => void;
+  removeBullet: (
+    sectionId: string,
+    entryId: string,
+    bulletId: string
+  ) => void;
+  updateBullet: (
+    sectionId: string,
+    entryId: string,
+    bulletId: string,
+    text: string
+  ) => void;
+  setTemplateId: (templateId: string) => void;
+  resetToSample: () => void;
+}
+
+/** Default section titles for each type */
+const sectionTitleDefaults: Record<ResumeSectionType, string> = {
+  experience: 'Professional Experience',
+  education: 'Education',
+  skills: 'Skills',
+  projects: 'Projects',
+  certifications: 'Certifications',
+  awards: 'Awards',
+  volunteer: 'Volunteer Experience',
+  publications: 'Publications',
+  custom: 'Custom Section',
+};
+
+function touchUpdatedAt(doc: ResumeDocument): ResumeDocument {
+  return { ...doc, updatedAt: new Date().toISOString() };
+}
+
+export const useResumeStore = create<ResumeStore>()(
+  persist(
+    (set) => ({
+      document: sampleResume,
+
+      setDocument: (doc) => set({ document: doc }),
+
+      updateMetadata: (meta) =>
+        set((state) => ({
+          document: touchUpdatedAt({
+            ...state.document,
+            metadata: { ...state.document.metadata, ...meta },
+          }),
+        })),
+
+      updateSection: (sectionId, updates) =>
+        set((state) => ({
+          document: touchUpdatedAt({
+            ...state.document,
+            sections: state.document.sections.map((sec) =>
+              sec.id === sectionId ? { ...sec, ...updates } : sec
+            ),
+          }),
+        })),
+
+      addSection: (type) =>
+        set((state) => ({
+          document: touchUpdatedAt({
+            ...state.document,
+            sections: [
+              ...state.document.sections,
+              {
+                id: `sec-${nanoid(8)}`,
+                type,
+                title: sectionTitleDefaults[type],
+                order: state.document.sections.length,
+                entries: [],
+                visible: true,
+              },
+            ],
+          }),
+        })),
+
+      removeSection: (sectionId) =>
+        set((state) => ({
+          document: touchUpdatedAt({
+            ...state.document,
+            sections: state.document.sections.filter(
+              (sec) => sec.id !== sectionId
+            ),
+          }),
+        })),
+
+      addEntry: (sectionId) =>
+        set((state) => ({
+          document: touchUpdatedAt({
+            ...state.document,
+            sections: state.document.sections.map((sec) =>
+              sec.id === sectionId
+                ? {
+                    ...sec,
+                    entries: [
+                      ...sec.entries,
+                      {
+                        id: `entry-${nanoid(8)}`,
+                        title: '',
+                        bullets: [],
+                        skills: [],
+                        visible: true,
+                      },
+                    ],
+                  }
+                : sec
+            ),
+          }),
+        })),
+
+      removeEntry: (sectionId, entryId) =>
+        set((state) => ({
+          document: touchUpdatedAt({
+            ...state.document,
+            sections: state.document.sections.map((sec) =>
+              sec.id === sectionId
+                ? {
+                    ...sec,
+                    entries: sec.entries.filter((e) => e.id !== entryId),
+                  }
+                : sec
+            ),
+          }),
+        })),
+
+      updateEntry: (sectionId, entryId, updates) =>
+        set((state) => ({
+          document: touchUpdatedAt({
+            ...state.document,
+            sections: state.document.sections.map((sec) =>
+              sec.id === sectionId
+                ? {
+                    ...sec,
+                    entries: sec.entries.map((e) =>
+                      e.id === entryId ? { ...e, ...updates } : e
+                    ),
+                  }
+                : sec
+            ),
+          }),
+        })),
+
+      addBullet: (sectionId, entryId) =>
+        set((state) => ({
+          document: touchUpdatedAt({
+            ...state.document,
+            sections: state.document.sections.map((sec) =>
+              sec.id === sectionId
+                ? {
+                    ...sec,
+                    entries: sec.entries.map((e) =>
+                      e.id === entryId
+                        ? {
+                            ...e,
+                            bullets: [
+                              ...e.bullets,
+                              {
+                                id: `bullet-${nanoid(8)}`,
+                                text: '',
+                                visible: true,
+                              },
+                            ],
+                          }
+                        : e
+                    ),
+                  }
+                : sec
+            ),
+          }),
+        })),
+
+      removeBullet: (sectionId, entryId, bulletId) =>
+        set((state) => ({
+          document: touchUpdatedAt({
+            ...state.document,
+            sections: state.document.sections.map((sec) =>
+              sec.id === sectionId
+                ? {
+                    ...sec,
+                    entries: sec.entries.map((e) =>
+                      e.id === entryId
+                        ? {
+                            ...e,
+                            bullets: e.bullets.filter(
+                              (b) => b.id !== bulletId
+                            ),
+                          }
+                        : e
+                    ),
+                  }
+                : sec
+            ),
+          }),
+        })),
+
+      updateBullet: (sectionId, entryId, bulletId, text) =>
+        set((state) => ({
+          document: touchUpdatedAt({
+            ...state.document,
+            sections: state.document.sections.map((sec) =>
+              sec.id === sectionId
+                ? {
+                    ...sec,
+                    entries: sec.entries.map((e) =>
+                      e.id === entryId
+                        ? {
+                            ...e,
+                            bullets: e.bullets.map((b) =>
+                              b.id === bulletId ? { ...b, text } : b
+                            ),
+                          }
+                        : e
+                    ),
+                  }
+                : sec
+            ),
+          }),
+        })),
+
+      setTemplateId: (templateId) =>
+        set((state) => ({
+          document: touchUpdatedAt({
+            ...state.document,
+            templateId,
+          }),
+        })),
+
+      resetToSample: () => set({ document: sampleResume }),
+    }),
+    {
+      name: 'resume-forge-storage',
+    }
+  )
+);
