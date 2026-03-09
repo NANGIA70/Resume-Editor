@@ -8,12 +8,19 @@
  * and SectionList alongside the TemplateSelector.
  */
 
+import dynamic from 'next/dynamic';
 import { TemplateSelector } from '@/components/template-selector';
 import { ParseReviewBanner } from '@/components/upload/parse-review-banner';
 import { EditorToolbar } from './editor-toolbar';
 import { MetadataForm } from './metadata-form';
 import { SummaryForm } from './summary-form';
-import { SectionList } from './section-list';
+
+// Dynamic import with SSR disabled to prevent @dnd-kit hydration mismatch
+// (DndContext generates auto-incrementing IDs that differ between server and client)
+const SectionList = dynamic(() => import('./section-list').then(m => ({ default: m.SectionList })), {
+  ssr: false,
+  loading: () => <div className="animate-pulse h-40 rounded bg-gray-100" />,
+});
 
 export function EditorPanel() {
   return (
