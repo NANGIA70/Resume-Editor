@@ -1,0 +1,78 @@
+/**
+ * POST /api/compile
+ *
+ * Accepts a ResumeDocument JSON and returns a compiled PDF binary.
+ * Validates the document with Zod, dispatches to the correct template,
+ * compiles LaTeX to PDF, and returns the result.
+ */
+
+import { NextResponse } from 'next/server';
+import { resumeDocumentSchema } from '@/lib/resume/schema';
+import { generateLatex, templates } from '@/lib/latex/templates/index';
+import { compileLatex } from '@/lib/latex/compiler';
+
+export async function POST(request: Request) {
+  let body: Record<string, unknown>;
+
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json(
+      { error: 'Invalid JSON in request body' },
+      { status: 400 }
+    );
+  }
+
+  // 1. Validate the document with Zod
+  const parseResult = resumeDocumentSchema.safeParse(body.document);
+  if (!parseResult.success) {
+    return NextResponse.json(
+      { error: 'Invalid document', details: parseResult.error.message },
+      { status: 400 }
+    );
+  }
+
+  const document = parseResult.data;
+
+  // 2. Check template exists
+  if (!templates[document.templateId]) {
+    return NextResponse.json(
+      { error: `Unknown template: ${document.templateId}` },
+      { status: 400 }
+    );
+  }
+
+  // 3. Generate LaTeX source
+  const texSource = generateLatex(document);
+
+  // 4. Compile to PDF
+  try {
+    const pdfBuffer = await compileLatex(texSource);
+
+    // Sanitize filename: strip non-alphanumeric chars except underscores
+    const firstName = document.metadata.firstName.replace(/[^a-zA-Z0-9]/g, '');
+    const lastName = document.metadata.lastName.replace(/[^a-zA-Z0-9]/g, '');
+
+    return new NextResponse(pdfBuffer, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': `attachment; filename="${firstName}_${lastName}_Resume.pdf"`,
+        'Content-Length': pdfBuffer.length.toString(),
+      },
+    });
+  } catch (error) {
+    // Sanitize error messages: strip temp dir paths
+    const message =
+      error instanceof Error ? error.message : 'Unknown compilation error';
+    const sanitized = message.replace(
+      /\/[^\s]+\/resume-[a-f0-9]+/g,
+      '[tempdir]'
+    );
+
+    return NextResponse.json(
+      { error: 'Compilation failed', details: sanitized },
+      { status: 500 }
+    );
+  }
+}
