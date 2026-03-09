@@ -60,6 +60,14 @@ export interface ResumeStore {
   reorderBullets: (sectionId: string, entryId: string, activeId: string, overId: string) => void;
   setTemplateId: (templateId: string) => void;
   resetToSample: () => void;
+
+  // Review mode for parsed resume acceptance flow
+  reviewMode: boolean;
+  previousDocument: ResumeDocument | null;
+  setReviewMode: (mode: boolean) => void;
+  startReview: (parsedDoc: ResumeDocument) => void;
+  acceptParse: () => void;
+  discardParse: () => void;
 }
 
 /** Default section titles for each type */
@@ -84,6 +92,10 @@ export const useResumeStore = create<ResumeStore>()(
     temporal(
       (set) => ({
         document: sampleResume,
+
+        // Review mode state
+        reviewMode: false,
+        previousDocument: null as ResumeDocument | null,
 
         setDocument: (doc) => set({ document: doc }),
 
@@ -323,7 +335,27 @@ export const useResumeStore = create<ResumeStore>()(
             }),
           })),
 
-        resetToSample: () => set({ document: sampleResume }),
+        setReviewMode: (mode) => set({ reviewMode: mode }),
+
+        startReview: (parsedDoc) =>
+          set((state) => ({
+            previousDocument: state.document,
+            document: parsedDoc,
+            reviewMode: true,
+          })),
+
+        acceptParse: () =>
+          set({ reviewMode: false, previousDocument: null }),
+
+        discardParse: () =>
+          set((state) => ({
+            document: state.previousDocument ?? state.document,
+            reviewMode: false,
+            previousDocument: null,
+          })),
+
+        resetToSample: () =>
+          set({ document: sampleResume, reviewMode: false, previousDocument: null }),
       }),
       {
         limit: 50,
@@ -337,6 +369,7 @@ export const useResumeStore = create<ResumeStore>()(
     {
       name: 'resume-forge-storage',
       partialize: (state) => ({ document: state.document }),
+      // reviewMode and previousDocument are intentionally excluded from persistence
     }
   )
 );

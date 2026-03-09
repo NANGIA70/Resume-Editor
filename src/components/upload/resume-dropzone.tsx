@@ -1,0 +1,188 @@
+'use client';
+
+/**
+ * ResumeDropzone component
+ *
+ * Drag-and-drop file upload for PDF resume files using react-dropzone.
+ * Handles file validation (PDF only, max 10MB), uploads to /api/parse,
+ * shows multi-step progress, and feeds parsed result into the store
+ * for review.
+ */
+
+import { useState, useCallback } from 'react';
+import { useDropzone, type FileRejection } from 'react-dropzone';
+import { Upload, RotateCcw } from 'lucide-react';
+import { useResumeStore } from '@/lib/store/resume-store';
+import { ParseProgress, type ParseStep } from './parse-progress';
+import { Button } from '@/components/ui/button';
+
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+
+export function ResumeDropzone({ onComplete }: { onComplete?: () => void }) {
+  const startReview = useResumeStore((s) => s.startReview);
+
+  const [parseStep, setParseStep] = useState<ParseStep | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
+
+  const isParsing = parseStep !== null && parseStep !== 'complete' && parseStep !== 'error';
+
+  const handleDrop = useCallback(
+    async (acceptedFiles: File[], rejections: FileRejection[]) => {
+      setFileError(null);
+      setError(null);
+
+      // Handle file rejections
+      if (rejections.length > 0) {
+        const rejection = rejections[0];
+        const errorCode = rejection.errors[0]?.code;
+        if (errorCode === 'file-too-large') {
+          setFileError('File is too large. Maximum size is 10MB.');
+        } else if (errorCode === 'file-invalid-type') {
+          setFileError('Invalid file type. Please upload a PDF file.');
+        } else {
+          setFileError(rejection.errors[0]?.message || 'Invalid file.');
+        }
+        return;
+      }
+
+      if (acceptedFiles.length === 0) return;
+
+      const file = acceptedFiles[0];
+
+      try {
+        // Step 1: Uploading
+        setParseStep('uploading');
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        // Step 2: Extracting (simulate slight delay for UX)
+        setParseStep('extracting');
+
+        const response = await fetch('/api/parse', {
+          method: 'POST',
+          body: formData,
+        });
+
+        // Step 3: Analyzing
+        setParseStep('analyzing');
+
+        if (!response.ok) {
+          const data = await response.json().catch(() => null);
+          const message =
+            data?.error || `Parse failed with status ${response.status}`;
+          setParseStep('error');
+          setError(message);
+          return;
+        }
+
+        // Step 4: Building
+        setParseStep('building');
+
+        const parsedDocument = await response.json();
+
+        // Complete
+        setParseStep('complete');
+        startReview(parsedDocument);
+        onComplete?.();
+      } catch (err) {
+        setParseStep('error');
+        setError(
+          err instanceof Error ? err.message : 'An unexpected error occurred'
+        );
+      }
+    },
+    [startReview, onComplete]
+  );
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop: handleDrop,
+    accept: { 'application/pdf': ['.pdf'] },
+    maxSize: MAX_FILE_SIZE,
+    multiple: false,
+    disabled: isParsing,
+  });
+
+  const handleRetry = () => {
+    setParseStep(null);
+    setError(null);
+    setFileError(null);
+  };
+
+  // Show progress view when parsing
+  if (parseStep && parseStep !== 'complete') {
+    return (
+      <div
+        className="rounded-xl border border-gray-200 bg-white p-6"
+        data-testid="resume-dropzone"
+      >
+        <ParseProgress step={parseStep} error={error ?? undefined} />
+        {parseStep === 'error' && (
+          <div className="mt-4 flex justify-center">
+            <Button variant="outline" size="sm" onClick={handleRetry}>
+              <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+              Try Again
+            </Button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div data-testid="resume-dropzone">
+      <div
+        {...getRootProps()}
+        className={`cursor-pointer rounded-xl border-2 border-dashed p-8 text-center transition-colors ${
+          isDragActive
+            ? 'border-blue-500 bg-blue-50'
+            : fileError
+              ? 'border-red-300 bg-red-50'
+              : 'border-gray-300 bg-white hover:border-gray-400 hover:bg-gray-50'
+        }`}
+      >
+        <input {...getInputProps()} data-testid="dropzone-input" />
+
+        <div className="flex flex-col items-center gap-3">
+          <div
+            className={`rounded-full p-3 ${
+              isDragActive ? 'bg-blue-100' : 'bg-gray-100'
+            }`}
+          >
+            <Upload
+              className={`h-6 w-6 ${
+                isDragActive ? 'text-blue-600' : 'text-gray-500'
+              }`}
+            />
+          </div>
+
+          {isDragActive ? (
+            <p className="text-sm font-medium text-blue-700">
+              Drop to upload
+            </p>
+          ) : (
+            <>
+              <p className="text-sm font-medium text-gray-700">
+                Drag and drop your resume here or click to browse
+              </p>
+              <p className="text-xs text-gray-500">
+                Supports: PDF (max 10MB)
+              </p>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* File rejection error */}
+      {fileError && (
+        <p
+          className="mt-2 text-center text-sm text-red-600"
+          data-testid="file-error"
+        >
+          {fileError}
+        </p>
+      )}
+    </div>
+  );
+}
