@@ -2,14 +2,14 @@
 
 **Last updated:** 2026-03-09
 **Current phase:** Phase 1 -- Document Model & LaTeX Pipeline
-**Current plan:** 01-02 (next)
+**Current plan:** 01-03 (next)
 **Overall status:** In progress
 
 ## Phase Status
 
 | Phase | Name | Status | Progress |
 |-------|------|--------|----------|
-| 1 | Document Model & LaTeX Pipeline | In progress | 25% (1/4 plans) |
+| 1 | Document Model & LaTeX Pipeline | In progress | 50% (2/4 plans) |
 | 2 | Visual Editor | Not started | 0% |
 | 3 | PDF Ingestion & Experience Bank | Not started | 0% |
 | 4 | AI Tailoring | Not started | 0% |
@@ -22,13 +22,14 @@
 - Research completed (stack, features, architecture, pitfalls) -- see research/SUMMARY.md
 - Roadmap created with 5 phases covering all 15 requirements
 - **Plan 01-01 complete:** Next.js 16 scaffolded, ResumeDocument model defined (6 interfaces), Zod v4 schemas, sample fixture, Vitest with 5 passing tests and 29 Wave 0 stubs
+- **Plan 01-02 complete:** LaTeX escaping module (escape-latex + smart quotes), 3 ATS-friendly templates (Classic/Modern/Minimal), template registry with generateLatex dispatcher, 55 tests passing
 
 ## What Is Next
 
-**Immediate:** Execute Plan 01-02 (LaTeX escaping and 3 ATS-friendly templates)
-- Implement LaTeX escaping function with TDD
-- Build Classic, Modern, and Minimal template render functions
-- Fill in latex-escape.test.ts and template-render.test.ts stubs
+**Immediate:** Execute Plan 01-03 (LaTeX compiler service, /api/compile route, ATS parseability validation)
+- Build compiler service that calls pdflatex
+- Create /api/compile API route
+- Add ATS parseability validation
 
 ## Decisions Made
 
@@ -40,6 +41,8 @@
 | Zod v4 over v3 | 2026-03-09 | Latest version, backward-compatible API, future-proof |
 | Next.js at project root | 2026-03-09 | Single project structure, not frontend/backend split |
 | Static fixture IDs | 2026-03-09 | Deterministic test behavior over random nanoid generation |
+| escape-latex as base escaping layer | 2026-03-09 | npm package handles 10 special chars; custom layer adds smart quote normalization |
+| Helpers extraction for templates | 2026-03-09 | Shared helpers.ts eliminates duplication across Classic/Modern/Minimal templates |
 
 ## Blockers
 
@@ -47,9 +50,9 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 01-01-PLAN.md
-- **Resume with:** Execute 01-02-PLAN.md
+- **Stopped at:** Completed 01-02-PLAN.md
+- **Resume with:** Execute 01-03-PLAN.md
 
 ---
 *State initialized: 2026-03-09*
-*Last plan completed: 01-01 (2026-03-09)*
+*Last plan completed: 01-02 (2026-03-09)*

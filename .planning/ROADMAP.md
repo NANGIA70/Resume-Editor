@@ -46,7 +46,7 @@
 
 Plans:
 - [x] 01-01-PLAN.md -- Project scaffold, ResumeDocument data model, Zod schema, test infrastructure (completed 2026-03-09)
-- [ ] 01-02-PLAN.md -- LaTeX escaping and 3 ATS-friendly templates (Classic, Modern, Minimal) with TDD
+- [x] 01-02-PLAN.md -- LaTeX escaping and 3 ATS-friendly templates (Classic, Modern, Minimal) with TDD (completed 2026-03-09)
 - [ ] 01-03-PLAN.md -- LaTeX compiler service, /api/compile route, ATS parseability validation
 - [ ] 01-04-PLAN.md -- Basic form UI, template selector, PDF download flow, end-to-end verification
 
