@@ -51,8 +51,16 @@ vi.mock('@/components/template-selector', () => ({
   TemplateSelector: () => <div data-testid="template-selector">TemplateSelector</div>,
 }));
 
-vi.mock('@/components/resume-form', () => ({
-  ResumeForm: () => <div data-testid="resume-form">ResumeForm</div>,
+vi.mock('@/components/editor/metadata-form', () => ({
+  MetadataForm: () => <div data-testid="metadata-form">MetadataForm</div>,
+}));
+
+vi.mock('@/components/editor/summary-form', () => ({
+  SummaryForm: () => <div data-testid="summary-form">SummaryForm</div>,
+}));
+
+vi.mock('@/components/editor/section-list', () => ({
+  SectionList: () => <div data-testid="section-list">SectionList</div>,
 }));
 
 // Mock the latex templates index to avoid import issues in tests
@@ -106,9 +114,11 @@ describe('EditorPanel', () => {
     expect(panel.className).toContain('overflow-auto');
   });
 
-  it('renders the ResumeForm component', () => {
+  it('renders the section form components', () => {
     render(<EditorPanel />);
-    expect(screen.getByTestId('resume-form')).toBeInTheDocument();
+    expect(screen.getByTestId('metadata-form')).toBeInTheDocument();
+    expect(screen.getByTestId('summary-form')).toBeInTheDocument();
+    expect(screen.getByTestId('section-list')).toBeInTheDocument();
   });
 
   it('renders the TemplateSelector component', () => {
