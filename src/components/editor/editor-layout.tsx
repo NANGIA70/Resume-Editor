@@ -20,8 +20,8 @@ export function EditorLayout() {
   return (
     <div className="h-[calc(100vh-57px)]" data-testid="editor-layout">
       <ResizablePanelGroup
-        direction="horizontal"
-        autoSaveId="resume-editor-layout"
+        orientation="horizontal"
+        id="resume-editor-layout"
       >
         <ResizablePanel defaultSize={55} minSize={30}>
           <EditorPanel />

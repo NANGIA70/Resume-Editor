@@ -3,14 +3,14 @@
 /**
  * Main page: ResumeForge
  *
- * Composes the template selector, resume form, and PDF download flow.
- * Calls /api/compile to generate PDFs from the current document state.
+ * Split-pane editor layout with header toolbar.
+ * EditorLayout renders the form on the left and preview on the right.
+ * Download handler and reset remain in the header bar.
  */
 
 import { useState } from 'react';
 import { useResumeStore } from '@/lib/store/resume-store';
-import { TemplateSelector } from '@/components/template-selector';
-import { ResumeForm } from '@/components/resume-form';
+import { EditorLayout } from '@/components/editor/editor-layout';
 
 export default function Home() {
   const document = useResumeStore((s) => s.document);
@@ -58,12 +58,15 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="flex h-screen flex-col bg-gray-50">
       {/* Header */}
-      <header className="border-b border-gray-200 bg-white">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-4">
-          <h1 className="text-2xl font-bold text-gray-900">ResumeForge</h1>
+      <header className="flex-shrink-0 border-b border-gray-200 bg-white">
+        <div className="flex items-center justify-between px-4 py-3">
+          <h1 className="text-xl font-bold text-gray-900">ResumeForge</h1>
           <div className="flex items-center gap-3">
+            {error && (
+              <span className="text-xs text-red-600">{error}</span>
+            )}
             <button
               type="button"
               onClick={resetToSample}
@@ -83,25 +86,8 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Error message */}
-      {error && (
-        <div className="mx-auto max-w-4xl px-4 pt-4">
-          <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-            <strong>Error:</strong> {error}
-          </div>
-        </div>
-      )}
-
-      {/* Main content */}
-      <main className="mx-auto max-w-4xl px-4 py-6">
-        {/* Template Selector */}
-        <div className="mb-6">
-          <TemplateSelector />
-        </div>
-
-        {/* Resume Form */}
-        <ResumeForm />
-      </main>
+      {/* Split-pane editor */}
+      <EditorLayout />
     </div>
   );
 }
