@@ -4,13 +4,13 @@ milestone: v1.0
 milestone_name: milestone
 current_phase: Phase 2 -- Visual Editor
 current_plan: 02-05
-status: in_progress
-stopped_at: Completed 02-04-PLAN.md
-last_updated: "2026-03-09T16:26:26Z"
+status: checkpoint_pending
+stopped_at: "Plan 02-05 tasks 1-3 complete; awaiting human verification (Task 4)"
+last_updated: "2026-03-09T16:38:05Z"
 progress:
   total_phases: 5
   completed_phases: 1
-  total_plans: 5
+  total_plans: 9
   completed_plans: 4
 ---
 
@@ -18,7 +18,7 @@ progress:
 
 **Last updated:** 2026-03-09
 **Current phase:** Phase 2 -- Visual Editor
-**Current plan:** 02-05 (next)
+**Current plan:** 02-05 (checkpoint pending)
 **Overall status:** In progress
 
 ## Phase Status
@@ -26,7 +26,7 @@ progress:
 | Phase | Name | Status | Progress |
 |-------|------|--------|----------|
 | 1 | Document Model & LaTeX Pipeline | Complete | 100% (4/4 plans) |
-| 2 | Visual Editor | In progress | 80% (4/5 plans) |
+| 2 | Visual Editor | In progress | 100% (5/5 plans, checkpoint pending) |
 | 3 | PDF Ingestion & Experience Bank | Not started | 0% |
 | 4 | AI Tailoring | Not started | 0% |
 | 5 | Analysis & Feedback | Not started | 0% |
@@ -42,13 +42,12 @@ progress:
 - **Plan 02-02 complete:** useDebouncedCompile hook (800ms debounce, AbortController, blob URL lifecycle), PreviewPanel with iframe PDF rendering, PreviewToolbar with compile status and download, 95 passing tests
 - **Plan 02-03 complete:** 10 section-type-specific form components replacing monolithic ResumeForm, SectionEntryForm dispatcher, collapsible accordion sections, 17 new component tests
 - **Plan 02-04 complete:** @dnd-kit drag-and-drop for sections, entries, and bullets with 3 Zustand reorder actions, 9 TDD tests, 104 total passing tests
+- **Plan 02-05 (tasks 1-3 complete, checkpoint pending):** zundo temporal middleware for undo/redo (50 entries, 500ms throttle), EditorToolbar with keyboard shortcuts, responsive mobile tabbed layout, 127 passing tests
 
 ## What Is Next
 
-**Immediate:** Plan 02-05 -- Undo/redo with zundo, polish, responsive mobile fallback
-- Undo/redo support for editing actions
-- UI polish and responsive design
-- Final Phase 2 plan
+**Immediate:** Human verification of complete Phase 2 visual editor (Task 4 checkpoint)
+- After approval: Phase 2 complete, proceed to Phase 3 planning
 
 ## Decisions Made
 
@@ -74,6 +73,9 @@ progress:
 | Skills form shows category + skills only | 2026-03-09 | No org/location/dates for skills entries, matching Phase 1 user fix |
 | Inline SVG grip icons for DnD | 2026-03-09 | Avoids adding new icon library dependency for drag handles |
 | Nested DndContext per section | 2026-03-09 | Scopes entry drag operations correctly within each section |
+| persist(temporal(store)) middleware order | 2026-03-09 | temporal wraps base for history, persist wraps temporal for localStorage; history excluded from persistence |
+| lodash.throttle at 500ms for undo history | 2026-03-09 | Groups rapid keystrokes into single undo steps; prevents unbounded history during typing |
+| Mobile tabbed toggle layout | 2026-03-09 | Simpler than stacked vertical; editor OR preview on narrow viewports |
 
 ## Blockers
 
@@ -81,9 +83,9 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 02-04-PLAN.md
-- **Resume with:** Execute Plan 02-05 (Undo/redo, polish, responsive)
+- **Stopped at:** Plan 02-05 tasks 1-3 complete; awaiting human verification (Task 4)
+- **Resume with:** Human verifies visual editor at http://localhost:3000, then approve or report issues
 
 ---
 *State initialized: 2026-03-09*
-*Last plan completed: 02-04 (2026-03-09)*
+*Last plan completed: 02-05 (2026-03-09, checkpoint pending)*
