@@ -3,22 +3,22 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 current_phase: Phase 2 -- Visual Editor
-current_plan: 02-04
+current_plan: 02-05
 status: in_progress
-stopped_at: Completed 02-03-PLAN.md
-last_updated: "2026-03-09T16:15:50Z"
+stopped_at: Completed 02-04-PLAN.md
+last_updated: "2026-03-09T16:26:26Z"
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 5
-  completed_plans: 3
+  completed_plans: 4
 ---
 
 # Project State: ResumeForge
 
 **Last updated:** 2026-03-09
 **Current phase:** Phase 2 -- Visual Editor
-**Current plan:** 02-04 (next)
+**Current plan:** 02-05 (next)
 **Overall status:** In progress
 
 ## Phase Status
@@ -26,7 +26,7 @@ progress:
 | Phase | Name | Status | Progress |
 |-------|------|--------|----------|
 | 1 | Document Model & LaTeX Pipeline | Complete | 100% (4/4 plans) |
-| 2 | Visual Editor | In progress | 60% (3/5 plans) |
+| 2 | Visual Editor | In progress | 80% (4/5 plans) |
 | 3 | PDF Ingestion & Experience Bank | Not started | 0% |
 | 4 | AI Tailoring | Not started | 0% |
 | 5 | Analysis & Feedback | Not started | 0% |
@@ -41,12 +41,14 @@ progress:
 - **Plan 02-01 complete:** shadcn/ui initialized with 12 components, split-pane EditorLayout with resizable panels, EditorPanel embedding Phase 1 form, PreviewPanel stub, 69 passing tests
 - **Plan 02-02 complete:** useDebouncedCompile hook (800ms debounce, AbortController, blob URL lifecycle), PreviewPanel with iframe PDF rendering, PreviewToolbar with compile status and download, 95 passing tests
 - **Plan 02-03 complete:** 10 section-type-specific form components replacing monolithic ResumeForm, SectionEntryForm dispatcher, collapsible accordion sections, 17 new component tests
+- **Plan 02-04 complete:** @dnd-kit drag-and-drop for sections, entries, and bullets with 3 Zustand reorder actions, 9 TDD tests, 104 total passing tests
 
 ## What Is Next
 
-**Immediate:** Plan 02-04 -- Drag-and-drop reordering with @dnd-kit
-- Reorderable sections and entries via drag-and-drop
-- @dnd-kit integration with Zustand store
+**Immediate:** Plan 02-05 -- Undo/redo with zundo, polish, responsive mobile fallback
+- Undo/redo support for editing actions
+- UI polish and responsive design
+- Final Phase 2 plan
 
 ## Decisions Made
 
@@ -70,6 +72,8 @@ progress:
 | Signal-based abort tracking in tests | 2026-03-09 | Checking signal.aborted instead of mocking AbortController class avoids Vitest constructor issues |
 | SectionEntryForm dispatcher pattern | 2026-03-09 | Central switch on section.type routes to type-specific form; experience/volunteer share form, awards/publications/custom share fallback |
 | Skills form shows category + skills only | 2026-03-09 | No org/location/dates for skills entries, matching Phase 1 user fix |
+| Inline SVG grip icons for DnD | 2026-03-09 | Avoids adding new icon library dependency for drag handles |
+| Nested DndContext per section | 2026-03-09 | Scopes entry drag operations correctly within each section |
 
 ## Blockers
 
@@ -77,9 +81,9 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 02-03-PLAN.md
-- **Resume with:** Execute Plan 02-04 (Drag-and-drop reordering)
+- **Stopped at:** Completed 02-04-PLAN.md
+- **Resume with:** Execute Plan 02-05 (Undo/redo, polish, responsive)
 
 ---
 *State initialized: 2026-03-09*
-*Last plan completed: 02-03 (2026-03-09)*
+*Last plan completed: 02-04 (2026-03-09)*

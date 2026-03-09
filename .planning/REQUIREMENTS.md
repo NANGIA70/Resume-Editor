@@ -80,7 +80,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TAIL-03 | 4 | AI Tailoring | Pending |
 | TAIL-04 | 4 | AI Tailoring | Pending |
 | TAIL-05 | 4 | AI Tailoring | Pending |
-| EDIT-01 | 2 | Visual Editor | Pending |
+| EDIT-01 | 2 | Visual Editor | In Progress |
 | EDIT-02 | 1 | Document Model & LaTeX Pipeline | Pending |
 | EDIT-03 | 1 | Document Model & LaTeX Pipeline | Pending |
 | ANLZ-01 | 5 | Analysis & Feedback | Pending |
