@@ -70,29 +70,29 @@ Requirements for initial release. Each maps to roadmap phases.
 
 Which phases cover which requirements. Updated during roadmap creation.
 
-| Requirement | Phase | Status |
-|-------------|-------|--------|
-| INPT-01 | — | Pending |
-| INPT-02 | — | Pending |
-| INPT-03 | — | Pending |
-| TAIL-01 | — | Pending |
-| TAIL-02 | — | Pending |
-| TAIL-03 | — | Pending |
-| TAIL-04 | — | Pending |
-| TAIL-05 | — | Pending |
-| EDIT-01 | — | Pending |
-| EDIT-02 | — | Pending |
-| EDIT-03 | — | Pending |
-| ANLZ-01 | — | Pending |
-| ANLZ-02 | — | Pending |
-| ANLZ-03 | — | Pending |
-| ANLZ-04 | — | Pending |
+| Requirement | Phase | Phase Name | Status |
+|-------------|-------|------------|--------|
+| INPT-01 | 3 | PDF Ingestion & Experience Bank | Pending |
+| INPT-02 | 4 | AI Tailoring | Pending |
+| INPT-03 | 3 | PDF Ingestion & Experience Bank | Pending |
+| TAIL-01 | 4 | AI Tailoring | Pending |
+| TAIL-02 | 4 | AI Tailoring | Pending |
+| TAIL-03 | 4 | AI Tailoring | Pending |
+| TAIL-04 | 4 | AI Tailoring | Pending |
+| TAIL-05 | 4 | AI Tailoring | Pending |
+| EDIT-01 | 2 | Visual Editor | Pending |
+| EDIT-02 | 1 | Document Model & LaTeX Pipeline | Pending |
+| EDIT-03 | 1 | Document Model & LaTeX Pipeline | Pending |
+| ANLZ-01 | 5 | Analysis & Feedback | Pending |
+| ANLZ-02 | 5 | Analysis & Feedback | Pending |
+| ANLZ-03 | 5 | Analysis & Feedback | Pending |
+| ANLZ-04 | 5 | Analysis & Feedback | Pending |
 
 **Coverage:**
 - v1 requirements: 15 total
-- Mapped to phases: 0
-- Unmapped: 15 ⚠️
+- Mapped to phases: 15
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-03-09*
-*Last updated: 2026-03-09 after initial definition*
+*Last updated: 2026-03-09 after roadmap creation*
