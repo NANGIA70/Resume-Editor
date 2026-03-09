@@ -24,7 +24,7 @@ const sectionTypes: ResumeSectionType[] = [
 ];
 
 const inputClass =
-  'w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500';
+  'w-full rounded border border-gray-300 px-3 py-2 text-sm text-gray-900 bg-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500';
 const labelClass = 'block text-sm font-medium text-gray-700 mb-1';
 const btnSecondary =
   'rounded bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-200 transition-colors';
@@ -171,98 +171,118 @@ export function ResumeForm() {
                 key={entry.id}
                 className="rounded border border-gray-100 bg-gray-50 p-3"
               >
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className={labelClass}>Title</label>
-                    <input
-                      type="text"
-                      className={inputClass}
-                      value={entry.title}
-                      onChange={(e) =>
-                        updateEntry(section.id, entry.id, {
-                          title: e.target.value,
-                        })
-                      }
-                    />
-                  </div>
-                  <div>
-                    <label className={labelClass}>Organization</label>
-                    <input
-                      type="text"
-                      className={inputClass}
-                      value={entry.organization ?? ''}
-                      onChange={(e) =>
-                        updateEntry(section.id, entry.id, {
-                          organization: e.target.value,
-                        })
-                      }
-                    />
-                  </div>
-                  <div>
-                    <label className={labelClass}>Location</label>
-                    <input
-                      type="text"
-                      className={inputClass}
-                      value={entry.location ?? ''}
-                      onChange={(e) =>
-                        updateEntry(section.id, entry.id, {
-                          location: e.target.value,
-                        })
-                      }
-                    />
-                  </div>
-                  <div className="flex gap-2">
-                    <div className="flex-1">
-                      <label className={labelClass}>Start Date</label>
+                {section.type === 'skills' ? (
+                  /* Skills section: just category name + comma-separated skills */
+                  <div className="space-y-3">
+                    <div>
+                      <label className={labelClass}>Category</label>
                       <input
                         type="text"
                         className={inputClass}
-                        value={entry.startDate ?? ''}
-                        placeholder="YYYY-MM"
+                        value={entry.title}
+                        placeholder="e.g., Languages, Frameworks, Tools"
                         onChange={(e) =>
                           updateEntry(section.id, entry.id, {
-                            startDate: e.target.value,
+                            title: e.target.value,
                           })
                         }
                       />
                     </div>
-                    <div className="flex-1">
-                      <label className={labelClass}>End Date</label>
+                    <div>
+                      <label className={labelClass}>
+                        Skills (comma-separated)
+                      </label>
                       <input
                         type="text"
                         className={inputClass}
-                        value={entry.endDate ?? ''}
-                        placeholder="YYYY-MM or Present"
+                        value={entry.skills.join(', ')}
+                        placeholder="e.g., TypeScript, Python, Go"
                         onChange={(e) =>
                           updateEntry(section.id, entry.id, {
-                            endDate: e.target.value,
+                            skills: e.target.value
+                              .split(',')
+                              .map((s) => s.trim())
+                              .filter(Boolean),
                           })
                         }
                       />
                     </div>
                   </div>
-                </div>
-
-                {/* Skills for skills-type sections */}
-                {section.type === 'skills' && (
-                  <div className="mt-3">
-                    <label className={labelClass}>
-                      Skills (comma-separated)
-                    </label>
-                    <input
-                      type="text"
-                      className={inputClass}
-                      value={entry.skills.join(', ')}
-                      onChange={(e) =>
-                        updateEntry(section.id, entry.id, {
-                          skills: e.target.value
-                            .split(',')
-                            .map((s) => s.trim())
-                            .filter(Boolean),
-                        })
-                      }
-                    />
-                  </div>
+                ) : (
+                  /* Standard entry: title, org, location, dates */
+                  <>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className={labelClass}>Title</label>
+                        <input
+                          type="text"
+                          className={inputClass}
+                          value={entry.title}
+                          onChange={(e) =>
+                            updateEntry(section.id, entry.id, {
+                              title: e.target.value,
+                            })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelClass}>Organization</label>
+                        <input
+                          type="text"
+                          className={inputClass}
+                          value={entry.organization ?? ''}
+                          onChange={(e) =>
+                            updateEntry(section.id, entry.id, {
+                              organization: e.target.value,
+                            })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={labelClass}>Location</label>
+                        <input
+                          type="text"
+                          className={inputClass}
+                          value={entry.location ?? ''}
+                          onChange={(e) =>
+                            updateEntry(section.id, entry.id, {
+                              location: e.target.value,
+                            })
+                          }
+                        />
+                      </div>
+                      <div className="flex gap-2">
+                        <div className="flex-1">
+                          <label className={labelClass}>Start Date</label>
+                          <input
+                            type="text"
+                            className={inputClass}
+                            value={entry.startDate ?? ''}
+                            placeholder="YYYY-MM"
+                            onChange={(e) =>
+                              updateEntry(section.id, entry.id, {
+                                startDate: e.target.value,
+                              })
+                            }
+                          />
+                        </div>
+                        <div className="flex-1">
+                          <label className={labelClass}>End Date</label>
+                          <input
+                            type="text"
+                            className={inputClass}
+                            value={entry.endDate ?? ''}
+                            placeholder="YYYY-MM or Present"
+                            onChange={(e) =>
+                              updateEntry(section.id, entry.id, {
+                                endDate: e.target.value,
+                              })
+                            }
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </>
                 )}
 
                 {/* Bullets */}

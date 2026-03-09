@@ -64,6 +64,8 @@ function runPdfLatex(workDir: string, texPath: string): Promise<void> {
         cwd: workDir,
         env: {
           ...process.env,
+          // Ensure TeX binaries are discoverable (macOS BasicTeX / MacTeX)
+          PATH: `${process.env.PATH || ''}:/Library/TeX/texbin:/usr/local/texlive/2025/bin/universal-darwin`,
           // Paranoid mode: restrict file I/O to current directory
           openin_any: 'p',
           openout_any: 'p',
