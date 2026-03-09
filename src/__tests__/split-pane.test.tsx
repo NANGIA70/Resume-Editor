@@ -16,35 +16,68 @@ beforeAll(() => {
   };
 });
 
-// Mock the Zustand store to avoid needing the full store in tests
-vi.mock('@/lib/store/resume-store', () => ({
-  useResumeStore: vi.fn((selector?: unknown) => {
-    const mockState = {
-      document: {
-        metadata: {
-          firstName: 'Test',
-          lastName: 'User',
-          email: 'test@test.com',
-        },
-        sections: [],
-        templateId: 'classic',
+// Mock the Zustand store with temporal support for undo/redo toolbar
+vi.mock('@/lib/store/resume-store', () => {
+  const mockTemporalState = {
+    undo: vi.fn(),
+    redo: vi.fn(),
+    clear: vi.fn(),
+    pastStates: [] as unknown[],
+    futureStates: [] as unknown[],
+    isTracking: true,
+    pause: vi.fn(),
+    resume: vi.fn(),
+    setOnSave: vi.fn(),
+  };
+
+  const mockTemporalStore = Object.assign(
+    (selector?: unknown) =>
+      typeof selector === 'function'
+        ? (selector as (s: typeof mockTemporalState) => unknown)(mockTemporalState)
+        : mockTemporalState,
+    {
+      getState: () => mockTemporalState,
+      subscribe: vi.fn(() => () => {}),
+      setState: vi.fn(),
+      destroy: vi.fn(),
+    }
+  );
+
+  const mockState = {
+    document: {
+      metadata: {
+        firstName: 'Test',
+        lastName: 'User',
+        email: 'test@test.com',
       },
-      updateMetadata: vi.fn(),
-      updateSection: vi.fn(),
-      addSection: vi.fn(),
-      removeSection: vi.fn(),
-      addEntry: vi.fn(),
-      removeEntry: vi.fn(),
-      updateEntry: vi.fn(),
-      addBullet: vi.fn(),
-      removeBullet: vi.fn(),
-      updateBullet: vi.fn(),
-      resetToSample: vi.fn(),
-      setTemplateId: vi.fn(),
-    };
-    return typeof selector === 'function' ? selector(mockState) : mockState;
-  }),
-}));
+      sections: [],
+      templateId: 'classic',
+    },
+    updateMetadata: vi.fn(),
+    updateSection: vi.fn(),
+    addSection: vi.fn(),
+    removeSection: vi.fn(),
+    addEntry: vi.fn(),
+    removeEntry: vi.fn(),
+    updateEntry: vi.fn(),
+    addBullet: vi.fn(),
+    removeBullet: vi.fn(),
+    updateBullet: vi.fn(),
+    resetToSample: vi.fn(),
+    setTemplateId: vi.fn(),
+  };
+
+  const useResumeStore = Object.assign(
+    vi.fn((selector?: unknown) =>
+      typeof selector === 'function'
+        ? (selector as (s: typeof mockState) => unknown)(mockState)
+        : mockState
+    ),
+    { temporal: mockTemporalStore }
+  );
+
+  return { useResumeStore };
+});
 
 // Mock the template-selector and resume-form to isolate layout tests
 vi.mock('@/components/template-selector', () => ({
@@ -97,8 +130,11 @@ describe('EditorLayout', () => {
 
   it('renders both editor and preview panels', () => {
     render(<EditorLayout />);
-    expect(screen.getByTestId('editor-panel')).toBeInTheDocument();
-    expect(screen.getByTestId('preview-panel')).toBeInTheDocument();
+    // Both desktop and mobile layouts render (CSS hides one), so use getAllByTestId
+    const editorPanels = screen.getAllByTestId('editor-panel');
+    const previewPanels = screen.getAllByTestId('preview-panel');
+    expect(editorPanels.length).toBeGreaterThanOrEqual(1);
+    expect(previewPanels.length).toBeGreaterThanOrEqual(1);
   });
 });
 
@@ -108,10 +144,14 @@ describe('EditorPanel', () => {
     expect(screen.getByTestId('editor-panel')).toBeInTheDocument();
   });
 
-  it('has overflow-auto for independent scrolling', () => {
+  it('has flex-col layout with scrollable content area', () => {
     render(<EditorPanel />);
     const panel = screen.getByTestId('editor-panel');
-    expect(panel.className).toContain('overflow-auto');
+    expect(panel.className).toContain('flex');
+    expect(panel.className).toContain('flex-col');
+    // The scrollable content area is the child div
+    const scrollArea = panel.querySelector('.overflow-auto');
+    expect(scrollArea).toBeInTheDocument();
   });
 
   it('renders the section form components', () => {
