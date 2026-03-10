@@ -63,10 +63,11 @@ export interface ClaudeParseResult {
  * and timestamps. Validates the output against the Zod schema.
  *
  * @param parsed - Raw Claude structured output
+ * @param rawLatex - Optional raw LaTeX source to attach (for .tex/.zip uploads)
  * @returns Complete ResumeDocument ready for the client
  * @throws Error if the enriched document fails Zod validation
  */
-export function enrichParseResult(parsed: ClaudeParseResult): ResumeDocument {
+export function enrichParseResult(parsed: ClaudeParseResult, rawLatex?: string): ResumeDocument {
   const now = new Date().toISOString();
 
   const sections: ResumeSection[] = (parsed.sections || []).map((section, index) => {
@@ -116,6 +117,7 @@ export function enrichParseResult(parsed: ClaudeParseResult): ResumeDocument {
     },
     sections,
     templateId: 'classic',
+    ...(rawLatex ? { rawLatex } : {}),
     createdAt: now,
     updatedAt: now,
   };
