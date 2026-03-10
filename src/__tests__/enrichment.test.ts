@@ -242,4 +242,23 @@ describe('enrichParseResult', () => {
     const uniqueIds = new Set(allIds);
     expect(uniqueIds.size).toBe(allIds.length);
   });
+
+  it('attaches rawLatex to document when provided', () => {
+    const rawLatex = '\\documentclass{article}\\begin{document}My resume\\end{document}';
+    const result = enrichParseResult(minimalParseResult, rawLatex);
+    expect(result.rawLatex).toBe(rawLatex);
+  });
+
+  it('does not set rawLatex when not provided', () => {
+    const result = enrichParseResult(minimalParseResult);
+    expect(result.rawLatex).toBeUndefined();
+  });
+
+  it('document with rawLatex passes Zod validation', () => {
+    const rawLatex = '\\documentclass{article}\\begin{document}Test\\end{document}';
+    const result = enrichParseResult(fullParseResult, rawLatex);
+    const validation = resumeDocumentSchema.safeParse(result);
+    expect(validation.success).toBe(true);
+    expect(result.rawLatex).toBe(rawLatex);
+  });
 });
