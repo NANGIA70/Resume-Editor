@@ -3,22 +3,22 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 current_phase: Phase 3 -- PDF Ingestion & Experience Bank
-current_plan: 03-04 (complete)
+current_plan: 03-05 (checkpoint pending)
 status: in_progress
-stopped_at: Completed 03-04-PLAN.md
-last_updated: "2026-03-10T20:33:33Z"
+stopped_at: "03-05 Task 1 complete, Task 2 checkpoint:human-verify pending"
+last_updated: "2026-03-10T20:40:44Z"
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 15
-  completed_plans: 13
+  completed_plans: 14
 ---
 
 # Project State: ResumeForge
 
 **Last updated:** 2026-03-10
 **Current phase:** Phase 3 -- PDF Ingestion & Experience Bank
-**Current plan:** 03-04 (complete)
+**Current plan:** 03-05 (checkpoint pending)
 **Overall status:** In progress
 
 ## Phase Status
@@ -27,7 +27,7 @@ progress:
 |-------|------|--------|----------|
 | 1 | Document Model & LaTeX Pipeline | Complete | 100% (4/4 plans) |
 | 2 | Visual Editor | Complete | 100% (5/5 plans) |
-| 3 | PDF Ingestion & Experience Bank | In progress | 67% (4/6 plans) |
+| 3 | PDF Ingestion & Experience Bank | In progress | 83% (5/6 plans) |
 | 4 | AI Tailoring | Not started | 0% |
 | 5 | Analysis & Feedback | Not started | 0% |
 
@@ -43,11 +43,11 @@ progress:
 - **Plan 03-02 complete:** PDF text extraction pipeline (pdf-parse), Anthropic SDK client, Claude structured output for resume parsing, enrichment into ResumeDocument, POST /api/parse endpoint, 40 new tests
 - **Plan 03-03 complete:** Upload UI with react-dropzone, parse review flow, progress indicator, accept/discard
 - **Plan 03-04 complete:** rawLatex field on ResumeDocument, dual compile path, .tex text extractor, .zip project extractor (JSZip), /api/parse expanded for .pdf/.tex/.zip, 47 new tests
+- **Plan 03-05 complete:** 3-option onboarding screen (Upload .tex, Upload LaTeX zip, Start from Templates), configurable ResumeDropzone accept prop, onboardingComplete persisted state, 15 new tests
 
 ## What Is Next
 
-**Immediate:** Plans 03-05 and 03-06
-- 03-05: Choice-based onboarding UI (new resume vs upload)
+**Immediate:** Plan 03-06
 - 03-06: Experience bank UI + bank seeding from parsed resume
 
 ## Decisions Made
@@ -87,6 +87,8 @@ progress:
 | Regex-based tex extraction over unified-latex | 2026-03-10 | Simpler, no heavy dependency, sufficient for producing readable text for Claude |
 | JSZip for zip extraction | 2026-03-10 | Mature library, async API, handles nested directory structures |
 | Dynamic import for zip-extractor | 2026-03-10 | Avoids loading JSZip until a .zip upload occurs |
+| onboardingComplete in persist partialize | 2026-03-10 | Survives page reload; stored alongside document in localStorage |
+| PDF upload as subtle link below main options | 2026-03-10 | Legacy path available but de-emphasized in favor of LaTeX-first onboarding |
 
 ## Blockers
 
@@ -94,9 +96,9 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 03-04-PLAN.md
-- **Resume with:** Execute plans 03-05 and 03-06 (onboarding UI, experience bank UI)
+- **Stopped at:** 03-05 Task 1 complete, Task 2 checkpoint:human-verify pending
+- **Resume with:** Verify onboarding flow (03-05 Task 2), then execute plan 03-06
 
 ---
 *State initialized: 2026-03-09*
-*Last plan completed: 03-04 (2026-03-10)*
+*Last plan completed: 03-05 (2026-03-10)*

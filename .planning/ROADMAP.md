@@ -108,14 +108,14 @@ Plans:
 **Depends on:** Phase 1 (document model as parse target), Phase 2 (editor to display parsed content)
 **Unlocks:** Phase 4 (experience bank feeds AI content selection)
 
-**Plans:** 4/6 plans complete
+**Plans:** 5/6 plans complete
 
 Plans:
 - [x] 03-01-PLAN.md -- Database setup + experience bank model (SQLite + Drizzle ORM, types, repository, CRUD API routes) (completed 2026-03-09)
 - [x] 03-02-PLAN.md -- PDF text extraction + Claude parsing (pdf-parse extractor, Anthropic SDK, structured output, /api/parse) (completed 2026-03-09)
 - [x] 03-03-PLAN.md -- Upload UI + parse review flow (react-dropzone, progress indicator, review banner, accept/discard) (completed 2026-03-10)
 - [x] 03-04-PLAN.md -- LaTeX-first infrastructure (rawLatex field, dual compile path, .tex/.zip extractors, 47 tests) (completed 2026-03-10)
-- [ ] 03-05-PLAN.md -- Choice-based onboarding UI (new resume vs upload)
+- [x] 03-05-PLAN.md -- Choice-based onboarding UI (3-option getting started, configurable dropzone, persisted state, 15 tests) (completed 2026-03-10)
 - [ ] 03-06-PLAN.md -- Experience bank UI + seeding from parsed resume
 
 ---
