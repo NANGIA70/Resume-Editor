@@ -47,6 +47,7 @@ export async function POST(request: Request) {
 
   // 4. Compile to PDF
   try {
+    console.log(`[compile] Compiling ${texSource.length} chars of LaTeX...`);
     const pdfBuffer = await compileLatex(texSource);
 
     // Sanitize filename: strip non-alphanumeric chars except underscores
@@ -70,6 +71,7 @@ export async function POST(request: Request) {
       '[tempdir]'
     );
 
+    console.error('[compile] LaTeX compilation failed:', sanitized);
     return NextResponse.json(
       { error: 'Compilation failed', details: sanitized },
       { status: 500 }
