@@ -69,24 +69,24 @@ export interface ClaudeParseResult {
 export function enrichParseResult(parsed: ClaudeParseResult): ResumeDocument {
   const now = new Date().toISOString();
 
-  const sections: ResumeSection[] = parsed.sections.map((section, index) => {
-    const entries: ResumeEntry[] = section.entries.map((entry) => {
+  const sections: ResumeSection[] = (parsed.sections || []).map((section, index) => {
+    const entries: ResumeEntry[] = (section.entries || []).map((entry) => {
       const bullets: ResumeBullet[] = (entry.bullets || []).map((bulletText) => ({
         id: nanoid(),
-        text: bulletText,
+        text: typeof bulletText === 'string' ? bulletText : String(bulletText),
         visible: true,
       }));
 
       return {
         id: nanoid(),
-        title: entry.title,
+        title: entry.title || '',
         organization: entry.organization || '',
         location: entry.location || '',
         startDate: entry.startDate || '',
         endDate: entry.endDate || '',
         url: entry.url,
         bullets,
-        skills: entry.skills || [],
+        skills: Array.isArray(entry.skills) ? entry.skills : [],
         visible: true,
       };
     });
@@ -94,7 +94,7 @@ export function enrichParseResult(parsed: ClaudeParseResult): ResumeDocument {
     return {
       id: nanoid(),
       type: section.type,
-      title: section.title,
+      title: section.title || '',
       order: index,
       entries,
       visible: true,
@@ -104,15 +104,15 @@ export function enrichParseResult(parsed: ClaudeParseResult): ResumeDocument {
   const document: ResumeDocument = {
     id: nanoid(),
     metadata: {
-      firstName: parsed.metadata.firstName,
-      lastName: parsed.metadata.lastName,
-      email: parsed.metadata.email,
-      phone: parsed.metadata.phone,
-      location: parsed.metadata.location,
-      linkedin: parsed.metadata.linkedin,
-      github: parsed.metadata.github,
-      website: parsed.metadata.website,
-      summary: parsed.metadata.summary,
+      firstName: parsed.metadata?.firstName || '',
+      lastName: parsed.metadata?.lastName || '',
+      email: parsed.metadata?.email || '',
+      phone: parsed.metadata?.phone,
+      location: parsed.metadata?.location,
+      linkedin: parsed.metadata?.linkedin,
+      github: parsed.metadata?.github,
+      website: parsed.metadata?.website,
+      summary: parsed.metadata?.summary,
     },
     sections,
     templateId: 'classic',
@@ -123,8 +123,16 @@ export function enrichParseResult(parsed: ClaudeParseResult): ResumeDocument {
   // Validate against Zod schema
   const validation = resumeDocumentSchema.safeParse(document);
   if (!validation.success) {
+    // Log detailed validation errors for debugging
+    const issues = validation.error.issues || [];
+    console.error(
+      '[enrichment] Zod validation failed with',
+      issues.length,
+      'issues:',
+      JSON.stringify(issues, null, 2)
+    );
     throw new Error(
-      `Enriched document failed validation: ${JSON.stringify(validation.error.issues)}`
+      `Enriched document failed validation: ${JSON.stringify(issues)}`
     );
   }
 

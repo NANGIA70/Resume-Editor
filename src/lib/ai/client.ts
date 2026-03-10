@@ -28,12 +28,23 @@ export function getAnthropicClient(): Anthropic {
     );
   }
 
+  // Log environment state for debugging (values, not secrets)
+  const envBaseUrl = process.env.ANTHROPIC_BASE_URL;
+  if (envBaseUrl) {
+    console.warn(
+      `[ai/client] ANTHROPIC_BASE_URL is set in environment to "${envBaseUrl}" -- ` +
+      'overriding to https://api.anthropic.com'
+    );
+  }
+
   cachedClient = new Anthropic({
     apiKey,
     // Explicitly use the Anthropic API directly, ignoring any proxy
     // env vars (e.g. ANTHROPIC_BASE_URL) that may be set in the shell
     baseURL: 'https://api.anthropic.com',
   });
+
+  console.log(`[ai/client] Anthropic client created (baseURL: ${cachedClient.baseURL})`);
   return cachedClient;
 }
 

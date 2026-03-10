@@ -16,7 +16,7 @@ const partialISODate = z.string().regex(
 
 export const resumeBulletSchema = z.object({
   id: z.string(),
-  text: z.string().max(500).default(''),
+  text: z.string().max(2000).default(''),
   bankBulletId: z.string().optional(),
   visible: z.boolean().default(true),
 });
@@ -57,7 +57,12 @@ export const resumeSectionSchema = z.object({
 export const resumeMetadataSchema = z.object({
   firstName: z.string().min(1),
   lastName: z.string().min(1),
-  email: z.string().email(),
+  // Allow empty string for email (Claude returns "" when not found in resume)
+  // but validate format when a non-empty value is provided
+  email: z.string().refine(
+    (val) => val === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val),
+    { message: 'Must be a valid email address or empty string' }
+  ),
   phone: z.string().optional(),
   location: z.string().optional(),
   linkedin: z.string().optional(),

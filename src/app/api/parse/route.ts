@@ -27,12 +27,16 @@ import {
 import { enrichParseResult } from '@/lib/ai/enrichment';
 import type { ClaudeParseResult } from '@/lib/ai/enrichment';
 
+// Allow up to 60 seconds for Claude API calls (parsing can take 10-20s)
+export const maxDuration = 60;
+
 export async function POST(request: Request) {
   // 1. Extract file from FormData
   let formData: FormData;
   try {
     formData = await request.formData();
-  } catch {
+  } catch (err) {
+    console.error('[parse] FormData extraction failed:', err);
     return NextResponse.json(
       { error: 'Invalid form data' },
       { status: 400 }
@@ -41,11 +45,14 @@ export async function POST(request: Request) {
 
   const file = formData.get('file');
   if (!file || !(file instanceof File)) {
+    console.error('[parse] No file in FormData. Keys:', [...formData.keys()]);
     return NextResponse.json(
       { error: 'No file provided. Please upload a PDF file.' },
       { status: 400 }
     );
   }
+
+  console.log(`[parse] Received file: ${file.name} (${file.size} bytes, type: ${file.type})`);
 
   // 2. Validate file type (must be .pdf)
   const filename = file.name.toLowerCase();
@@ -74,7 +81,9 @@ export async function POST(request: Request) {
     const result = await extractTextFromPdf(buffer);
     extractedText = result.text;
     pageCount = result.pageCount;
-  } catch {
+    console.log(`[parse] PDF extracted: ${pageCount} pages, ${extractedText.length} chars`);
+  } catch (err) {
+    console.error('[parse] PDF text extraction failed:', err);
     return NextResponse.json(
       { error: 'Failed to extract text from PDF. The file may be corrupted.' },
       { status: 422 }
@@ -107,8 +116,10 @@ export async function POST(request: Request) {
   }
 
   // 8. Send to Claude for structured parsing
+  let claudeResponseText: string;
   try {
     const client = getAnthropicClient();
+    console.log(`[parse] Calling Claude API (baseURL: ${client.baseURL})...`);
 
     const schemaPrompt = `\n\nYou MUST respond with valid JSON matching this schema exactly:\n${JSON.stringify(resumeParseJsonSchema, null, 2)}\n\nRespond with ONLY the JSON object, no additional text.`;
 
@@ -124,33 +135,67 @@ export async function POST(request: Request) {
       ],
     });
 
-    // 9. Parse Claude's response
+    console.log(`[parse] Claude responded: stop_reason=${response.stop_reason}, content_blocks=${response.content.length}`);
+
+    // 9. Extract text from Claude's response
     const textBlock = response.content.find((block) => block.type === 'text');
     if (!textBlock || textBlock.type !== 'text') {
+      console.error('[parse] No text block in Claude response:', JSON.stringify(response.content));
       return NextResponse.json(
         { error: 'Resume parsing temporarily unavailable. Please try again.' },
         { status: 502 }
       );
     }
 
+    claudeResponseText = textBlock.text.trim();
+    console.log(`[parse] Claude text response length: ${claudeResponseText.length} chars`);
+  } catch (err) {
+    console.error('[parse] Claude API call failed:', err);
+    const message = err instanceof Error ? err.message : 'Unknown error';
+    return NextResponse.json(
+      {
+        error: 'Resume parsing temporarily unavailable. Please try again later.',
+        details: message,
+      },
+      { status: 502 }
+    );
+  }
+
+  // 10. Parse JSON from Claude's response
+  let parsedResult: ClaudeParseResult;
+  try {
     // Extract JSON from response (Claude may wrap in markdown code blocks)
-    let jsonText = textBlock.text.trim();
+    let jsonText = claudeResponseText;
     const jsonMatch = jsonText.match(/```(?:json)?\s*([\s\S]*?)```/);
     if (jsonMatch) {
       jsonText = jsonMatch[1].trim();
     }
 
-    const parsedResult: ClaudeParseResult = JSON.parse(jsonText);
+    parsedResult = JSON.parse(jsonText);
+    console.log(`[parse] JSON parsed: ${parsedResult.sections?.length ?? 0} sections`);
+  } catch (err) {
+    console.error('[parse] JSON parse failed. Raw Claude response (first 500 chars):', claudeResponseText.slice(0, 500));
+    console.error('[parse] JSON parse error:', err);
+    return NextResponse.json(
+      {
+        error: 'Failed to parse resume structure from AI response. Please try again.',
+        details: err instanceof Error ? err.message : 'JSON parse error',
+      },
+      { status: 502 }
+    );
+  }
 
-    // 10. Enrich and return
+  // 11. Enrich and validate
+  try {
     const resumeDocument = enrichParseResult(parsedResult);
+    console.log(`[parse] Enrichment complete: doc id=${resumeDocument.id}, ${resumeDocument.sections.length} sections`);
     return NextResponse.json(resumeDocument, { status: 200 });
   } catch (err) {
-    console.error('Parse API error:', err);
+    console.error('[parse] Enrichment/validation failed:', err);
     const message = err instanceof Error ? err.message : 'Unknown error';
     return NextResponse.json(
       {
-        error: 'Resume parsing failed. Please try again later.',
+        error: 'Resume structure validation failed. Please try again.',
         details: message,
       },
       { status: 502 }
