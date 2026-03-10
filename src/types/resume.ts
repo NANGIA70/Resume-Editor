@@ -12,6 +12,8 @@ export interface ResumeDocument {
   metadata: ResumeMetadata;
   sections: ResumeSection[];
   templateId: string;
+  /** Raw LaTeX source from user upload. When present, compilation uses this instead of template rendering. */
+  rawLatex?: string;
   createdAt: string;
   updatedAt: string;
 }

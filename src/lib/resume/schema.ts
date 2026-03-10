@@ -76,6 +76,7 @@ export const resumeDocumentSchema = z.object({
   metadata: resumeMetadataSchema,
   sections: z.array(resumeSectionSchema),
   templateId: z.string(),
+  rawLatex: z.string().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });

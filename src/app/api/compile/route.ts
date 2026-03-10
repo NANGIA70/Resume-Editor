@@ -34,16 +34,26 @@ export async function POST(request: Request) {
 
   const document = parseResult.data;
 
-  // 2. Check template exists
-  if (!templates[document.templateId]) {
-    return NextResponse.json(
-      { error: `Unknown template: ${document.templateId}` },
-      { status: 400 }
-    );
-  }
+  // Determine LaTeX source: rawLatex (direct) or template rendering
+  let texSource: string;
 
-  // 3. Generate LaTeX source
-  const texSource = generateLatex(document);
+  if (document.rawLatex) {
+    // Raw LaTeX path: compile user's original LaTeX directly
+    console.log(`[compile] Using raw LaTeX source (${document.rawLatex.length} chars)`);
+    texSource = document.rawLatex;
+  } else {
+    // Template rendering path: check template exists and generate LaTeX
+    // 2. Check template exists
+    if (!templates[document.templateId]) {
+      return NextResponse.json(
+        { error: `Unknown template: ${document.templateId}` },
+        { status: 400 }
+      );
+    }
+
+    // 3. Generate LaTeX source
+    texSource = generateLatex(document);
+  }
 
   // 4. Compile to PDF
   try {
