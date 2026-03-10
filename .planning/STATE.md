@@ -3,22 +3,22 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 current_phase: Phase 3 -- PDF Ingestion & Experience Bank
-current_plan: 03-02 (complete)
+current_plan: 03-04 (complete)
 status: in_progress
-stopped_at: Plans 03-01 and 03-02 complete
-last_updated: "2026-03-09T18:44:45Z"
+stopped_at: Completed 03-04-PLAN.md
+last_updated: "2026-03-10T20:33:33Z"
 progress:
   total_phases: 5
   completed_phases: 2
-  total_plans: 14
-  completed_plans: 11
+  total_plans: 15
+  completed_plans: 13
 ---
 
 # Project State: ResumeForge
 
-**Last updated:** 2026-03-09
+**Last updated:** 2026-03-10
 **Current phase:** Phase 3 -- PDF Ingestion & Experience Bank
-**Current plan:** 03-02 (complete)
+**Current plan:** 03-04 (complete)
 **Overall status:** In progress
 
 ## Phase Status
@@ -27,7 +27,7 @@ progress:
 |-------|------|--------|----------|
 | 1 | Document Model & LaTeX Pipeline | Complete | 100% (4/4 plans) |
 | 2 | Visual Editor | Complete | 100% (5/5 plans) |
-| 3 | PDF Ingestion & Experience Bank | In progress | 40% (2/5 plans) |
+| 3 | PDF Ingestion & Experience Bank | In progress | 67% (4/6 plans) |
 | 4 | AI Tailoring | Not started | 0% |
 | 5 | Analysis & Feedback | Not started | 0% |
 
@@ -41,13 +41,14 @@ progress:
 - **Phase 2 complete:** Visual editor with shadcn/ui, live PDF preview, section forms, drag-and-drop, undo/redo, responsive layout
 - **Plan 03-01 complete:** SQLite database via Drizzle ORM, experience bank types, repository CRUD, Zod validation, REST API (6 endpoints), 32 new tests
 - **Plan 03-02 complete:** PDF text extraction pipeline (pdf-parse), Anthropic SDK client, Claude structured output for resume parsing, enrichment into ResumeDocument, POST /api/parse endpoint, 40 new tests
+- **Plan 03-03 complete:** Upload UI with react-dropzone, parse review flow, progress indicator, accept/discard
+- **Plan 03-04 complete:** rawLatex field on ResumeDocument, dual compile path, .tex text extractor, .zip project extractor (JSZip), /api/parse expanded for .pdf/.tex/.zip, 47 new tests
 
 ## What Is Next
 
-**Immediate:** Plans 03-03 through 03-05 for upload UI and experience bank
-- 03-03: Upload UI + parse review flow
-- 03-04: Experience bank UI + bank seeding
-- 03-05: LaTeX parsing + end-to-end polish
+**Immediate:** Plans 03-05 and 03-06
+- 03-05: Choice-based onboarding UI (new resume vs upload)
+- 03-06: Experience bank UI + bank seeding from parsed resume
 
 ## Decisions Made
 
@@ -83,6 +84,9 @@ progress:
 | Stable output_config.format for structured output | 2026-03-09 | Use messages.create with output_config.format (not beta API) for Claude JSON schema output |
 | @vitest-environment node for API route tests | 2026-03-09 | jsdom cannot handle multipart FormData on Request objects; use node environment |
 | Claude Sonnet for resume parsing | 2026-03-09 | claude-sonnet-4-20250514 is 5x cheaper than Opus and sufficient for structured extraction |
+| Regex-based tex extraction over unified-latex | 2026-03-10 | Simpler, no heavy dependency, sufficient for producing readable text for Claude |
+| JSZip for zip extraction | 2026-03-10 | Mature library, async API, handles nested directory structures |
+| Dynamic import for zip-extractor | 2026-03-10 | Avoids loading JSZip until a .zip upload occurs |
 
 ## Blockers
 
@@ -90,9 +94,9 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Plans 03-01 and 03-02 complete
-- **Resume with:** Execute plans 03-03 through 03-05 (upload UI, bank UI, LaTeX parsing)
+- **Stopped at:** Completed 03-04-PLAN.md
+- **Resume with:** Execute plans 03-05 and 03-06 (onboarding UI, experience bank UI)
 
 ---
 *State initialized: 2026-03-09*
-*Last plan completed: 03-02 (2026-03-09)*
+*Last plan completed: 03-04 (2026-03-10)*
