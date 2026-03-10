@@ -61,6 +61,10 @@ export interface ResumeStore {
   setTemplateId: (templateId: string) => void;
   resetToSample: () => void;
 
+  // Onboarding state -- persisted to localStorage
+  onboardingComplete: boolean;
+  setOnboardingComplete: (complete: boolean) => void;
+
   // Review mode for parsed resume acceptance flow
   reviewMode: boolean;
   previousDocument: ResumeDocument | null;
@@ -92,6 +96,10 @@ export const useResumeStore = create<ResumeStore>()(
     temporal(
       (set) => ({
         document: sampleResume,
+
+        // Onboarding state
+        onboardingComplete: false,
+        setOnboardingComplete: (complete: boolean) => set({ onboardingComplete: complete }),
 
         // Review mode state
         reviewMode: false,
@@ -368,7 +376,7 @@ export const useResumeStore = create<ResumeStore>()(
     ),
     {
       name: 'resume-forge-storage',
-      partialize: (state) => ({ document: state.document }),
+      partialize: (state) => ({ document: state.document, onboardingComplete: state.onboardingComplete }),
       // reviewMode and previousDocument are intentionally excluded from persistence
     }
   )

@@ -3,20 +3,24 @@
 /**
  * Main page: ResumeForge
  *
- * Split-pane editor layout with header toolbar.
- * EditorLayout renders the form on the left and preview on the right.
- * Download handler, reset, and upload resume remain in the header bar.
+ * First-time visitors see a choice-based onboarding screen.
+ * After completing onboarding, the split-pane editor layout is shown.
+ * The "Upload Resume" button in the header supports importing additional
+ * resumes at any time.
  */
 
 import { useState } from 'react';
-import { Upload } from 'lucide-react';
+import { Upload, Import } from 'lucide-react';
 import { useResumeStore } from '@/lib/store/resume-store';
 import { EditorLayout } from '@/components/editor/editor-layout';
 import { ResumeDropzone } from '@/components/upload/resume-dropzone';
+import { GettingStarted } from '@/components/onboarding/getting-started';
 
 export default function Home() {
   const document = useResumeStore((s) => s.document);
   const resetToSample = useResumeStore((s) => s.resetToSample);
+  const onboardingComplete = useResumeStore((s) => s.onboardingComplete);
+  const setOnboardingComplete = useResumeStore((s) => s.setOnboardingComplete);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showUpload, setShowUpload] = useState(false);
@@ -60,6 +64,11 @@ export default function Home() {
     }
   }
 
+  // Show onboarding for first-time visitors
+  if (!onboardingComplete) {
+    return <GettingStarted />;
+  }
+
   return (
     <div className="flex h-screen flex-col bg-gray-50">
       {/* Header */}
@@ -78,6 +87,15 @@ export default function Home() {
             >
               <Upload className="h-4 w-4" />
               Upload Resume
+            </button>
+            <button
+              type="button"
+              onClick={() => setOnboardingComplete(false)}
+              className="flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+              data-testid="import-resume-btn"
+            >
+              <Import className="h-4 w-4" />
+              Import
             </button>
             <button
               type="button"

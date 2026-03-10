@@ -18,7 +18,28 @@ import { Button } from '@/components/ui/button';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
-export function ResumeDropzone({ onComplete }: { onComplete?: () => void }) {
+const DEFAULT_ACCEPT: Record<string, string[]> = { 'application/pdf': ['.pdf'] };
+
+/** Build a human-readable "Supports:" label from the accept map */
+function buildSupportsLabel(accept: Record<string, string[]>): string {
+  const extensions = new Set<string>();
+  for (const exts of Object.values(accept)) {
+    for (const ext of exts) extensions.add(ext);
+  }
+  const labels: string[] = [];
+  if (extensions.has('.pdf')) labels.push('PDF');
+  if (extensions.has('.tex')) labels.push('LaTeX (.tex)');
+  if (extensions.has('.zip')) labels.push('ZIP');
+  return labels.length > 0 ? labels.join(', ') + ' (max 10MB)' : 'max 10MB';
+}
+
+interface ResumeDropzoneProps {
+  onComplete?: () => void;
+  accept?: Record<string, string[]>;
+}
+
+export function ResumeDropzone({ onComplete, accept }: ResumeDropzoneProps) {
+  const effectiveAccept = accept ?? DEFAULT_ACCEPT;
   const startReview = useResumeStore((s) => s.startReview);
 
   const [parseStep, setParseStep] = useState<ParseStep | null>(null);
@@ -39,7 +60,8 @@ export function ResumeDropzone({ onComplete }: { onComplete?: () => void }) {
         if (errorCode === 'file-too-large') {
           setFileError('File is too large. Maximum size is 10MB.');
         } else if (errorCode === 'file-invalid-type') {
-          setFileError('Invalid file type. Please upload a PDF file.');
+          const supportedLabel = buildSupportsLabel(effectiveAccept);
+          setFileError(`Invalid file type. Supported: ${supportedLabel}`);
         } else {
           setFileError(rejection.errors[0]?.message || 'Invalid file.');
         }
@@ -98,7 +120,7 @@ export function ResumeDropzone({ onComplete }: { onComplete?: () => void }) {
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop: handleDrop,
-    accept: { 'application/pdf': ['.pdf'] },
+    accept: effectiveAccept,
     maxSize: MAX_FILE_SIZE,
     multiple: false,
     disabled: isParsing,
@@ -166,8 +188,8 @@ export function ResumeDropzone({ onComplete }: { onComplete?: () => void }) {
               <p className="text-sm font-medium text-gray-700">
                 Drag and drop your resume here or click to browse
               </p>
-              <p className="text-xs text-gray-500">
-                Supports: PDF (max 10MB)
+              <p className="text-xs text-gray-500" data-testid="supports-label">
+                Supports: {buildSupportsLabel(effectiveAccept)}
               </p>
             </>
           )}

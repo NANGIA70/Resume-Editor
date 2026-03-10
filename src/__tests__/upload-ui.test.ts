@@ -266,7 +266,7 @@ describe('ParseReviewBanner', () => {
 });
 
 describe('ResumeDropzone', () => {
-  it('renders with expected upload text and file info', async () => {
+  it('renders with expected upload text and file info (default PDF accept)', async () => {
     const { ResumeDropzone } = await import(
       '@/components/upload/resume-dropzone'
     );
@@ -277,5 +277,55 @@ describe('ResumeDropzone', () => {
     expect(screen.getByText(/drag and drop your resume/i)).toBeTruthy();
     expect(screen.getByText(/PDF \(max 10MB\)/)).toBeTruthy();
     expect(screen.getByTestId('resume-dropzone')).toBeTruthy();
+  });
+
+  it('with custom accept for .tex shows "LaTeX (.tex)" in supports label', async () => {
+    const { ResumeDropzone } = await import(
+      '@/components/upload/resume-dropzone'
+    );
+    const { render, screen } = await import('@testing-library/react');
+
+    render(
+      createElement(ResumeDropzone, {
+        accept: {
+          'application/x-tex': ['.tex'],
+          'text/x-tex': ['.tex'],
+          'text/plain': ['.tex'],
+        },
+      })
+    );
+
+    expect(screen.getByTestId('supports-label').textContent).toContain(
+      'LaTeX (.tex)'
+    );
+  });
+
+  it('with custom accept for .zip shows "ZIP" in supports label', async () => {
+    const { ResumeDropzone } = await import(
+      '@/components/upload/resume-dropzone'
+    );
+    const { render, screen } = await import('@testing-library/react');
+
+    render(
+      createElement(ResumeDropzone, {
+        accept: {
+          'application/zip': ['.zip'],
+          'application/x-zip-compressed': ['.zip'],
+        },
+      })
+    );
+
+    expect(screen.getByTestId('supports-label').textContent).toContain('ZIP');
+  });
+
+  it('with default accept (no prop) shows "PDF" in supports label', async () => {
+    const { ResumeDropzone } = await import(
+      '@/components/upload/resume-dropzone'
+    );
+    const { render, screen } = await import('@testing-library/react');
+
+    render(createElement(ResumeDropzone));
+
+    expect(screen.getByTestId('supports-label').textContent).toContain('PDF');
   });
 });
