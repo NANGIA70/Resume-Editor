@@ -3,22 +3,22 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 current_phase: Phase 3 -- PDF Ingestion & Experience Bank
-current_plan: 03-05 (checkpoint pending)
+current_plan: 03-06 (checkpoint pending)
 status: in_progress
-stopped_at: "03-05 Task 1 complete, Task 2 checkpoint:human-verify pending"
-last_updated: "2026-03-10T20:40:44Z"
+stopped_at: "03-06 Tasks 1-2 complete, Task 3 checkpoint:human-verify pending"
+last_updated: "2026-03-11T03:48:18Z"
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 15
-  completed_plans: 14
+  completed_plans: 15
 ---
 
 # Project State: ResumeForge
 
-**Last updated:** 2026-03-10
+**Last updated:** 2026-03-11
 **Current phase:** Phase 3 -- PDF Ingestion & Experience Bank
-**Current plan:** 03-05 (checkpoint pending)
+**Current plan:** 03-06 (checkpoint pending)
 **Overall status:** In progress
 
 ## Phase Status
@@ -27,7 +27,7 @@ progress:
 |-------|------|--------|----------|
 | 1 | Document Model & LaTeX Pipeline | Complete | 100% (4/4 plans) |
 | 2 | Visual Editor | Complete | 100% (5/5 plans) |
-| 3 | PDF Ingestion & Experience Bank | In progress | 83% (5/6 plans) |
+| 3 | PDF Ingestion & Experience Bank | In progress | 100% (6/6 plans, checkpoint pending) |
 | 4 | AI Tailoring | Not started | 0% |
 | 5 | Analysis & Feedback | Not started | 0% |
 
@@ -44,11 +44,12 @@ progress:
 - **Plan 03-03 complete:** Upload UI with react-dropzone, parse review flow, progress indicator, accept/discard
 - **Plan 03-04 complete:** rawLatex field on ResumeDocument, dual compile path, .tex text extractor, .zip project extractor (JSZip), /api/parse expanded for .pdf/.tex/.zip, 47 new tests
 - **Plan 03-05 complete:** 3-option onboarding screen (Upload .tex, Upload LaTeX zip, Start from Templates), configurable ResumeDropzone accept prop, onboardingComplete persisted state, 15 new tests
+- **Plan 03-06 complete (checkpoint pending):** Experience bank UI at /bank with category tabs, CRUD forms, entry cards; bank seed dialog after parse acceptance; 33 new tests
 
 ## What Is Next
 
-**Immediate:** Plan 03-06
-- 03-06: Experience bank UI + bank seeding from parsed resume
+**Immediate:** Verify 03-06 checkpoint (experience bank + seeding flow end-to-end)
+- After verification: Phase 3 complete, ready for Phase 4 (AI Tailoring)
 
 ## Decisions Made
 
@@ -89,6 +90,9 @@ progress:
 | Dynamic import for zip-extractor | 2026-03-10 | Avoids loading JSZip until a .zip upload occurs |
 | onboardingComplete in persist partialize | 2026-03-10 | Survives page reload; stored alongside document in localStorage |
 | PDF upload as subtle link below main options | 2026-03-10 | Legacy path available but de-emphasized in favor of LaTeX-first onboarding |
+| Native HTML select for bank category form | 2026-03-11 | Simpler controlled behavior than shadcn base-ui Select for forms |
+| Client-side category filtering | 2026-03-11 | Entries already loaded; avoid redundant API calls on tab change |
+| showSeedDialog as ephemeral state | 2026-03-11 | Not persisted to localStorage; only relevant immediately after parse acceptance |
 
 ## Blockers
 
@@ -96,9 +100,9 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** 03-05 Task 1 complete, Task 2 checkpoint:human-verify pending
-- **Resume with:** Verify onboarding flow (03-05 Task 2), then execute plan 03-06
+- **Stopped at:** 03-06 Tasks 1-2 complete, Task 3 checkpoint:human-verify pending
+- **Resume with:** Verify bank + seeding flow (03-06 Task 3), then Phase 3 complete
 
 ---
 *State initialized: 2026-03-09*
-*Last plan completed: 03-05 (2026-03-10)*
+*Last plan completed: 03-06 (2026-03-11, checkpoint pending)*

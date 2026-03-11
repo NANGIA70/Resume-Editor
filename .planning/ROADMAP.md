@@ -108,7 +108,7 @@ Plans:
 **Depends on:** Phase 1 (document model as parse target), Phase 2 (editor to display parsed content)
 **Unlocks:** Phase 4 (experience bank feeds AI content selection)
 
-**Plans:** 5/6 plans complete
+**Plans:** 6/6 plans complete (checkpoint pending)
 
 Plans:
 - [x] 03-01-PLAN.md -- Database setup + experience bank model (SQLite + Drizzle ORM, types, repository, CRUD API routes) (completed 2026-03-09)
@@ -116,7 +116,7 @@ Plans:
 - [x] 03-03-PLAN.md -- Upload UI + parse review flow (react-dropzone, progress indicator, review banner, accept/discard) (completed 2026-03-10)
 - [x] 03-04-PLAN.md -- LaTeX-first infrastructure (rawLatex field, dual compile path, .tex/.zip extractors, 47 tests) (completed 2026-03-10)
 - [x] 03-05-PLAN.md -- Choice-based onboarding UI (3-option getting started, configurable dropzone, persisted state, 15 tests) (completed 2026-03-10)
-- [ ] 03-06-PLAN.md -- Experience bank UI + seeding from parsed resume
+- [x] 03-06-PLAN.md -- Experience bank UI + seeding from parsed resume (completed 2026-03-11, checkpoint pending)
 
 ---
 
