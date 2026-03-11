@@ -10,7 +10,7 @@
 |-------|------|--------------|----------|
 | 1 | Document Model & LaTeX Pipeline | Complete    | 2026-03-09 |
 | 2 | Visual Editor | Complete    | 2026-03-09 |
-| 3 | PDF Ingestion & Experience Bank | INPT-01, INPT-03 | PDF upload/parsing, full experience bank CRUD |
+| 3 | PDF Ingestion & Experience Bank | Complete    | 2026-03-11 |
 | 4 | AI Tailoring | INPT-02, TAIL-01, TAIL-02, TAIL-03, TAIL-04, TAIL-05 | JD input, AI rewriting, match score, intensity levels, content swaps, inline annotations |
 | 5 | Analysis & Feedback | ANLZ-01, ANLZ-02, ANLZ-03, ANLZ-04 | ATS checks, section feedback, explanation annotations, real-time score updates |
 
@@ -108,7 +108,7 @@ Plans:
 **Depends on:** Phase 1 (document model as parse target), Phase 2 (editor to display parsed content)
 **Unlocks:** Phase 4 (experience bank feeds AI content selection)
 
-**Plans:** 6/6 plans complete (checkpoint pending)
+**Plans:** 6/6 plans complete
 
 Plans:
 - [x] 03-01-PLAN.md -- Database setup + experience bank model (SQLite + Drizzle ORM, types, repository, CRUD API routes) (completed 2026-03-09)
