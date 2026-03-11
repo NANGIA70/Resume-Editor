@@ -86,6 +86,17 @@ export function BankSeedDialog({ document, open, onClose }: BankSeedDialogProps)
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
+  // Group entries by section type for display — must be above early return
+  const grouped = useMemo(() => {
+    const groups: Record<string, SeedableEntry[]> = {};
+    for (const entry of seedable) {
+      const key = entry.sectionType;
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(entry);
+    }
+    return groups;
+  }, [seedable]);
+
   if (!open) return null;
 
   const allSelected = selected.size === seedable.length;
@@ -156,17 +167,6 @@ export function BankSeedDialog({ document, open, onClose }: BankSeedDialogProps)
       setImporting(false);
     }
   }
-
-  // Group entries by section type for display
-  const grouped = useMemo(() => {
-    const groups: Record<string, SeedableEntry[]> = {};
-    for (const entry of seedable) {
-      const key = entry.sectionType;
-      if (!groups[key]) groups[key] = [];
-      groups[key].push(entry);
-    }
-    return groups;
-  }, [seedable]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center" data-testid="bank-seed-dialog">
