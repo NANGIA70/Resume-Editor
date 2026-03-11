@@ -45,6 +45,7 @@ export function ResumeDropzone({ onComplete, accept }: ResumeDropzoneProps) {
   const [parseStep, setParseStep] = useState<ParseStep | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [currentFileType, setCurrentFileType] = useState<'pdf' | 'tex' | 'zip'>('pdf');
 
   const isParsing = parseStep !== null && parseStep !== 'complete' && parseStep !== 'error';
 
@@ -71,6 +72,10 @@ export function ResumeDropzone({ onComplete, accept }: ResumeDropzoneProps) {
       if (acceptedFiles.length === 0) return;
 
       const file = acceptedFiles[0];
+
+      // Detect file type for progress labels
+      const ext = file.name.toLowerCase().split('.').pop();
+      setCurrentFileType(ext === 'tex' ? 'tex' : ext === 'zip' ? 'zip' : 'pdf');
 
       try {
         // Step 1: Uploading
@@ -139,7 +144,7 @@ export function ResumeDropzone({ onComplete, accept }: ResumeDropzoneProps) {
         className="rounded-xl border border-gray-200 bg-white p-6"
         data-testid="resume-dropzone"
       >
-        <ParseProgress step={parseStep} error={error ?? undefined} />
+        <ParseProgress step={parseStep} error={error ?? undefined} fileType={currentFileType} />
         {parseStep === 'error' && (
           <div className="mt-4 flex justify-center">
             <Button variant="outline" size="sm" onClick={handleRetry}>

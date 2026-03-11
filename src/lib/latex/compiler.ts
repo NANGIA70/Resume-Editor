@@ -96,6 +96,13 @@ function runPdfLatex(workDir: string, texPath: string): Promise<void> {
  * @returns A human-readable error description
  */
 export function extractLatexError(log: string): string {
+  // Check for missing package/file errors first (most common with user LaTeX)
+  const fileNotFound = log.match(/^! LaTeX Error: File `(.+)' not found/m);
+  if (fileNotFound) {
+    const pkg = fileNotFound[1].replace(/\.sty$/, '');
+    return `Missing LaTeX package: ${pkg}. Try running: sudo tlmgr install ${pkg}`;
+  }
+
   // Look for the first ! error line in the LaTeX log
   const errorMatch = log.match(/^! (.+)$/m);
   if (errorMatch) return errorMatch[1];
