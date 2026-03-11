@@ -11,7 +11,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Upload, Import, BookOpen } from 'lucide-react';
+import { Upload, BookOpen } from 'lucide-react';
 import { useResumeStore } from '@/lib/store/resume-store';
 import { EditorLayout } from '@/components/editor/editor-layout';
 import { ResumeDropzone } from '@/components/upload/resume-dropzone';
@@ -27,7 +27,7 @@ export default function Home() {
   const setShowSeedDialog = useResumeStore((s) => s.setShowSeedDialog);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [showUpload, setShowUpload] = useState(false);
+
 
   async function handleDownload() {
     setLoading(true);
@@ -93,21 +93,12 @@ export default function Home() {
             </Link>
             <button
               type="button"
-              onClick={() => setShowUpload((v) => !v)}
-              className="flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
-              data-testid="upload-resume-btn"
-            >
-              <Upload className="h-4 w-4" />
-              Upload Resume
-            </button>
-            <button
-              type="button"
               onClick={() => setOnboardingComplete(false)}
               className="flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
               data-testid="import-resume-btn"
             >
-              <Import className="h-4 w-4" />
-              Import
+              <Upload className="h-4 w-4" />
+              Import Resume
             </button>
             <button
               type="button"
@@ -127,15 +118,6 @@ export default function Home() {
           </div>
         </div>
       </header>
-
-      {/* Upload dropzone panel */}
-      {showUpload && (
-        <div className="flex-shrink-0 border-b border-gray-200 bg-gray-50 px-4 py-4">
-          <div className="mx-auto max-w-xl">
-            <ResumeDropzone onComplete={() => setShowUpload(false)} />
-          </div>
-        </div>
-      )}
 
       {/* Split-pane editor */}
       <EditorLayout />
