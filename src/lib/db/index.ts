@@ -61,6 +61,22 @@ export function initDb(
     )
   `);
 
+  sqliteInstance.exec(`
+    CREATE TABLE IF NOT EXISTS job_descriptions (
+      id TEXT PRIMARY KEY,
+      label TEXT NOT NULL,
+      content TEXT NOT NULL,
+      keywords TEXT,
+      analysis TEXT,
+      company_name TEXT,
+      role_title TEXT,
+      url TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      archived INTEGER NOT NULL DEFAULT 0
+    )
+  `);
+
   dbInstance = drizzle(sqliteInstance, { schema });
   return dbInstance;
 }
