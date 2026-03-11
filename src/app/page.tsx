@@ -10,7 +10,8 @@
  */
 
 import { useState } from 'react';
-import { Upload, Import } from 'lucide-react';
+import Link from 'next/link';
+import { Upload, Import, BookOpen } from 'lucide-react';
 import { useResumeStore } from '@/lib/store/resume-store';
 import { EditorLayout } from '@/components/editor/editor-layout';
 import { ResumeDropzone } from '@/components/upload/resume-dropzone';
@@ -79,6 +80,14 @@ export default function Home() {
             {error && (
               <span className="text-xs text-red-600">{error}</span>
             )}
+            <Link
+              href="/bank"
+              className="flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+              data-testid="experience-bank-link"
+            >
+              <BookOpen className="h-4 w-4" />
+              Experience Bank
+            </Link>
             <button
               type="button"
               onClick={() => setShowUpload((v) => !v)}
