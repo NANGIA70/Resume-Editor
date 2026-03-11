@@ -15,21 +15,27 @@ const seedRequestSchema = z
 export async function POST(request: Request) {
   try {
     const body = await request.json();
+    console.log('[seed] Received', Array.isArray(body) ? body.length : 0, 'entries');
+
     const parsed = seedRequestSchema.safeParse(body);
 
     if (!parsed.success) {
+      console.error('[seed] Validation failed:', JSON.stringify(parsed.error.issues, null, 2));
       return NextResponse.json(
         { error: 'Validation failed', details: parsed.error.issues },
         { status: 400 }
       );
     }
 
+    console.log('[seed] Validation passed, bulk creating...');
     const entries = await bankRepository.bulkCreate(parsed.data);
+    console.log('[seed] Created', entries.length, 'entries');
     return NextResponse.json(entries, { status: 201 });
   } catch (error) {
-    console.error('POST /api/bank/seed error:', error);
+    console.error('[seed] Error:', error);
+    const message = error instanceof Error ? error.message : 'Unknown error';
     return NextResponse.json(
-      { error: 'Failed to seed entries' },
+      { error: 'Failed to seed entries', details: message },
       { status: 500 }
     );
   }

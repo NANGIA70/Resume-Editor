@@ -39,6 +39,28 @@ export function initDb(
   // Enable WAL mode for concurrent reads
   sqliteInstance.pragma('journal_mode = WAL');
 
+  // Auto-create tables if they don't exist
+  sqliteInstance.exec(`
+    CREATE TABLE IF NOT EXISTS experience_bank (
+      id TEXT PRIMARY KEY,
+      category TEXT NOT NULL,
+      title TEXT NOT NULL,
+      organization TEXT,
+      location TEXT,
+      start_date TEXT,
+      end_date TEXT,
+      url TEXT,
+      description TEXT,
+      bullets TEXT,
+      skills TEXT,
+      relevance_context TEXT,
+      source_resume_id TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      archived INTEGER NOT NULL DEFAULT 0
+    )
+  `);
+
   dbInstance = drizzle(sqliteInstance, { schema });
   return dbInstance;
 }
