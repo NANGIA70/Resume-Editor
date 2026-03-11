@@ -72,6 +72,10 @@ export interface ResumeStore {
   startReview: (parsedDoc: ResumeDocument) => void;
   acceptParse: () => void;
   discardParse: () => void;
+
+  // Bank seed dialog -- ephemeral state (not persisted)
+  showSeedDialog: boolean;
+  setShowSeedDialog: (show: boolean) => void;
 }
 
 /** Default section titles for each type */
@@ -104,6 +108,10 @@ export const useResumeStore = create<ResumeStore>()(
         // Review mode state
         reviewMode: false,
         previousDocument: null as ResumeDocument | null,
+
+        // Bank seed dialog state (ephemeral)
+        showSeedDialog: false,
+        setShowSeedDialog: (show: boolean) => set({ showSeedDialog: show }),
 
         setDocument: (doc) => set({ document: doc }),
 
@@ -353,7 +361,7 @@ export const useResumeStore = create<ResumeStore>()(
           })),
 
         acceptParse: () =>
-          set({ reviewMode: false, previousDocument: null }),
+          set({ reviewMode: false, previousDocument: null, showSeedDialog: true }),
 
         discardParse: () =>
           set((state) => ({

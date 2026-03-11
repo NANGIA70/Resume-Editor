@@ -16,12 +16,15 @@ import { useResumeStore } from '@/lib/store/resume-store';
 import { EditorLayout } from '@/components/editor/editor-layout';
 import { ResumeDropzone } from '@/components/upload/resume-dropzone';
 import { GettingStarted } from '@/components/onboarding/getting-started';
+import { BankSeedDialog } from '@/components/bank/bank-seed-dialog';
 
 export default function Home() {
   const document = useResumeStore((s) => s.document);
   const resetToSample = useResumeStore((s) => s.resetToSample);
   const onboardingComplete = useResumeStore((s) => s.onboardingComplete);
   const setOnboardingComplete = useResumeStore((s) => s.setOnboardingComplete);
+  const showSeedDialog = useResumeStore((s) => s.showSeedDialog);
+  const setShowSeedDialog = useResumeStore((s) => s.setShowSeedDialog);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showUpload, setShowUpload] = useState(false);
@@ -136,6 +139,13 @@ export default function Home() {
 
       {/* Split-pane editor */}
       <EditorLayout />
+
+      {/* Bank seed dialog - shown after accepting a parsed resume */}
+      <BankSeedDialog
+        document={document}
+        open={showSeedDialog}
+        onClose={() => setShowSeedDialog(false)}
+      />
     </div>
   );
 }
