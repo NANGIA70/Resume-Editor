@@ -5,6 +5,8 @@
  * Supports a singleton pattern so tests can use an in-memory database
  * by calling initDb(':memory:') before any queries.
  */
+import { mkdirSync } from 'fs';
+import { dirname } from 'path';
 import Database from 'better-sqlite3';
 import { drizzle, BetterSQLite3Database } from 'drizzle-orm/better-sqlite3';
 import * as schema from './schema';
@@ -26,6 +28,12 @@ export function initDb(
   }
 
   const path = dbPath ?? process.env.DATABASE_PATH ?? '.data/resumeforge.db';
+
+  // Auto-create directory if it doesn't exist (skip for in-memory DBs)
+  if (path !== ':memory:') {
+    mkdirSync(dirname(path), { recursive: true });
+  }
+
   sqliteInstance = new Database(path);
 
   // Enable WAL mode for concurrent reads
