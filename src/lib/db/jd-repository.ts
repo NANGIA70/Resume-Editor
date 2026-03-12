@@ -118,12 +118,8 @@ export const jdRepository = {
     }
     if (updates.keywords !== undefined) {
       updateData.keywords = updates.keywords;
-      // Invalidate if keywords changed
-      const existingKeywords = JSON.stringify(existing.keywords);
-      const newKeywords = JSON.stringify(updates.keywords);
-      if (existingKeywords !== newKeywords) {
-        invalidateAnalysis = true;
-      }
+      // Do NOT invalidate analysis on keyword edits — analysis is based on JD content,
+      // and user keyword edits are intentional overrides of the extracted keywords
     }
     if (updates.companyName !== undefined) updateData.companyName = updates.companyName;
     if (updates.roleTitle !== undefined) updateData.roleTitle = updates.roleTitle;
