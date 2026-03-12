@@ -3,22 +3,22 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 current_phase: Phase 4 -- AI Tailoring
-current_plan: 04-06
+current_plan: 04-07
 status: in_progress
-stopped_at: "Completed 04-05-PLAN.md"
-last_updated: "2026-03-12T01:00:58Z"
+stopped_at: "Completed 04-06-PLAN.md"
+last_updated: "2026-03-12T01:13:30Z"
 progress:
   total_phases: 5
   completed_phases: 3
   total_plans: 22
-  completed_plans: 20
+  completed_plans: 21
 ---
 
 # Project State: ResumeForge
 
 **Last updated:** 2026-03-12
 **Current phase:** Phase 4 -- AI Tailoring
-**Current plan:** 04-06
+**Current plan:** 04-07
 **Overall status:** In progress
 
 ## Phase Status
@@ -28,7 +28,7 @@ progress:
 | 1 | Document Model & LaTeX Pipeline | Complete | 100% (4/4 plans) |
 | 2 | Visual Editor | Complete | 100% (5/5 plans) |
 | 3 | PDF Ingestion & Experience Bank | Complete | 100% (6/6 plans) |
-| 4 | AI Tailoring | In progress | 71% (5/7 plans) |
+| 4 | AI Tailoring | In progress | 86% (6/7 plans) |
 | 5 | Analysis & Feedback | Not started | 0% |
 
 ## What Has Been Done
@@ -45,12 +45,13 @@ progress:
 - **Plan 04-03 complete:** Keyword-based bank pre-filtering (topK=15), client-side match score (0-100) with weighted breakdown (hard skills 0.35, soft skills 0.15, keywords 0.30, structure 0.20), importance weighting, abbreviation matching, 49 new tests
 - **Plan 04-04 complete:** Word-level diff engine (jsdiff diffWords/diffLines), immutable suggestion applier for all 4 action types (rewrite/add/remove/keep) with Zod validation, separate tailoring Zustand store with accept/reject lifecycle and cross-store resume integration, 44 new tests
 - **Plan 04-05 complete:** /jd page with JD input form, editable keyword tags, 4-level intensity selector, saved JD list, JD API hooks, "Tailor Resume" nav link, 17 new tests
+- **Plan 04-06 complete:** Match score badge with expandable breakdown, inline diff bullets with accept/reject controls, swap suggestion cards, tailoring toolbar, LaTeX diff view, editor integration, 30 new tests
 
 ## What Is Next
 
-**Immediate:** Execute 04-06 (Match score UI + inline diff UI)
-- Match score visualization component
-- Inline diff/annotation display in editor
+**Immediate:** Execute 04-07 (Integration + human checkpoint)
+- Wire up full tailoring flow end-to-end
+- Human verification of complete tailoring UI
 
 ## Decisions Made
 
@@ -118,6 +119,10 @@ progress:
 | sessionStorage for tailoring state handoff | 2026-03-12 | /jd page stores JD+keywords+intensity in sessionStorage; tailoring-store integration deferred to 04-07 |
 | Dot-based visual magnitude indicator for intensity | 2026-03-12 | 1-4 colored dots (green/yellow/orange/red) convey change magnitude at a glance |
 | @testing-library/user-event for component tests | 2026-03-12 | Realistic keyboard/click simulation; more accurate than fireEvent for user interactions |
+| TailoredBullet wrapper pattern for conditional diff overlay | 2026-03-12 | Wraps existing bullet form controls; renders diff when suggestion exists, passes through children otherwise |
+| TailoringToolbar auto-hides when no suggestions | 2026-03-12 | Returns null when suggestions.length === 0; no visual noise when not tailoring |
+| LatexDiffView in preview panel below PDF | 2026-03-12 | Shows below iframe when toggled; only available when document has rawLatex |
+| Score color coding: emerald > 70, amber 40-70, red < 40 | 2026-03-12 | Industry-standard color coding for match quality |
 
 ## Blockers
 
@@ -125,9 +130,9 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 04-05-PLAN.md
-- **Resume with:** Execute 04-06 (Match score UI + inline diff UI)
+- **Stopped at:** Completed 04-06-PLAN.md
+- **Resume with:** Execute 04-07 (Integration + human checkpoint)
 
 ---
 *State initialized: 2026-03-09*
-*Last plan completed: 04-05 (2026-03-12)*
+*Last plan completed: 04-06 (2026-03-12)*
