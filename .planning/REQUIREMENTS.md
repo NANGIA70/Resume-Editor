@@ -73,7 +73,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | Requirement | Phase | Phase Name | Status |
 |-------------|-------|------------|--------|
 | INPT-01 | 3 | PDF Ingestion & Experience Bank | In Progress |
-| INPT-02 | 4 | AI Tailoring | Pending |
+| INPT-02 | 4 | AI Tailoring | Complete |
 | INPT-03 | 3 | PDF Ingestion & Experience Bank | Complete |
 | TAIL-01 | 4 | AI Tailoring | Pending |
 | TAIL-02 | 4 | AI Tailoring | Complete |
