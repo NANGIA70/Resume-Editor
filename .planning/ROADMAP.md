@@ -153,7 +153,7 @@ Plans:
 
 Plans:
 - [x] 04-01-PLAN.md -- JD storage + analysis pipeline (SQLite schema, repository CRUD, Claude Haiku analysis, 6 API endpoints, 52 tests) (completed 2026-03-11)
-- [x] 04-02-PLAN.md -- Tailoring prompt templates + API (completed 2026-03-12)
+- [x] 04-02-PLAN.md -- Tailoring prompt templates + API (4 intensity-level prompts with anti-hallucination, tailoring service, validator, /api/tailor endpoint, 77 tests) (completed 2026-03-12)
 - [x] 04-03-PLAN.md -- Bank pre-filtering + swap logic (keyword pre-filter topK=15, weighted match score 0-100, abbreviation matching, 49 tests) (completed 2026-03-12)
 - [ ] 04-04-PLAN.md -- Diff/annotation engine + suggestion state
 - [ ] 04-05-PLAN.md -- JD input UI + tailoring flow UI

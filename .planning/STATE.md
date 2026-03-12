@@ -41,6 +41,7 @@ progress:
 - **Phase 2 complete:** Visual editor with shadcn/ui, live PDF preview, section forms, drag-and-drop, undo/redo, responsive layout
 - **Phase 3 complete:** SQLite database, experience bank CRUD, PDF/LaTeX parsing, upload UI, onboarding, bank seeding
 - **Plan 04-01 complete:** JD types, Drizzle schema (jobDescriptions table), jdRepository CRUD with analysis cache invalidation, Claude Haiku analysis pipeline with few-shot prompt, 6 REST API endpoints, Zod validation, 52 new tests
+- **Plan 04-02 complete:** Four intensity-level Claude Sonnet prompt templates (keyword/minor/balanced/restart) with anti-hallucination constraints, tailoring service with post-processing validator, POST /api/tailor endpoint, 77 new tests
 - **Plan 04-03 complete:** Keyword-based bank pre-filtering (topK=15), client-side match score (0-100) with weighted breakdown (hard skills 0.35, soft skills 0.15, keywords 0.30, structure 0.20), importance weighting, abbreviation matching, 49 new tests
 
 ## What Is Next
@@ -101,6 +102,12 @@ progress:
 | Match score weights: 0.35/0.15/0.30/0.20 | 2026-03-12 | Hard skills most impactful, structure least; configurable later |
 | Importance multipliers: required 2x, preferred 1x, nice-to-have 0.5x | 2026-03-12 | Differentiates must-have vs optional skills in scoring |
 | Pure client-side computation for pre-filter and match score | 2026-03-12 | Zero API calls; instant feedback on resume changes |
+| Claude Sonnet for all tailoring calls | 2026-03-12 | claude-sonnet-4-20250514 sufficient quality at lower cost than Opus |
+| Separate prompt file per intensity level | 2026-03-12 | Distinct scope/authority/constraints per level, not parameterized |
+| Validator strips invalid suggestions (graceful degradation) | 2026-03-12 | Returns valid subset with warnings rather than rejecting entire result |
+| sourceId required on all add actions at balanced/restart | 2026-03-12 | Anti-hallucination traceability for generated content |
+| Data-first prompt ordering | 2026-03-12 | JD -> resume -> bank -> instructions; matches Anthropic best practices |
+| 4096 max_tokens for keyword/minor, 8192 for balanced/restart | 2026-03-12 | Lighter levels need less output space; heavier levels need more |
 
 ## Blockers
 
