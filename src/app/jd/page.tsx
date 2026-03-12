@@ -47,12 +47,17 @@ export default function JDPage() {
   // When a JD is created/analyzed, populate the keywords and current JD
   const handleJdCreated = useCallback(
     (jd: JobDescription) => {
+      console.log('[jd-page] JD created:', jd.id, 'analysis:', !!jd.analysis, 'keywords:', jd.keywords?.length ?? 0);
       setCurrentJd(jd);
       // Use keywords from analysis or JD keywords field
       const extractedKeywords = jd.keywords ?? jd.analysis?.keywords ?? [];
       setKeywords(extractedKeywords);
       // Refresh saved JD list
       refresh();
+      // Scroll to keywords section after a brief render delay
+      setTimeout(() => {
+        document.getElementById('keywords-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
     },
     [refresh]
   );
@@ -159,7 +164,7 @@ export default function JDPage() {
 
             {/* Keywords (shown after analysis) */}
             {currentJd && keywords.length > 0 && (
-              <section>
+              <section id="keywords-section">
                 <h2 className="mb-3 text-lg font-semibold text-gray-900 dark:text-gray-100">
                   Extracted Keywords
                 </h2>
