@@ -3,22 +3,22 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 current_phase: Phase 4 -- AI Tailoring
-current_plan: 04-04
+current_plan: 04-06
 status: in_progress
-stopped_at: "Completed 04-03-PLAN.md"
-last_updated: "2026-03-12T00:48:31Z"
+stopped_at: "Completed 04-05-PLAN.md"
+last_updated: "2026-03-12T01:00:58Z"
 progress:
   total_phases: 5
   completed_phases: 3
   total_plans: 22
-  completed_plans: 18
+  completed_plans: 20
 ---
 
 # Project State: ResumeForge
 
 **Last updated:** 2026-03-12
 **Current phase:** Phase 4 -- AI Tailoring
-**Current plan:** 04-04
+**Current plan:** 04-06
 **Overall status:** In progress
 
 ## Phase Status
@@ -28,7 +28,7 @@ progress:
 | 1 | Document Model & LaTeX Pipeline | Complete | 100% (4/4 plans) |
 | 2 | Visual Editor | Complete | 100% (5/5 plans) |
 | 3 | PDF Ingestion & Experience Bank | Complete | 100% (6/6 plans) |
-| 4 | AI Tailoring | In progress | 43% (3/7 plans) |
+| 4 | AI Tailoring | In progress | 71% (5/7 plans) |
 | 5 | Analysis & Feedback | Not started | 0% |
 
 ## What Has Been Done
@@ -43,12 +43,14 @@ progress:
 - **Plan 04-01 complete:** JD types, Drizzle schema (jobDescriptions table), jdRepository CRUD with analysis cache invalidation, Claude Haiku analysis pipeline with few-shot prompt, 6 REST API endpoints, Zod validation, 52 new tests
 - **Plan 04-02 complete:** Four intensity-level Claude Sonnet prompt templates (keyword/minor/balanced/restart) with anti-hallucination constraints, tailoring service with post-processing validator, POST /api/tailor endpoint, 77 new tests
 - **Plan 04-03 complete:** Keyword-based bank pre-filtering (topK=15), client-side match score (0-100) with weighted breakdown (hard skills 0.35, soft skills 0.15, keywords 0.30, structure 0.20), importance weighting, abbreviation matching, 49 new tests
+- **Plan 04-04 complete:** Word-level diff engine (jsdiff diffWords/diffLines), immutable suggestion applier for all 4 action types (rewrite/add/remove/keep) with Zod validation, separate tailoring Zustand store with accept/reject lifecycle and cross-store resume integration, 44 new tests
+- **Plan 04-05 complete:** /jd page with JD input form, editable keyword tags, 4-level intensity selector, saved JD list, JD API hooks, "Tailor Resume" nav link, 17 new tests
 
 ## What Is Next
 
-**Immediate:** Execute 04-04 (Diff/annotation engine + suggestion state)
-- Diff engine for tracking resume changes
-- Suggestion state management for accept/reject flow
+**Immediate:** Execute 04-06 (Match score UI + inline diff UI)
+- Match score visualization component
+- Inline diff/annotation display in editor
 
 ## Decisions Made
 
@@ -108,6 +110,14 @@ progress:
 | sourceId required on all add actions at balanced/restart | 2026-03-12 | Anti-hallucination traceability for generated content |
 | Data-first prompt ordering | 2026-03-12 | JD -> resume -> bank -> instructions; matches Anthropic best practices |
 | 4096 max_tokens for keyword/minor, 8192 for balanced/restart | 2026-03-12 | Lighter levels need less output space; heavier levels need more |
+| Separate Zustand store for tailoring state | 2026-03-12 | useTailoringStore is ephemeral (no persist), separate from resume store; clears on reload |
+| Suggestion key pattern sectionId:entryId:bulletId | 2026-03-12 | Unique identifier for per-suggestion decision tracking in the decisions map |
+| structuredClone for immutable document mutation | 2026-03-12 | Suggestion applier never mutates original doc; deep clone -> mutate -> validate -> return |
+| Soft remove via visible=false for remove action | 2026-03-12 | Preserves bullet data for clean revert; no data loss on reject |
+| String.replace with graceful fallback for rawLatex | 2026-03-12 | Attempts text replacement in raw LaTeX; no-op if original not found |
+| sessionStorage for tailoring state handoff | 2026-03-12 | /jd page stores JD+keywords+intensity in sessionStorage; tailoring-store integration deferred to 04-07 |
+| Dot-based visual magnitude indicator for intensity | 2026-03-12 | 1-4 colored dots (green/yellow/orange/red) convey change magnitude at a glance |
+| @testing-library/user-event for component tests | 2026-03-12 | Realistic keyboard/click simulation; more accurate than fireEvent for user interactions |
 
 ## Blockers
 
@@ -115,9 +125,9 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 04-03-PLAN.md
-- **Resume with:** Execute 04-04 (Diff/annotation engine + suggestion state)
+- **Stopped at:** Completed 04-05-PLAN.md
+- **Resume with:** Execute 04-06 (Match score UI + inline diff UI)
 
 ---
 *State initialized: 2026-03-09*
-*Last plan completed: 04-03 (2026-03-12)*
+*Last plan completed: 04-05 (2026-03-12)*
