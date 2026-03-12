@@ -9,10 +9,11 @@
  * resumes at any time.
  */
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { Upload, BookOpen, FileText } from 'lucide-react';
 import { useResumeStore } from '@/lib/store/resume-store';
+import { useTailoringStore } from '@/lib/store/tailoring-store';
 import { EditorLayout } from '@/components/editor/editor-layout';
 import { ResumeDropzone } from '@/components/upload/resume-dropzone';
 import { GettingStarted } from '@/components/onboarding/getting-started';
@@ -27,7 +28,78 @@ export default function Home() {
   const setShowSeedDialog = useResumeStore((s) => s.setShowSeedDialog);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const tailoringTriggered = useRef(false);
 
+  // Pick up pending tailoring from sessionStorage (set by /jd page)
+  useEffect(() => {
+    if (tailoringTriggered.current) return;
+    const pending = sessionStorage.getItem('pendingTailoring');
+    if (!pending) return;
+
+    tailoringTriggered.current = true;
+    sessionStorage.removeItem('pendingTailoring');
+
+    const state = JSON.parse(pending);
+    console.log('[page] Pending tailoring detected:', state.jdLabel, state.intensity);
+
+    const tailoringStore = useTailoringStore.getState();
+    tailoringStore.setCurrentJd({
+      id: state.jdId,
+      label: state.jdLabel,
+      content: state.jdContent,
+      keywords: state.keywords,
+      analysis: state.analysis,
+      companyName: null,
+      roleTitle: null,
+      url: null,
+      createdAt: '',
+      updatedAt: '',
+      archived: false,
+    });
+    tailoringStore.setJdKeywords(state.keywords);
+    if (state.analysis) tailoringStore.setJdAnalysis(state.analysis);
+    tailoringStore.setIntensity(state.intensity);
+
+    // Trigger the tailoring API call
+    tailoringStore.setIsTailoring(true);
+    tailoringStore.setTailoringError(null);
+
+    const resumeDoc = useResumeStore.getState().document;
+
+    fetch('/api/tailor', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        document: resumeDoc,
+        jdContent: state.jdContent,
+        keywords: state.keywords,
+        intensity: state.intensity,
+        analysis: state.analysis,
+      }),
+    })
+      .then(async (res) => {
+        if (!res.ok) {
+          const data = await res.json().catch(() => null);
+          throw new Error(data?.error || `Tailoring failed (${res.status})`);
+        }
+        return res.json();
+      })
+      .then((result) => {
+        console.log('[page] Tailoring complete:', result.suggestions?.length, 'suggestions');
+        tailoringStore.setTailoringResult({
+          suggestions: result.suggestions || [],
+          swapSuggestions: result.swapSuggestions || [],
+          matchScore: result.matchScore || { score: 0, hardSkills: { score: 0, matched: [], missing: [] }, softSkills: { score: 0, matched: [], missing: [] }, keywords: { score: 0, matched: [], missing: [] }, structure: { score: 0, details: [] } },
+          warnings: result.warnings || [],
+        });
+        tailoringStore.setIsTailoring(false);
+      })
+      .catch((err) => {
+        console.error('[page] Tailoring failed:', err);
+        tailoringStore.setTailoringError(err.message || 'Tailoring failed');
+        tailoringStore.setIsTailoring(false);
+      });
+  }, []);
 
   async function handleDownload() {
     setLoading(true);
