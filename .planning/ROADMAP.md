@@ -11,7 +11,7 @@
 | 1 | Document Model & LaTeX Pipeline | Complete    | 2026-03-09 |
 | 2 | Visual Editor | Complete    | 2026-03-09 |
 | 3 | PDF Ingestion & Experience Bank | Complete    | 2026-03-11 |
-| 4 | AI Tailoring | INPT-02, TAIL-01, TAIL-02, TAIL-03, TAIL-04, TAIL-05 | JD input, AI rewriting, match score, intensity levels, content swaps, inline annotations |
+| 4 | AI Tailoring | In Progress (1/7) | JD input, AI rewriting, match score, intensity levels, content swaps, inline annotations |
 | 5 | Analysis & Feedback | ANLZ-01, ANLZ-02, ANLZ-03, ANLZ-04 | ATS checks, section feedback, explanation annotations, real-time score updates |
 
 **Total v1 requirements:** 15
@@ -148,6 +148,17 @@ Plans:
 
 **Depends on:** Phase 1 (output format), Phase 2 (suggestion display), Phase 3 (experience bank, JD input)
 **Unlocks:** Phase 5 (analysis and feedback layer)
+
+**Plans:** 1/7 plans complete
+
+Plans:
+- [x] 04-01-PLAN.md -- JD storage + analysis pipeline (SQLite schema, repository CRUD, Claude Haiku analysis, 6 API endpoints, 52 tests) (completed 2026-03-11)
+- [ ] 04-02-PLAN.md -- Tailoring prompt templates + API
+- [ ] 04-03-PLAN.md -- Bank pre-filtering + swap logic
+- [ ] 04-04-PLAN.md -- Diff/annotation engine + suggestion state
+- [ ] 04-05-PLAN.md -- JD input UI + tailoring flow UI
+- [ ] 04-06-PLAN.md -- Match score UI + inline diff UI
+- [ ] 04-07-PLAN.md -- Integration + human checkpoint
 
 ---
 

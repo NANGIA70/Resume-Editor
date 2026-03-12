@@ -10,13 +10,13 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Input & Parsing
 
 - [ ] **INPT-01**: User can upload a resume as PDF and have it parsed into structured data
-- [ ] **INPT-02**: User can paste or type a target job description
+- [x] **INPT-02**: User can paste or type a target job description
 - [x] **INPT-03**: User can create and manage a full experience bank (projects, jobs, skills, certifications, education)
 
 ### AI Tailoring
 
 - [ ] **TAIL-01**: User can receive AI-powered content rewriting of their resume via Claude API
-- [ ] **TAIL-02**: User can see a match score showing how well their resume aligns with the JD
+- [x] **TAIL-02**: User can see a match score showing how well their resume aligns with the JD
 - [ ] **TAIL-03**: User can choose from four intensity levels: keyword alignment, minor tweaks, balanced restructure, complete restart
 - [ ] **TAIL-04**: AI suggests content swaps from the experience bank based on JD relevance
 - [ ] **TAIL-05**: User can see inline change annotations and accept/reject each suggestion individually

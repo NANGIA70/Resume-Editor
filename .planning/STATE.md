@@ -2,23 +2,23 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: Phase 3 -- PDF Ingestion & Experience Bank
-current_plan: 03-06 (checkpoint pending)
-status: unknown
-stopped_at: "03-06 Tasks 1-2 complete, Task 3 checkpoint:human-verify pending"
-last_updated: "2026-03-11T06:22:39.171Z"
+current_phase: Phase 4 -- AI Tailoring
+current_plan: 04-02
+status: in_progress
+stopped_at: "Completed 04-01-PLAN.md"
+last_updated: "2026-03-11T23:05:44Z"
 progress:
   total_phases: 5
   completed_phases: 3
-  total_plans: 15
-  completed_plans: 15
+  total_plans: 22
+  completed_plans: 16
 ---
 
 # Project State: ResumeForge
 
 **Last updated:** 2026-03-11
-**Current phase:** Phase 3 -- PDF Ingestion & Experience Bank
-**Current plan:** 03-06 (checkpoint pending)
+**Current phase:** Phase 4 -- AI Tailoring
+**Current plan:** 04-02
 **Overall status:** In progress
 
 ## Phase Status
@@ -27,8 +27,8 @@ progress:
 |-------|------|--------|----------|
 | 1 | Document Model & LaTeX Pipeline | Complete | 100% (4/4 plans) |
 | 2 | Visual Editor | Complete | 100% (5/5 plans) |
-| 3 | PDF Ingestion & Experience Bank | In progress | 100% (6/6 plans, checkpoint pending) |
-| 4 | AI Tailoring | Not started | 0% |
+| 3 | PDF Ingestion & Experience Bank | Complete | 100% (6/6 plans) |
+| 4 | AI Tailoring | In progress | 14% (1/7 plans) |
 | 5 | Analysis & Feedback | Not started | 0% |
 
 ## What Has Been Done
@@ -39,17 +39,14 @@ progress:
 - Roadmap created with 5 phases covering all 15 requirements
 - **Phase 1 complete:** Document model, LaTeX pipeline, templates, basic form UI, Zustand store
 - **Phase 2 complete:** Visual editor with shadcn/ui, live PDF preview, section forms, drag-and-drop, undo/redo, responsive layout
-- **Plan 03-01 complete:** SQLite database via Drizzle ORM, experience bank types, repository CRUD, Zod validation, REST API (6 endpoints), 32 new tests
-- **Plan 03-02 complete:** PDF text extraction pipeline (pdf-parse), Anthropic SDK client, Claude structured output for resume parsing, enrichment into ResumeDocument, POST /api/parse endpoint, 40 new tests
-- **Plan 03-03 complete:** Upload UI with react-dropzone, parse review flow, progress indicator, accept/discard
-- **Plan 03-04 complete:** rawLatex field on ResumeDocument, dual compile path, .tex text extractor, .zip project extractor (JSZip), /api/parse expanded for .pdf/.tex/.zip, 47 new tests
-- **Plan 03-05 complete:** 3-option onboarding screen (Upload .tex, Upload LaTeX zip, Start from Templates), configurable ResumeDropzone accept prop, onboardingComplete persisted state, 15 new tests
-- **Plan 03-06 complete (checkpoint pending):** Experience bank UI at /bank with category tabs, CRUD forms, entry cards; bank seed dialog after parse acceptance; 33 new tests
+- **Phase 3 complete:** SQLite database, experience bank CRUD, PDF/LaTeX parsing, upload UI, onboarding, bank seeding
+- **Plan 04-01 complete:** JD types, Drizzle schema (jobDescriptions table), jdRepository CRUD with analysis cache invalidation, Claude Haiku analysis pipeline with few-shot prompt, 6 REST API endpoints, Zod validation, 52 new tests
 
 ## What Is Next
 
-**Immediate:** Verify 03-06 checkpoint (experience bank + seeding flow end-to-end)
-- After verification: Phase 3 complete, ready for Phase 4 (AI Tailoring)
+**Immediate:** Execute 04-02 (Tailoring prompt templates + API)
+- Four intensity-level prompt templates (keyword, minor, balanced, restart)
+- /api/tailor endpoint calling Claude Sonnet
 
 ## Decisions Made
 
@@ -93,6 +90,11 @@ progress:
 | Native HTML select for bank category form | 2026-03-11 | Simpler controlled behavior than shadcn base-ui Select for forms |
 | Client-side category filtering | 2026-03-11 | Entries already loaded; avoid redundant API calls on tab change |
 | showSeedDialog as ephemeral state | 2026-03-11 | Not persisted to localStorage; only relevant immediately after parse acceptance |
+| Claude Haiku for JD analysis | 2026-03-11 | Cost-efficient extraction task at ~$0.005/call; Sonnet unnecessary for keyword extraction |
+| Analysis cache invalidation on content/keyword change | 2026-03-11 | Prevents stale analysis; JSON-stringified keyword comparison for change detection |
+| Auto-analysis on JD create with graceful degradation | 2026-03-11 | Analysis failure returns JD without analysis (201, not 500); can retry via /analyze endpoint |
+| Few-shot examples in JD analysis prompt | 2026-03-11 | 2 examples improve format adherence per Anthropic best practices |
+| Flat deduplicated keyword extraction | 2026-03-11 | Lowercase, sorted, combining hard/soft skills and keywords arrays |
 
 ## Blockers
 
@@ -100,9 +102,9 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** 03-06 Tasks 1-2 complete, Task 3 checkpoint:human-verify pending
-- **Resume with:** Verify bank + seeding flow (03-06 Task 3), then Phase 3 complete
+- **Stopped at:** Completed 04-01-PLAN.md
+- **Resume with:** Execute 04-02 (Tailoring prompt templates + API)
 
 ---
 *State initialized: 2026-03-09*
-*Last plan completed: 03-06 (2026-03-11, checkpoint pending)*
+*Last plan completed: 04-01 (2026-03-11)*
