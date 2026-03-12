@@ -72,9 +72,8 @@ export default function Home() {
       body: JSON.stringify({
         document: resumeDoc,
         jdContent: state.jdContent,
-        keywords: state.keywords,
+        jdAnalysis: state.analysis,
         intensity: state.intensity,
-        analysis: state.analysis,
       }),
     })
       .then(async (res) => {
