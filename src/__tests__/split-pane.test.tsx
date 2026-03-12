@@ -4,7 +4,7 @@
  * Tests EditorLayout, EditorPanel, and PreviewPanel components.
  */
 
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { describe, it, expect, beforeAll, vi } from 'vitest';
 
 // Mock ResizeObserver for react-resizable-panels
@@ -78,6 +78,39 @@ vi.mock('@/lib/store/resume-store', () => {
 
   return { useResumeStore };
 });
+
+// Mock next/navigation for TailoringToolbar (uses useRouter)
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    prefetch: vi.fn(),
+    back: vi.fn(),
+    forward: vi.fn(),
+    refresh: vi.fn(),
+  }),
+  usePathname: () => '/',
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+// Mock the tailoring store for TailoringToolbar integration
+vi.mock('@/lib/store/tailoring-store', () => ({
+  useTailoringStore: vi.fn((selector?: unknown) => {
+    const state = {
+      matchScore: null,
+      jdAnalysis: null,
+      suggestions: [],
+      swapSuggestions: [],
+      suggestionDecisions: {},
+      showLatexDiff: false,
+      tailoringIntensity: 'keyword',
+      acceptAllSuggestions: vi.fn(),
+      rejectAllSuggestions: vi.fn(),
+      toggleLatexDiff: vi.fn(),
+    };
+    return typeof selector === 'function' ? (selector as (s: typeof state) => unknown)(state) : state;
+  }),
+}));
 
 // Mock the template-selector and resume-form to isolate layout tests
 vi.mock('@/components/template-selector', () => ({
@@ -154,11 +187,14 @@ describe('EditorPanel', () => {
     expect(scrollArea).toBeInTheDocument();
   });
 
-  it('renders the section form components', () => {
+  it('renders the section form components', async () => {
     render(<EditorPanel />);
     expect(screen.getByTestId('metadata-form')).toBeInTheDocument();
     expect(screen.getByTestId('summary-form')).toBeInTheDocument();
-    expect(screen.getByTestId('section-list')).toBeInTheDocument();
+    // SectionList is loaded via next/dynamic with ssr: false, so it resolves asynchronously
+    await waitFor(() => {
+      expect(screen.getByTestId('section-list')).toBeInTheDocument();
+    });
   });
 
   it('renders the TemplateSelector component', () => {

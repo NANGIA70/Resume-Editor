@@ -5,18 +5,25 @@
  *
  * Right panel with iframe PDF preview, loading state, and error display.
  * Uses useDebouncedCompile to automatically compile the resume document
- * after 800ms of inactivity.
+ * after 800ms of inactivity. When LaTeX diff toggle is on, shows the
+ * LatexDiffView below the PDF preview.
  */
 
 import { useResumeStore } from '@/lib/store/resume-store';
+import { useTailoringStore } from '@/lib/store/tailoring-store';
 import { useDebouncedCompile } from '@/hooks/use-debounced-compile';
+import { LatexDiffView } from '@/components/tailoring/latex-diff-view';
 import { PreviewToolbar } from './preview-toolbar';
 
 export function PreviewPanel() {
   const document = useResumeStore((s) => s.document);
+  const showLatexDiff = useTailoringStore((s) => s.showLatexDiff);
   const { pdfUrl, isCompiling, error } = useDebouncedCompile(document);
 
   const fileName = `${document.metadata.firstName || 'Resume'}_${document.metadata.lastName || ''}_Resume.pdf`.replace(/\s+/g, '_');
+
+  // For LaTeX diff, we need the rawLatex from the document (if available)
+  const rawLatex = (document as Record<string, unknown>).rawLatex as string | undefined;
 
   return (
     <div className="flex h-full flex-col" data-testid="preview-panel">
@@ -26,7 +33,7 @@ export function PreviewPanel() {
         pdfUrl={pdfUrl}
         fileName={fileName}
       />
-      <div className="flex-1 bg-gray-100">
+      <div className="flex-1 overflow-auto bg-gray-100">
         {error ? (
           <div className="flex h-full items-center justify-center p-4">
             <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-center">
@@ -37,7 +44,7 @@ export function PreviewPanel() {
         ) : pdfUrl ? (
           <iframe
             src={pdfUrl}
-            className="h-full w-full border-0"
+            className={showLatexDiff && rawLatex ? 'h-1/2 w-full border-0' : 'h-full w-full border-0'}
             title="Resume Preview"
           />
         ) : (
@@ -52,6 +59,14 @@ export function PreviewPanel() {
                 <p className="text-sm">Preview will appear here</p>
               )}
             </div>
+          </div>
+        )}
+        {showLatexDiff && rawLatex && (
+          <div className="border-t p-2">
+            <LatexDiffView
+              originalLatex={rawLatex}
+              modifiedLatex={rawLatex}
+            />
           </div>
         )}
       </div>

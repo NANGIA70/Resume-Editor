@@ -6,6 +6,7 @@
  * Form for project section entries.
  * Shows project name, URL, dates, technologies (as comma-separated tags), and bullets.
  * Bullets are reorderable via drag-and-drop.
+ * When tailoring is active, bullets with suggestions show inline diff overlay.
  */
 
 import {
@@ -30,6 +31,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { SortableBullet } from './sortable-bullet';
+import { TailoredBullet } from '@/components/tailoring/tailored-bullet';
+import { EntrySwapSuggestions } from '@/components/tailoring/entry-swap-suggestions';
 
 interface ProjectEntryFormProps {
   section: ResumeSection;
@@ -131,21 +134,27 @@ export function ProjectEntryForm({ section, entry }: ProjectEntryFormProps) {
           >
             {entry.bullets.map((bullet) => (
               <SortableBullet key={bullet.id} id={bullet.id}>
-                <div className="flex gap-2">
-                  <Textarea
-                    className="min-h-[40px] flex-1"
-                    value={bullet.text}
-                    onChange={(e) => updateBullet(section.id, entry.id, bullet.id, e.target.value)}
-                    rows={2}
-                  />
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => removeBullet(section.id, entry.id, bullet.id)}
-                  >
-                    Remove
-                  </Button>
-                </div>
+                <TailoredBullet
+                  sectionId={section.id}
+                  entryId={entry.id}
+                  bulletId={bullet.id}
+                >
+                  <div className="flex gap-2">
+                    <Textarea
+                      className="min-h-[40px] flex-1"
+                      value={bullet.text}
+                      onChange={(e) => updateBullet(section.id, entry.id, bullet.id, e.target.value)}
+                      rows={2}
+                    />
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => removeBullet(section.id, entry.id, bullet.id)}
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                </TailoredBullet>
               </SortableBullet>
             ))}
           </SortableContext>
@@ -158,6 +167,7 @@ export function ProjectEntryForm({ section, entry }: ProjectEntryFormProps) {
           + Add Bullet
         </Button>
       </div>
+      <EntrySwapSuggestions sectionId={section.id} entryId={entry.id} />
     </div>
   );
 }
