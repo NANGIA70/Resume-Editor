@@ -9,7 +9,7 @@
  * resumes at any time.
  */
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Upload, BookOpen, FileText } from 'lucide-react';
 import { useResumeStore } from '@/lib/store/resume-store';
@@ -28,15 +28,13 @@ export default function Home() {
   const setShowSeedDialog = useResumeStore((s) => s.setShowSeedDialog);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const tailoringTriggered = useRef(false);
-
   // Pick up pending tailoring from sessionStorage (set by /jd page)
+  // Runs on every mount/update — sessionStorage.removeItem ensures it only fires once per navigation
   useEffect(() => {
-    if (tailoringTriggered.current) return;
     const pending = sessionStorage.getItem('pendingTailoring');
     if (!pending) return;
 
-    tailoringTriggered.current = true;
+    // Remove immediately to prevent re-triggering on re-renders
     sessionStorage.removeItem('pendingTailoring');
 
     const state = JSON.parse(pending);
