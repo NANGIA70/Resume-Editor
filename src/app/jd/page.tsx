@@ -62,20 +62,41 @@ export default function JDPage() {
     [refresh]
   );
 
-  // Load a saved JD into the form
-  const handleLoadJd = useCallback((jd: JobDescription) => {
-    setCurrentJd(jd);
-    const extractedKeywords = jd.keywords ?? jd.analysis?.keywords ?? [];
-    setKeywords(extractedKeywords);
-    setFormInitial({
-      label: jd.label,
-      content: jd.content,
-      companyName: jd.companyName ?? undefined,
-      roleTitle: jd.roleTitle ?? undefined,
-      url: jd.url ?? undefined,
-    });
-    // Force form re-render with new initial values
-    setFormKey((k) => k + 1);
+  // Load a saved JD — fetch fresh from API to get latest keyword edits
+  const handleLoadJd = useCallback(async (jd: JobDescription) => {
+    try {
+      const res = await fetch(`/api/jd/${jd.id}`);
+      const freshJd: JobDescription = res.ok ? await res.json() : jd;
+
+      setCurrentJd(freshJd);
+      const extractedKeywords = freshJd.keywords ?? freshJd.analysis?.keywords ?? [];
+      setKeywords(extractedKeywords);
+      setFormInitial({
+        label: freshJd.label,
+        content: freshJd.content,
+        companyName: freshJd.companyName ?? undefined,
+        roleTitle: freshJd.roleTitle ?? undefined,
+        url: freshJd.url ?? undefined,
+      });
+      setFormKey((k) => k + 1);
+
+      // Scroll to keywords if they exist
+      setTimeout(() => {
+        document.getElementById('keywords-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    } catch {
+      // Fallback to cached data
+      setCurrentJd(jd);
+      setKeywords(jd.keywords ?? jd.analysis?.keywords ?? []);
+      setFormInitial({
+        label: jd.label,
+        content: jd.content,
+        companyName: jd.companyName ?? undefined,
+        roleTitle: jd.roleTitle ?? undefined,
+        url: jd.url ?? undefined,
+      });
+      setFormKey((k) => k + 1);
+    }
   }, []);
 
   // Delete (archive) a saved JD
