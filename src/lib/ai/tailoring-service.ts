@@ -20,10 +20,10 @@ const TAILORING_MODEL = 'claude-sonnet-4-20250514';
 
 /** Max tokens by intensity level */
 const MAX_TOKENS: Record<IntensityLevel, number> = {
-  keyword: 4096,
-  minor: 4096,
-  balanced: 8192,
-  restart: 8192,
+  keyword: 8192,
+  minor: 8192,
+  balanced: 16384,
+  restart: 16384,
 };
 
 /** Prompt templates by intensity level */
@@ -124,16 +124,32 @@ export async function tailorResume(request: TailoringRequest): Promise<Tailoring
 
     // Parse JSON from response (handle potential markdown code blocks)
     let jsonText = responseText;
+    // Try complete code block first
     const codeBlockMatch = responseText.match(/```(?:json)?\s*([\s\S]*?)```/);
     if (codeBlockMatch) {
       jsonText = codeBlockMatch[1].trim();
+    } else if (responseText.startsWith('```')) {
+      // Truncated code block (no closing ```) — strip the opening
+      jsonText = responseText.replace(/^```(?:json)?\s*/, '').trim();
+      // If the JSON is truncated, try to close it
+      if (!jsonText.endsWith('}')) {
+        // Find the last complete object/array bracket
+        const lastBrace = jsonText.lastIndexOf('}');
+        if (lastBrace > 0) {
+          jsonText = jsonText.slice(0, lastBrace + 1);
+        }
+      }
     }
 
     let result: TailoringResult;
     try {
       result = JSON.parse(jsonText) as TailoringResult;
-    } catch {
-      console.error('[tailor] Failed to parse Claude response as JSON:', responseText.slice(0, 200));
+    } catch (parseErr) {
+      console.error('[tailor] Failed to parse Claude response as JSON.');
+      console.error('[tailor] Raw response first 500 chars:', responseText.slice(0, 500));
+      console.error('[tailor] After code block extraction, first 500 chars:', jsonText.slice(0, 500));
+      console.error('[tailor] Code block regex matched:', !!codeBlockMatch);
+      console.error('[tailor] Parse error:', parseErr);
       throw new Error('Claude returned invalid JSON for tailoring result');
     }
 
