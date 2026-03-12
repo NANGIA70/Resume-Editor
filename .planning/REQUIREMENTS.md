@@ -18,7 +18,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **TAIL-01**: User can receive AI-powered content rewriting of their resume via Claude API
 - [x] **TAIL-02**: User can see a match score showing how well their resume aligns with the JD
 - [ ] **TAIL-03**: User can choose from four intensity levels: keyword alignment, minor tweaks, balanced restructure, complete restart
-- [ ] **TAIL-04**: AI suggests content swaps from the experience bank based on JD relevance
+- [x] **TAIL-04**: AI suggests content swaps from the experience bank based on JD relevance
 - [ ] **TAIL-05**: User can see inline change annotations and accept/reject each suggestion individually
 
 ### Editor & Output
@@ -76,9 +76,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | INPT-02 | 4 | AI Tailoring | Pending |
 | INPT-03 | 3 | PDF Ingestion & Experience Bank | Complete |
 | TAIL-01 | 4 | AI Tailoring | Pending |
-| TAIL-02 | 4 | AI Tailoring | Pending |
+| TAIL-02 | 4 | AI Tailoring | Complete |
 | TAIL-03 | 4 | AI Tailoring | Pending |
-| TAIL-04 | 4 | AI Tailoring | Pending |
+| TAIL-04 | 4 | AI Tailoring | Complete |
 | TAIL-05 | 4 | AI Tailoring | Pending |
 | EDIT-01 | 2 | Visual Editor | Complete |
 | EDIT-02 | 1 | Document Model & LaTeX Pipeline | Complete |

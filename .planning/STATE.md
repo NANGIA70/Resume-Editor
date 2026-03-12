@@ -3,22 +3,22 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 current_phase: Phase 4 -- AI Tailoring
-current_plan: 04-02
+current_plan: 04-04
 status: in_progress
-stopped_at: "Completed 04-01-PLAN.md"
-last_updated: "2026-03-11T23:05:44Z"
+stopped_at: "Completed 04-03-PLAN.md"
+last_updated: "2026-03-12T00:48:31Z"
 progress:
   total_phases: 5
   completed_phases: 3
   total_plans: 22
-  completed_plans: 16
+  completed_plans: 18
 ---
 
 # Project State: ResumeForge
 
-**Last updated:** 2026-03-11
+**Last updated:** 2026-03-12
 **Current phase:** Phase 4 -- AI Tailoring
-**Current plan:** 04-02
+**Current plan:** 04-04
 **Overall status:** In progress
 
 ## Phase Status
@@ -28,7 +28,7 @@ progress:
 | 1 | Document Model & LaTeX Pipeline | Complete | 100% (4/4 plans) |
 | 2 | Visual Editor | Complete | 100% (5/5 plans) |
 | 3 | PDF Ingestion & Experience Bank | Complete | 100% (6/6 plans) |
-| 4 | AI Tailoring | In progress | 14% (1/7 plans) |
+| 4 | AI Tailoring | In progress | 43% (3/7 plans) |
 | 5 | Analysis & Feedback | Not started | 0% |
 
 ## What Has Been Done
@@ -41,12 +41,13 @@ progress:
 - **Phase 2 complete:** Visual editor with shadcn/ui, live PDF preview, section forms, drag-and-drop, undo/redo, responsive layout
 - **Phase 3 complete:** SQLite database, experience bank CRUD, PDF/LaTeX parsing, upload UI, onboarding, bank seeding
 - **Plan 04-01 complete:** JD types, Drizzle schema (jobDescriptions table), jdRepository CRUD with analysis cache invalidation, Claude Haiku analysis pipeline with few-shot prompt, 6 REST API endpoints, Zod validation, 52 new tests
+- **Plan 04-03 complete:** Keyword-based bank pre-filtering (topK=15), client-side match score (0-100) with weighted breakdown (hard skills 0.35, soft skills 0.15, keywords 0.30, structure 0.20), importance weighting, abbreviation matching, 49 new tests
 
 ## What Is Next
 
-**Immediate:** Execute 04-02 (Tailoring prompt templates + API)
-- Four intensity-level prompt templates (keyword, minor, balanced, restart)
-- /api/tailor endpoint calling Claude Sonnet
+**Immediate:** Execute 04-04 (Diff/annotation engine + suggestion state)
+- Diff engine for tracking resume changes
+- Suggestion state management for accept/reject flow
 
 ## Decisions Made
 
@@ -95,6 +96,11 @@ progress:
 | Auto-analysis on JD create with graceful degradation | 2026-03-11 | Analysis failure returns JD without analysis (201, not 500); can retry via /analyze endpoint |
 | Few-shot examples in JD analysis prompt | 2026-03-11 | 2 examples improve format adherence per Anthropic best practices |
 | Flat deduplicated keyword extraction | 2026-03-11 | Lowercase, sorted, combining hard/soft skills and keywords arrays |
+| Case-insensitive substring matching for pre-filter | 2026-03-12 | Simple, fast, sufficient for v1; embeddings deferred |
+| Abbreviation lookup table for tech terms | 2026-03-12 | 15+ bidirectional mappings (JS/JavaScript, k8s/Kubernetes, etc.) |
+| Match score weights: 0.35/0.15/0.30/0.20 | 2026-03-12 | Hard skills most impactful, structure least; configurable later |
+| Importance multipliers: required 2x, preferred 1x, nice-to-have 0.5x | 2026-03-12 | Differentiates must-have vs optional skills in scoring |
+| Pure client-side computation for pre-filter and match score | 2026-03-12 | Zero API calls; instant feedback on resume changes |
 
 ## Blockers
 
@@ -102,9 +108,9 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 04-01-PLAN.md
-- **Resume with:** Execute 04-02 (Tailoring prompt templates + API)
+- **Stopped at:** Completed 04-03-PLAN.md
+- **Resume with:** Execute 04-04 (Diff/annotation engine + suggestion state)
 
 ---
 *State initialized: 2026-03-09*
-*Last plan completed: 04-01 (2026-03-11)*
+*Last plan completed: 04-03 (2026-03-12)*
