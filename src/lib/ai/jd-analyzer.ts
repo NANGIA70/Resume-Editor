@@ -25,7 +25,7 @@ export async function analyzeJobDescription(
     const schemaPrompt = `\n\nYou MUST respond with valid JSON matching this schema exactly:\n${JSON.stringify(jdAnalyzeJsonSchema, null, 2)}\n\nRespond with ONLY the JSON object, no additional text.`;
 
     const response = await client.messages.create({
-      model: 'claude-haiku-4-5-20250315',
+      model: 'claude-haiku-4-5-20251001',
       max_tokens: 2048,
       system: [
         {
