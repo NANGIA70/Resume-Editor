@@ -12,7 +12,7 @@
  * Also shows previously saved JDs for re-use.
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
@@ -94,10 +94,28 @@ export default function JDPage() {
     [deleteJd, refresh, currentJd]
   );
 
-  // Handle keyword changes from the tag editor
+  // Handle keyword changes from the tag editor — persist to DB
+  const saveKeywordsTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const handleKeywordsChange = useCallback((newKeywords: string[]) => {
     setKeywords(newKeywords);
-  }, []);
+
+    // Debounce-save to the database (500ms after last change)
+    if (saveKeywordsTimer.current) clearTimeout(saveKeywordsTimer.current);
+    if (currentJd) {
+      saveKeywordsTimer.current = setTimeout(async () => {
+        try {
+          await fetch(`/api/jd/${currentJd.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ keywords: newKeywords }),
+          });
+          console.log('[jd-page] Keywords saved to DB');
+        } catch (err) {
+          console.error('[jd-page] Failed to save keywords:', err);
+        }
+      }, 500);
+    }
+  }, [currentJd]);
 
   // Start tailoring: set state and navigate to editor
   const handleStartTailoring = useCallback(() => {
