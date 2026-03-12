@@ -75,11 +75,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | INPT-01 | 3 | PDF Ingestion & Experience Bank | In Progress |
 | INPT-02 | 4 | AI Tailoring | Complete |
 | INPT-03 | 3 | PDF Ingestion & Experience Bank | Complete |
-| TAIL-01 | 4 | AI Tailoring | Pending |
+| TAIL-01 | 4 | AI Tailoring | Complete |
 | TAIL-02 | 4 | AI Tailoring | Complete |
-| TAIL-03 | 4 | AI Tailoring | Pending |
+| TAIL-03 | 4 | AI Tailoring | Complete |
 | TAIL-04 | 4 | AI Tailoring | Complete |
-| TAIL-05 | 4 | AI Tailoring | Pending |
+| TAIL-05 | 4 | AI Tailoring | Complete |
 | EDIT-01 | 2 | Visual Editor | Complete |
 | EDIT-02 | 1 | Document Model & LaTeX Pipeline | Complete |
 | EDIT-03 | 1 | Document Model & LaTeX Pipeline | Complete |

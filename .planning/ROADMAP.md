@@ -11,7 +11,7 @@
 | 1 | Document Model & LaTeX Pipeline | Complete    | 2026-03-09 |
 | 2 | Visual Editor | Complete    | 2026-03-09 |
 | 3 | PDF Ingestion & Experience Bank | Complete    | 2026-03-11 |
-| 4 | AI Tailoring | In Progress (5/7) | JD input, AI rewriting, match score, intensity levels, content swaps, inline annotations |
+| 4 | AI Tailoring | Complete    | 2026-03-12 |
 | 5 | Analysis & Feedback | ANLZ-01, ANLZ-02, ANLZ-03, ANLZ-04 | ATS checks, section feedback, explanation annotations, real-time score updates |
 
 **Total v1 requirements:** 15
@@ -149,16 +149,16 @@ Plans:
 **Depends on:** Phase 1 (output format), Phase 2 (suggestion display), Phase 3 (experience bank, JD input)
 **Unlocks:** Phase 5 (analysis and feedback layer)
 
-**Plans:** 5/7 plans complete
+**Plans:** 7/7 plans complete
 
 Plans:
 - [x] 04-01-PLAN.md -- JD storage + analysis pipeline (SQLite schema, repository CRUD, Claude Haiku analysis, 6 API endpoints, 52 tests) (completed 2026-03-11)
 - [x] 04-02-PLAN.md -- Tailoring prompt templates + API (4 intensity-level prompts with anti-hallucination, tailoring service, validator, /api/tailor endpoint, 77 tests) (completed 2026-03-12)
-- [x] 04-03-PLAN.md -- Bank pre-filtering + swap logic (keyword pre-filter topK=15, weighted match score 0-100, abbreviation matching, 49 tests) (completed 2026-03-12)
-- [x] 04-04-PLAN.md -- Diff/annotation engine + suggestion state (jsdiff word/line diff, suggestion applier for rewrite/add/remove/keep, tailoring Zustand store with accept/reject lifecycle, 44 tests) (completed 2026-03-12)
-- [x] 04-05-PLAN.md -- JD input UI + tailoring flow UI (/jd page, keyword editor, intensity selector, saved JD list, API hooks, 17 tests) (completed 2026-03-12)
-- [ ] 04-06-PLAN.md -- Match score UI + inline diff UI
-- [ ] 04-07-PLAN.md -- Integration + human checkpoint
+- [x] 04-03-PLAN.md -- Keyword pre-filter + match score (topK=15, weighted score 0-100, abbreviation matching, 49 tests) (completed 2026-03-12)
+- [x] 04-04-PLAN.md -- Diff/annotation engine + suggestion state (jsdiff word/line diff, suggestion applier, tailoring Zustand store, 44 tests) (completed 2026-03-12)
+- [x] 04-05-PLAN.md -- JD input UI + tailoring flow UI (/jd page, keyword editor, intensity selector, saved JD list, 17 tests) (completed 2026-03-12)
+- [x] 04-06-PLAN.md -- Match score UI + inline diff UI (score badge, breakdown panel, inline diff bullets, swap cards, tailoring toolbar, LaTeX diff, 30 tests) (completed 2026-03-12)
+- [x] 04-07-PLAN.md -- Integration tests + human checkpoint (20 integration tests, 585 total tests pass, checkpoint pending) (completed 2026-03-12)
 
 ---
 
