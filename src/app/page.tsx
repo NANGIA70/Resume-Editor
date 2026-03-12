@@ -11,7 +11,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Upload, BookOpen } from 'lucide-react';
+import { Upload, BookOpen, FileText } from 'lucide-react';
 import { useResumeStore } from '@/lib/store/resume-store';
 import { EditorLayout } from '@/components/editor/editor-layout';
 import { ResumeDropzone } from '@/components/upload/resume-dropzone';
@@ -83,6 +83,14 @@ export default function Home() {
             {error && (
               <span className="text-xs text-red-600">{error}</span>
             )}
+            <Link
+              href="/jd"
+              className="flex items-center gap-1.5 rounded-lg border border-blue-300 bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700 hover:bg-blue-100 transition-colors"
+              data-testid="tailor-resume-link"
+            >
+              <FileText className="h-4 w-4" />
+              Tailor Resume
+            </Link>
             <Link
               href="/bank"
               className="flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"

@@ -1,0 +1,229 @@
+'use client';
+
+/**
+ * /jd route - Job Description input and tailoring trigger page.
+ *
+ * Flow:
+ * 1. User pastes JD text and fills label -> clicks "Save & Analyze"
+ * 2. Keywords appear as editable tags below the form
+ * 3. Intensity selector appears below keywords
+ * 4. "Start Tailoring" button navigates to editor with state set
+ *
+ * Also shows previously saved JDs for re-use.
+ */
+
+import { useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { JDInputForm } from '@/components/jd/jd-input-form';
+import { KeywordTagEditor } from '@/components/jd/keyword-tag-editor';
+import { IntensitySelector } from '@/components/jd/intensity-selector';
+import { SavedJDList } from '@/components/jd/saved-jd-list';
+import { useLoadJds, useDeleteJd } from '@/hooks/use-jd-api';
+import type { JobDescription, IntensityLevel } from '@/types/job-description';
+
+export default function JDPage() {
+  const router = useRouter();
+  const { jds, isLoading, refresh } = useLoadJds();
+  const { deleteJd, isDeleting } = useDeleteJd();
+
+  // Current JD state (set after save & analyze or loading a saved JD)
+  const [currentJd, setCurrentJd] = useState<JobDescription | null>(null);
+  const [keywords, setKeywords] = useState<string[]>([]);
+  const [intensity, setIntensity] = useState<IntensityLevel>('keyword');
+
+  // Form initial values (set when loading a saved JD)
+  const [formKey, setFormKey] = useState(0);
+  const [formInitial, setFormInitial] = useState<{
+    label: string;
+    content: string;
+    companyName?: string;
+    roleTitle?: string;
+    url?: string;
+  } | undefined>(undefined);
+
+  // When a JD is created/analyzed, populate the keywords and current JD
+  const handleJdCreated = useCallback(
+    (jd: JobDescription) => {
+      setCurrentJd(jd);
+      // Use keywords from analysis or JD keywords field
+      const extractedKeywords = jd.keywords ?? jd.analysis?.keywords ?? [];
+      setKeywords(extractedKeywords);
+      // Refresh saved JD list
+      refresh();
+    },
+    [refresh]
+  );
+
+  // Load a saved JD into the form
+  const handleLoadJd = useCallback((jd: JobDescription) => {
+    setCurrentJd(jd);
+    const extractedKeywords = jd.keywords ?? jd.analysis?.keywords ?? [];
+    setKeywords(extractedKeywords);
+    setFormInitial({
+      label: jd.label,
+      content: jd.content,
+      companyName: jd.companyName ?? undefined,
+      roleTitle: jd.roleTitle ?? undefined,
+      url: jd.url ?? undefined,
+    });
+    // Force form re-render with new initial values
+    setFormKey((k) => k + 1);
+  }, []);
+
+  // Delete (archive) a saved JD
+  const handleDeleteJd = useCallback(
+    async (id: string) => {
+      const success = await deleteJd(id);
+      if (success) {
+        refresh();
+        // If the deleted JD is the current one, clear state
+        if (currentJd?.id === id) {
+          setCurrentJd(null);
+          setKeywords([]);
+        }
+      }
+    },
+    [deleteJd, refresh, currentJd]
+  );
+
+  // Handle keyword changes from the tag editor
+  const handleKeywordsChange = useCallback((newKeywords: string[]) => {
+    setKeywords(newKeywords);
+  }, []);
+
+  // Start tailoring: set state and navigate to editor
+  const handleStartTailoring = useCallback(() => {
+    if (!currentJd) return;
+
+    // Store JD tailoring state in sessionStorage for the editor to pick up.
+    // The tailoring store (04-04) will integrate with this in 04-07.
+    const tailoringState = {
+      jdId: currentJd.id,
+      jdLabel: currentJd.label,
+      jdContent: currentJd.content,
+      keywords,
+      intensity,
+      analysis: currentJd.analysis,
+    };
+    sessionStorage.setItem(
+      'pendingTailoring',
+      JSON.stringify(tailoringState)
+    );
+
+    router.push('/');
+  }, [currentJd, keywords, intensity, router]);
+
+  const isReadyToTailor = currentJd !== null && currentJd.analysis !== null;
+
+  // Filter out archived JDs from the saved list
+  const activeJds = jds.filter((jd) => !jd.archived);
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+      {/* Header */}
+      <header className="border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+        <div className="flex items-center gap-3 px-4 py-3">
+          <Link
+            href="/"
+            className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-900 transition-colors dark:text-gray-400 dark:hover:text-gray-100"
+            data-testid="back-to-editor"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to Editor
+          </Link>
+          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">
+            Job Description
+          </h1>
+        </div>
+      </header>
+
+      {/* Main content */}
+      <main className="mx-auto max-w-6xl px-4 py-6">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+          {/* Left column: Form + keyword editor + intensity selector */}
+          <div className="space-y-6 lg:col-span-2">
+            {/* JD Input Form */}
+            <section>
+              <h2 className="mb-3 text-lg font-semibold text-gray-900 dark:text-gray-100">
+                Paste Job Description
+              </h2>
+              <JDInputForm
+                key={formKey}
+                onCreated={handleJdCreated}
+                initialValues={formInitial}
+              />
+            </section>
+
+            {/* Keywords (shown after analysis) */}
+            {currentJd && keywords.length > 0 && (
+              <section>
+                <h2 className="mb-3 text-lg font-semibold text-gray-900 dark:text-gray-100">
+                  Extracted Keywords
+                </h2>
+                <p className="mb-2 text-xs text-muted-foreground">
+                  Review and edit the keywords extracted from the job description. Add missing keywords or remove irrelevant ones.
+                </p>
+                <KeywordTagEditor
+                  keywords={keywords}
+                  onKeywordsChange={handleKeywordsChange}
+                />
+              </section>
+            )}
+
+            {/* Intensity Selector (shown after analysis) */}
+            {currentJd && currentJd.analysis && (
+              <section>
+                <h2 className="mb-3 text-lg font-semibold text-gray-900 dark:text-gray-100">
+                  Tailoring Intensity
+                </h2>
+                <p className="mb-2 text-xs text-muted-foreground">
+                  Choose how aggressively to tailor your resume to this job description.
+                </p>
+                <IntensitySelector
+                  selected={intensity}
+                  onSelect={setIntensity}
+                />
+              </section>
+            )}
+
+            {/* Start Tailoring */}
+            {isReadyToTailor && (
+              <div className="flex justify-end pt-2">
+                <Button
+                  onClick={handleStartTailoring}
+                  size="lg"
+                  className="gap-2"
+                  data-testid="start-tailoring-btn"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  Start Tailoring
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </div>
+            )}
+          </div>
+
+          {/* Right column: Saved JDs */}
+          <div>
+            <h2 className="mb-3 text-lg font-semibold text-gray-900 dark:text-gray-100">
+              Saved Descriptions
+            </h2>
+            {isLoading ? (
+              <p className="text-sm text-muted-foreground">Loading...</p>
+            ) : (
+              <SavedJDList
+                jds={activeJds}
+                onLoad={handleLoadJd}
+                onDelete={handleDeleteJd}
+                isDeleting={isDeleting}
+              />
+            )}
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
