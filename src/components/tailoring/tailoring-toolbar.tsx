@@ -25,6 +25,8 @@ const intensityLabels: Record<string, string> = {
 export function TailoringToolbar() {
   const router = useRouter();
   const suggestions = useTailoringStore((s) => s.suggestions);
+  const isTailoring = useTailoringStore((s) => s.isTailoring);
+  const tailoringError = useTailoringStore((s) => s.tailoringError);
   const acceptAllSuggestions = useTailoringStore((s) => s.acceptAllSuggestions);
   const rejectAllSuggestions = useTailoringStore((s) => s.rejectAllSuggestions);
   const toggleLatexDiff = useTailoringStore((s) => s.toggleLatexDiff);
@@ -32,7 +34,51 @@ export function TailoringToolbar() {
   const intensity = useTailoringStore((s) => s.tailoringIntensity);
   const document = useResumeStore((s) => s.document);
 
-  const hasRawLatex = !!(document as Record<string, unknown>).rawLatex;
+  const hasRawLatex = typeof (document as Record<string, unknown>).rawLatex === 'string';
+
+  // Debug: trace toolbar rendering
+  console.log('[TailoringToolbar] render: suggestions=%d, isTailoring=%s, error=%s',
+    suggestions.length, isTailoring, tailoringError);
+
+  // Show loading state when tailoring is in progress
+  if (isTailoring) {
+    return (
+      <div
+        className="flex items-center gap-2 border-b bg-blue-50 px-3 py-1.5"
+        data-testid="tailoring-toolbar-loading"
+      >
+        <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
+        <span className="text-xs font-medium text-blue-700">
+          Tailoring in progress...
+        </span>
+        <span className="inline-flex items-center rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-medium text-blue-600">
+          {intensityLabels[intensity] ?? intensity}
+        </span>
+      </div>
+    );
+  }
+
+  // Show error state
+  if (tailoringError) {
+    return (
+      <div
+        className="flex items-center gap-2 border-b bg-red-50 px-3 py-1.5"
+        data-testid="tailoring-toolbar-error"
+      >
+        <span className="text-xs font-medium text-red-700">
+          Tailoring failed: {tailoringError}
+        </span>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => router.push('/jd')}
+          className="text-xs text-red-700"
+        >
+          Re-try
+        </Button>
+      </div>
+    );
+  }
 
   if (suggestions.length === 0) return null;
 

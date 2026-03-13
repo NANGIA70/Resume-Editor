@@ -69,6 +69,9 @@ export interface TailoringStoreState {
   isTailoring: boolean;
   tailoringError: string | null;
   showLatexDiff: boolean;
+
+  // Original rawLatex captured before any suggestions are applied (for LaTeX diff)
+  originalRawLatex: string | null;
 }
 
 export interface TailoringStoreActions {
@@ -98,6 +101,7 @@ export interface TailoringStoreActions {
   setIsTailoring: (v: boolean) => void;
   setTailoringError: (err: string | null) => void;
   toggleLatexDiff: () => void;
+  setOriginalRawLatex: (latex: string | null) => void;
 
   // Reset
   clearTailoring: () => void;
@@ -117,6 +121,7 @@ const initialState: TailoringStoreState = {
   isTailoring: false,
   tailoringError: null,
   showLatexDiff: false,
+  originalRawLatex: null,
 };
 
 export const useTailoringStore = create<TailoringStore>()((set, get) => ({
@@ -271,6 +276,8 @@ export const useTailoringStore = create<TailoringStore>()((set, get) => ({
   setTailoringError: (err) => set({ tailoringError: err }),
 
   toggleLatexDiff: () => set((state) => ({ showLatexDiff: !state.showLatexDiff })),
+
+  setOriginalRawLatex: (latex) => set({ originalRawLatex: latex }),
 
   // --- Reset ---
 

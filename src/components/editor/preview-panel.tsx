@@ -18,11 +18,13 @@ import { PreviewToolbar } from './preview-toolbar';
 export function PreviewPanel() {
   const document = useResumeStore((s) => s.document);
   const showLatexDiff = useTailoringStore((s) => s.showLatexDiff);
+  const originalRawLatex = useTailoringStore((s) => s.originalRawLatex);
   const { pdfUrl, isCompiling, error } = useDebouncedCompile(document);
 
   const fileName = `${document.metadata.firstName || 'Resume'}_${document.metadata.lastName || ''}_Resume.pdf`.replace(/\s+/g, '_');
 
-  // For LaTeX diff, we need the rawLatex from the document (if available)
+  // For LaTeX diff, we need the current rawLatex from the document (modified by accepted suggestions)
+  // and the original rawLatex captured before tailoring started
   const rawLatex = (document as Record<string, unknown>).rawLatex as string | undefined;
 
   return (
@@ -64,7 +66,7 @@ export function PreviewPanel() {
         {showLatexDiff && rawLatex && (
           <div className="border-t p-2">
             <LatexDiffView
-              originalLatex={rawLatex}
+              originalLatex={originalRawLatex || rawLatex}
               modifiedLatex={rawLatex}
             />
           </div>

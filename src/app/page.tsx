@@ -64,6 +64,12 @@ export default function Home() {
 
     const resumeDoc = useResumeStore.getState().document;
 
+    // Capture original rawLatex before tailoring for LaTeX diff view
+    const docWithLatex = resumeDoc as Record<string, unknown>;
+    if (typeof docWithLatex.rawLatex === 'string') {
+      tailoringStore.setOriginalRawLatex(docWithLatex.rawLatex);
+    }
+
     fetch('/api/tailor', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -82,14 +88,42 @@ export default function Home() {
         return res.json();
       })
       .then((result) => {
-        console.log('[page] Tailoring complete:', result.suggestions?.length, 'suggestions');
-        tailoringStore.setTailoringResult({
+        console.log('[page] Tailoring API response received');
+        console.log('[page] result keys:', Object.keys(result));
+        console.log('[page] suggestions count:', result.suggestions?.length);
+        console.log('[page] swapSuggestions count:', result.swapSuggestions?.length);
+        console.log('[page] matchScore:', JSON.stringify(result.matchScore)?.slice(0, 200));
+        console.log('[page] warnings:', result.warnings);
+
+        const emptyCategory = { score: 0, matched: 0, total: 0, details: [] };
+        const defaultMatchScore = {
+          overall: 0,
+          breakdown: {
+            hardSkills: emptyCategory,
+            softSkills: emptyCategory,
+            keywords: emptyCategory,
+            structure: emptyCategory,
+          },
+        };
+
+        const tailoringResult = {
           suggestions: result.suggestions || [],
           swapSuggestions: result.swapSuggestions || [],
-          matchScore: result.matchScore || { score: 0, hardSkills: { score: 0, matched: [], missing: [] }, softSkills: { score: 0, matched: [], missing: [] }, keywords: { score: 0, matched: [], missing: [] }, structure: { score: 0, details: [] } },
+          matchScore: result.matchScore || defaultMatchScore,
           warnings: result.warnings || [],
-        });
+        };
+
+        console.log('[page] Calling setTailoringResult with', tailoringResult.suggestions.length, 'suggestions');
+        tailoringStore.setTailoringResult(tailoringResult);
         tailoringStore.setIsTailoring(false);
+
+        // Verify store was updated
+        const storeState = useTailoringStore.getState();
+        console.log('[page] Store state after setTailoringResult:');
+        console.log('[page]   suggestions:', storeState.suggestions.length);
+        console.log('[page]   matchScore:', storeState.matchScore?.overall);
+        console.log('[page]   decisions:', Object.keys(storeState.suggestionDecisions).length);
+        console.log('[page]   jdAnalysis:', !!storeState.jdAnalysis);
       })
       .catch((err) => {
         console.error('[page] Tailoring failed:', err);
