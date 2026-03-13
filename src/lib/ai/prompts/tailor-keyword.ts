@@ -44,7 +44,7 @@ Return a TailoringResult JSON object with:
 - matchScore: MatchScoreBreakdown with overall score and per-category details
 - warnings: array of any issues encountered
 
-For each bullet in the resume, include exactly one suggestion with either "rewrite" (if keywords can be incorporated) or "keep" (if the bullet is already optimal or keywords don't fit).
+IMPORTANT: Only include suggestions for bullets you are REWRITING. Do NOT include "keep" actions — omit unchanged bullets entirely to keep the response compact.
 
 <example>
 Input resume bullet: "Led development of the backend API serving 10M requests per day"

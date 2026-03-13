@@ -43,10 +43,12 @@ export const TAILOR_MINOR_SYSTEM_PROMPT = `You are a resume content optimizer. Y
 
 ## Output Format
 Return a TailoringResult JSON object with:
-- suggestions: array of BulletSuggestion objects (actions: "rewrite", "keep", "add" for splits, "remove" for consolidation)
+- suggestions: array of BulletSuggestion objects (actions: "rewrite", "add" for splits, "remove" for consolidation)
 - swapSuggestions: always an empty array [] (not applicable at this level)
 - matchScore: MatchScoreBreakdown with overall score and per-category details
 - warnings: array of any issues encountered
+
+IMPORTANT: Only include suggestions for bullets you are CHANGING. Do NOT include "keep" actions — omit unchanged bullets entirely to keep the response compact.
 
 When consolidating: one bullet gets "remove" action, the other gets "rewrite" with combined content.
 When splitting: original bullet gets "rewrite", new bullet gets "add" with sourceId pointing to original.

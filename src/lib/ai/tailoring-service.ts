@@ -145,12 +145,35 @@ export async function tailorResume(request: TailoringRequest): Promise<Tailoring
     try {
       result = JSON.parse(jsonText) as TailoringResult;
     } catch (parseErr) {
-      console.error('[tailor] Failed to parse Claude response as JSON.');
-      console.error('[tailor] Raw response first 500 chars:', responseText.slice(0, 500));
-      console.error('[tailor] After code block extraction, first 500 chars:', jsonText.slice(0, 500));
-      console.error('[tailor] Code block regex matched:', !!codeBlockMatch);
-      console.error('[tailor] Parse error:', parseErr);
-      throw new Error('Claude returned invalid JSON for tailoring result');
+      console.error('[tailor] First JSON parse failed, attempting repair...');
+      console.error('[tailor] Parse error:', (parseErr as Error).message);
+
+      // Attempt to repair truncated JSON by finding the last valid closing structure
+      let repaired = false;
+      // Try progressively shorter slices ending at } to find valid JSON
+      for (let i = jsonText.length - 1; i > jsonText.length / 2; i--) {
+        if (jsonText[i] === '}') {
+          try {
+            const candidate = jsonText.slice(0, i + 1);
+            const parsed = JSON.parse(candidate);
+            // Must have suggestions array at minimum
+            if (parsed && Array.isArray(parsed.suggestions)) {
+              console.log(`[tailor] JSON repaired by truncating at position ${i + 1} (from ${jsonText.length}). ${parsed.suggestions.length} suggestions recovered.`);
+              result = parsed as TailoringResult;
+              repaired = true;
+              break;
+            }
+          } catch {
+            // Keep trying
+          }
+        }
+      }
+
+      if (!repaired) {
+        console.error('[tailor] JSON repair failed. Response length:', jsonText.length);
+        console.error('[tailor] Last 200 chars:', jsonText.slice(-200));
+        throw new Error('Claude returned invalid JSON for tailoring result');
+      }
     }
 
     // Validate the result
