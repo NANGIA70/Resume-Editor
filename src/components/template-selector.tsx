@@ -11,8 +11,13 @@ import { useResumeStore } from '@/lib/store/resume-store';
 import { templates } from '@/lib/latex/templates/index';
 
 export function TemplateSelector() {
-  const templateId = useResumeStore((s) => s.document.templateId);
+  const document = useResumeStore((s) => s.document);
+  const templateId = document.templateId;
   const setTemplateId = useResumeStore((s) => s.setTemplateId);
+
+  // Hide template selector when user has their own LaTeX (rawLatex)
+  const hasRawLatex = !!(document as Record<string, unknown>).rawLatex;
+  if (hasRawLatex) return null;
 
   const templateList = Object.values(templates);
 

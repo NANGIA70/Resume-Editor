@@ -205,11 +205,12 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setOnboardingComplete(false)}
-              className="flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+              className="flex items-center gap-1.5 rounded-lg border-2 border-dashed border-gray-400 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700 transition-colors"
               data-testid="import-resume-btn"
+              title="Switch resume or import a new one (.tex, .zip, or PDF)"
             >
               <Upload className="h-4 w-4" />
-              Import Resume
+              Switch / Import Resume
             </button>
             <button
               type="button"

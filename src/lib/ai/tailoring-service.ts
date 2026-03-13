@@ -15,15 +15,15 @@ import { validateTailoringResult } from './tailoring-validator';
 import type { IntensityLevel } from '@/types/job-description';
 import type { TailoringRequest, TailoringResult } from '@/types/tailoring';
 
-/** Model to use for tailoring (Sonnet, not Haiku or Opus) */
-const TAILORING_MODEL = 'claude-sonnet-4-20250514';
+/** Model to use for tailoring — Opus for best quality, don't cheap out */
+const TAILORING_MODEL = 'claude-opus-4-20250514';
 
 /** Max tokens by intensity level */
 const MAX_TOKENS: Record<IntensityLevel, number> = {
-  keyword: 8192,
-  minor: 8192,
-  balanced: 16384,
-  restart: 16384,
+  keyword: 16384,
+  minor: 16384,
+  balanced: 32768,
+  restart: 32768,
 };
 
 /** Prompt templates by intensity level */
@@ -83,7 +83,7 @@ export async function tailorResume(request: TailoringRequest): Promise<Tailoring
 
     // 5. Instructions at bottom
     userMessageParts.push(
-      `## Instructions\n\nAnalyze the resume against the job description and provide tailoring suggestions at the "${intensity}" intensity level. Return a valid TailoringResult JSON object.`
+      `## Instructions\n\nAnalyze the resume against the job description and provide tailoring suggestions at the "${intensity}" intensity level.\n\nCRITICAL: Respond with ONLY a valid JSON object (the TailoringResult). No markdown code blocks, no commentary, no preamble. Start your response with { and end with }.`
     );
 
     const userMessage = userMessageParts.join('\n\n---\n\n');
@@ -92,7 +92,7 @@ export async function tailorResume(request: TailoringRequest): Promise<Tailoring
     const schemaPrompt = `\n\nYou MUST respond with valid JSON matching this schema exactly:\n${JSON.stringify(jsonSchema, null, 2)}\n\nRespond with ONLY the JSON object, no additional text.`;
 
     console.log(
-      `[tailor] Calling Claude Sonnet for ${intensity} tailoring ` +
+      `[tailor] Calling Claude Opus for ${intensity} tailoring ` +
       `(${document.sections.length} sections, ${bankEntries.length} bank entries)`
     );
 
