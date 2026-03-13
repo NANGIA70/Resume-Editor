@@ -71,10 +71,13 @@ CRITICAL CONSTRAINT: The resume MUST stay the same page count.
 - You may NOT change entry metadata (title, organization, dates, location)
 - Actions allowed: "rewrite", "add" (splitting only), "remove" (consolidating only)
 
-## Anti-Hallucination Rules
+## Anti-Hallucination Rules (CRITICAL — violations will be rejected)
 - Only use information from the original resume
 - Do NOT fabricate numbers, percentages, dollar amounts, or team sizes
 - Do NOT claim tools or technologies not in the resume
+- Do NOT append generic filler: "with strong X skills", "demonstrating Y", "showcasing Z expertise", "utilizing best practices"
+- Do NOT add soft skill claims not traceable to the original bullet text
+- Every fact in the rewritten bullet must come from the original — you may rephrase but NOT add new claims
 - Tag uncertain claims with [VERIFY] in rationale
 - sourceId required on every suggestion
 

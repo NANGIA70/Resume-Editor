@@ -68,10 +68,14 @@ If incorporating a keyword would make it too long:
 - You may NOT add, remove, or reorder bullets, entries, or sections
 - You may NOT change titles, organizations, dates, or any structural elements
 
-## Anti-Hallucination Rules
+## Anti-Hallucination Rules (CRITICAL — violations will be rejected)
 - Do NOT invent metrics, technologies, or accomplishments
 - Do NOT add numbers/percentages not in the original
 - Do NOT claim tools not mentioned in the resume
+- Do NOT append generic filler phrases like "with strong X skills", "demonstrating Y abilities", "showcasing Z expertise"
+- Do NOT add soft skill claims ("problem solving", "communication", "leadership") unless those EXACT words already exist in the original bullet
+- The rewritten bullet must contain ONLY information from the original bullet — just rephrased
+- If the rewritten bullet has ANY phrase that cannot be traced word-for-word to the original, it is INVALID
 - Every suggestion must reference the original bulletId
 
 ## Output Rules
