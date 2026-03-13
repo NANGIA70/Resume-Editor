@@ -67,6 +67,11 @@ export function TailoredBullet({
 
   const decision: SuggestionDecision = (decisions[key] as SuggestionDecision) ?? 'pending';
 
+  // After accepting or rejecting, show normal editor so user can make further edits
+  if (decision === 'accepted' || decision === 'rejected') {
+    return <>{children}</>;
+  }
+
   return (
     <div className="flex items-start gap-2 rounded-md border border-blue-100 bg-blue-50/30 p-2">
       <div className="flex-1 min-w-0">

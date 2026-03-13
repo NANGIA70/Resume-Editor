@@ -29,6 +29,7 @@ export function TailoringToolbar() {
   const tailoringError = useTailoringStore((s) => s.tailoringError);
   const acceptAllSuggestions = useTailoringStore((s) => s.acceptAllSuggestions);
   const rejectAllSuggestions = useTailoringStore((s) => s.rejectAllSuggestions);
+  const clearTailoring = useTailoringStore((s) => s.clearTailoring);
   const toggleLatexDiff = useTailoringStore((s) => s.toggleLatexDiff);
   const showLatexDiff = useTailoringStore((s) => s.showLatexDiff);
   const intensity = useTailoringStore((s) => s.tailoringIntensity);
@@ -133,6 +134,18 @@ export function TailoringToolbar() {
           LaTeX Diff
         </Button>
       )}
+
+      <Separator orientation="vertical" className="mx-1 h-5" />
+
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => clearTailoring()}
+        aria-label="Done Reviewing"
+        className="text-xs text-gray-500 hover:text-red-600"
+      >
+        Done Reviewing
+      </Button>
 
       <div className="ml-auto">
         <span className="inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-gray-600">
