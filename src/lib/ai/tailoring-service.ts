@@ -15,8 +15,8 @@ import { validateTailoringResult } from './tailoring-validator';
 import type { IntensityLevel } from '@/types/job-description';
 import type { TailoringRequest, TailoringResult } from '@/types/tailoring';
 
-/** Model to use for tailoring — Opus for best quality, don't cheap out */
-const TAILORING_MODEL = 'claude-opus-4-20250514';
+/** Model to use for tailoring — Sonnet 4 with comprehensive resume rules */
+const TAILORING_MODEL = 'claude-sonnet-4-20250514';
 
 /** Max tokens by intensity level */
 const MAX_TOKENS: Record<IntensityLevel, number> = {
@@ -92,7 +92,7 @@ export async function tailorResume(request: TailoringRequest): Promise<Tailoring
     const schemaPrompt = `\n\nYou MUST respond with valid JSON matching this schema exactly:\n${JSON.stringify(jsonSchema, null, 2)}\n\nRespond with ONLY the JSON object, no additional text.`;
 
     console.log(
-      `[tailor] Calling Claude Opus for ${intensity} tailoring ` +
+      `[tailor] Calling Claude for ${intensity} tailoring ` +
       `(${document.sections.length} sections, ${bankEntries.length} bank entries)`
     );
 
