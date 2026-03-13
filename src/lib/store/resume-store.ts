@@ -301,8 +301,24 @@ export const useResumeStore = create<ResumeStore>()(
 
             // Sync edit to rawLatex if present (so PDF preview reflects manual edits)
             const rawLatex = (updatedDoc as Record<string, unknown>).rawLatex;
-            if (typeof rawLatex === 'string' && oldText && oldText !== text && rawLatex.includes(oldText)) {
-              (updatedDoc as Record<string, unknown>).rawLatex = rawLatex.replace(oldText, text);
+            if (typeof rawLatex === 'string' && oldText && oldText !== text) {
+              let latex = rawLatex;
+              // Try exact match first
+              if (latex.includes(oldText)) {
+                latex = latex.replace(oldText, text);
+              } else {
+                // LaTeX wraps text in commands — try matching with flexible whitespace
+                // Escape regex special chars in oldText, then allow flexible whitespace
+                const escaped = oldText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const flexPattern = escaped.replace(/\s+/g, '\\s+');
+                const regex = new RegExp(flexPattern);
+                if (regex.test(latex)) {
+                  latex = latex.replace(regex, text);
+                }
+              }
+              if (latex !== rawLatex) {
+                (updatedDoc as Record<string, unknown>).rawLatex = latex;
+              }
             }
 
             return { document: updatedDoc };
