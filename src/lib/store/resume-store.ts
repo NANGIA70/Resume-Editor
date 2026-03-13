@@ -303,20 +303,72 @@ export const useResumeStore = create<ResumeStore>()(
             const rawLatex = (updatedDoc as Record<string, unknown>).rawLatex;
             if (typeof rawLatex === 'string' && oldText && oldText !== text) {
               let latex = rawLatex;
-              // Try exact match first
+              let replaced = false;
+
+              // Strategy 1: exact substring match
               if (latex.includes(oldText)) {
                 latex = latex.replace(oldText, text);
-              } else {
-                // LaTeX wraps text in commands — try matching with flexible whitespace
-                // Escape regex special chars in oldText, then allow flexible whitespace
-                const escaped = oldText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                const flexPattern = escaped.replace(/\s+/g, '\\s+');
-                const regex = new RegExp(flexPattern);
-                if (regex.test(latex)) {
-                  latex = latex.replace(regex, text);
+                replaced = true;
+              }
+
+              // Strategy 2: the text might have LaTeX escapes (e.g., \% instead of %)
+              if (!replaced) {
+                // Try with common LaTeX escape differences
+                const latexEscaped = oldText
+                  .replace(/%/g, '\\%')
+                  .replace(/&/g, '\\&')
+                  .replace(/_/g, '\\_')
+                  .replace(/#/g, '\\#')
+                  .replace(/\$/g, '\\$');
+                if (latexEscaped !== oldText && latex.includes(latexEscaped)) {
+                  const newTextEscaped = text
+                    .replace(/%/g, '\\%')
+                    .replace(/&/g, '\\&')
+                    .replace(/_/g, '\\_')
+                    .replace(/#/g, '\\#')
+                    .replace(/\$/g, '\\$');
+                  latex = latex.replace(latexEscaped, newTextEscaped);
+                  replaced = true;
                 }
               }
-              if (latex !== rawLatex) {
+
+              // Strategy 3: flexible whitespace + first N words match
+              // Find the first 6 words of oldText and locate them in LaTeX
+              if (!replaced) {
+                const firstWords = oldText.split(/\s+/).slice(0, 6).join(' ');
+                if (firstWords.length >= 15) {
+                  // Escape for regex
+                  const escaped = firstWords.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                  const pattern = escaped.replace(/\s+/g, '[\\s~]+');
+                  const regex = new RegExp(pattern);
+                  const match = regex.exec(latex);
+                  if (match) {
+                    // Found the start — now find the end of this line/item
+                    const startPos = match.index;
+                    // Look for the end: next \resumeItem, \end{, newline+\, or }
+                    const afterMatch = latex.slice(startPos);
+                    // Find where this bullet ends in the LaTeX
+                    const endPatterns = [/\n\s*\\resumeItem/, /\n\s*\\end\{/, /\}\s*\n/];
+                    let endPos = afterMatch.length;
+                    for (const ep of endPatterns) {
+                      const em = ep.exec(afterMatch);
+                      if (em && em.index > 0 && em.index < endPos) {
+                        endPos = em.index;
+                      }
+                    }
+                    const oldLatexText = afterMatch.slice(0, endPos);
+                    // Replace, preserving any leading \resumeItem{ or \item prefix
+                    const prefixMatch = oldLatexText.match(/^(\\resumeItem\{|\\item\s*)/);
+                    const prefix = prefixMatch ? prefixMatch[1] : '';
+                    const suffix = prefix === '\\resumeItem{' ? '}' : '';
+                    const newLatexText = prefix + text + suffix;
+                    latex = latex.slice(0, startPos) + newLatexText + latex.slice(startPos + endPos);
+                    replaced = true;
+                  }
+                }
+              }
+
+              if (replaced) {
                 (updatedDoc as Record<string, unknown>).rawLatex = latex;
               }
             }
