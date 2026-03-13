@@ -74,10 +74,12 @@ export function useDebouncedCompile(
   );
 
   // Trigger debounced compilation when document changes
+  // Use updatedAt as additional change signal since deep object comparison isn't reliable
   useEffect(() => {
     debouncedCompile(document);
     return () => debouncedCompile.cancel();
-  }, [document, debouncedCompile]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [document, document.updatedAt, debouncedCompile]);
 
   // Cleanup on unmount: cancel timers, abort requests, revoke URLs
   useEffect(() => {

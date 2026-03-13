@@ -271,8 +271,14 @@ export const useResumeStore = create<ResumeStore>()(
           })),
 
         updateBullet: (sectionId, entryId, bulletId, text) =>
-          set((state) => ({
-            document: touchUpdatedAt({
+          set((state) => {
+            // Find the old bullet text for rawLatex sync
+            const oldText = state.document.sections
+              .find((s) => s.id === sectionId)?.entries
+              .find((e) => e.id === entryId)?.bullets
+              .find((b) => b.id === bulletId)?.text;
+
+            const updatedDoc = touchUpdatedAt({
               ...state.document,
               sections: state.document.sections.map((sec) =>
                 sec.id === sectionId
@@ -291,8 +297,16 @@ export const useResumeStore = create<ResumeStore>()(
                     }
                   : sec
               ),
-            }),
-          })),
+            });
+
+            // Sync edit to rawLatex if present (so PDF preview reflects manual edits)
+            const rawLatex = (updatedDoc as Record<string, unknown>).rawLatex;
+            if (typeof rawLatex === 'string' && oldText && oldText !== text && rawLatex.includes(oldText)) {
+              (updatedDoc as Record<string, unknown>).rawLatex = rawLatex.replace(oldText, text);
+            }
+
+            return { document: updatedDoc };
+          }),
 
         reorderSections: (activeId, overId) =>
           set((state) => {
