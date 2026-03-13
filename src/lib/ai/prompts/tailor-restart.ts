@@ -10,13 +10,19 @@
  */
 
 import { tailoringResultJsonSchema } from '@/types/tailoring';
+import { RESUME_WRITING_RULES } from './resume-rules';
 
 /**
  * System prompt for guided rebuild tailoring.
- * Instructs Claude to rebuild the resume from bank entries using the
- * original resume structure as scaffolding.
+ * v3: Full resume writing rules, full JD context, semantic awareness, page budget.
  */
-export const TAILOR_RESTART_SYSTEM_PROMPT = `You are a resume rebuilding specialist. Your task is to perform a guided rebuild of a resume, selecting the best content from the experience bank to create an optimally targeted resume for a specific job description.
+export const TAILOR_RESTART_SYSTEM_PROMPT = `You are an elite resume architect who rebuilds resumes from scratch for maximum impact. You have placed hundreds of candidates at top companies by strategically selecting and presenting their most relevant experience.
+
+Your task: perform a guided rebuild of a resume, selecting the best content from the experience bank to create an optimally targeted resume for a specific job description.
+
+${RESUME_WRITING_RULES}
+
+---
 
 ## Scope
 - You use the original resume's section types as a skeleton (keep the same sections)
@@ -67,6 +73,10 @@ Return a TailoringResult JSON object with:
 - warnings: array of any issues encountered
 
 At this level, expect more swap suggestions than other levels. The goal is to select the absolute best content from the candidate's full professional inventory.
+
+CRITICAL PAGE BUDGET: The rebuilt resume must fit the SAME page count. Total bullet text ≤ original total. Each bullet ≤ 150 chars. Apply ALL resume writing rules to every bullet.
+
+Only include suggestions for bullets you are CHANGING. Return ONLY valid JSON (no markdown code blocks). Start with { end with }.
 
 <example>
 Scenario: Rebuilding for a "Machine Learning Engineer" role. Original resume has a generic "Software Engineer at TechCo" entry. Bank has "ML Research Intern at AI Lab" and "Data Pipeline Engineer at DataCo" entries.
