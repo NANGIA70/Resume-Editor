@@ -111,6 +111,15 @@ const SENIOR_LEVELS: string[] = [
   'senior', 'lead', 'principal', 'staff', 'director', 'manager', 'head', 'vp',
 ];
 
+// ─── Types ──────────────────────────────────────────────────
+
+/** A bullet with its parent section and entry IDs for issue attribution */
+interface BulletContext {
+  bullet: ResumeBullet;
+  sectionId: string;
+  entryId: string;
+}
+
 // ─── Helpers ────────────────────────────────────────────────
 
 /** Get visible sections from a resume */
@@ -135,10 +144,8 @@ function hasQuantification(text: string): boolean {
 
 /** Check if a role is a tech role based on skills section keywords */
 function isTechRole(sections: ResumeSection[]): boolean {
-  const skillsSections = sections.filter(
-    (s) => s.visible && s.type === 'skills'
-  );
-  for (const section of skillsSections) {
+  for (const section of sections) {
+    if (!section.visible || section.type !== 'skills') continue;
     for (const entry of getVisibleEntries(section)) {
       const skillsText = entry.skills.join(' ').toLowerCase();
       if (TECH_KEYWORDS.some((kw) => skillsText.includes(kw))) {
@@ -160,9 +167,9 @@ function firstWord(text: string): string {
   return text.trim().split(/\s+/)[0]?.toLowerCase() ?? '';
 }
 
-/** Collect all bullet texts across visible sections/entries/bullets */
-function getAllVisibleBulletTexts(sections: ResumeSection[]): Array<{ bullet: ResumeBullet; sectionId: string; entryId: string }> {
-  const results: Array<{ bullet: ResumeBullet; sectionId: string; entryId: string }> = [];
+/** Collect all visible bullets with their parent section/entry context */
+function getAllVisibleBullets(sections: ResumeSection[]): BulletContext[] {
+  const results: BulletContext[] = [];
   for (const section of sections) {
     if (!section.visible) continue;
     for (const entry of getVisibleEntries(section)) {
@@ -282,7 +289,7 @@ function checkW02(resume: ResumeDocument, jdAnalysis?: JDAnalysis | null): ATSIs
 /** ATS-W03: Bullet starts with weak/banned verb */
 function checkW03(visibleSections: ResumeSection[]): ATSIssue[] {
   const issues: ATSIssue[] = [];
-  const allBullets = getAllVisibleBulletTexts(visibleSections);
+  const allBullets = getAllVisibleBullets(visibleSections);
 
   for (const { bullet, sectionId, entryId } of allBullets) {
     const textLower = bullet.text.toLowerCase().trim();
@@ -307,7 +314,7 @@ function checkW03(visibleSections: ResumeSection[]): ATSIssue[] {
 /** ATS-W04: Bullet too long (>180 chars) */
 function checkW04(visibleSections: ResumeSection[]): ATSIssue[] {
   const issues: ATSIssue[] = [];
-  const allBullets = getAllVisibleBulletTexts(visibleSections);
+  const allBullets = getAllVisibleBullets(visibleSections);
 
   for (const { bullet, sectionId, entryId } of allBullets) {
     if (bullet.text.length > 180) {
@@ -328,7 +335,7 @@ function checkW04(visibleSections: ResumeSection[]): ATSIssue[] {
 /** ATS-W05: Bullet too short (<40 chars) */
 function checkW05(visibleSections: ResumeSection[]): ATSIssue[] {
   const issues: ATSIssue[] = [];
-  const allBullets = getAllVisibleBulletTexts(visibleSections);
+  const allBullets = getAllVisibleBullets(visibleSections);
 
   for (const { bullet, sectionId, entryId } of allBullets) {
     if (bullet.text.length < 40) {
@@ -391,7 +398,7 @@ function checkW07(visibleSections: ResumeSection[]): ATSIssue[] {
 
 /** ATS-W08: Repeated action verb across resume (same first word used >2x) */
 function checkW08(visibleSections: ResumeSection[]): ATSIssue[] {
-  const allBullets = getAllVisibleBulletTexts(visibleSections);
+  const allBullets = getAllVisibleBullets(visibleSections);
   const verbCounts = new Map<string, number>();
 
   for (const { bullet } of allBullets) {
@@ -454,7 +461,7 @@ function checkW09(visibleSections: ResumeSection[]): ATSIssue[] {
 
 /** ATS-W10: No quantification in any bullet (no digits or % across all bullets) */
 function checkW10(visibleSections: ResumeSection[]): ATSIssue[] {
-  const allBullets = getAllVisibleBulletTexts(visibleSections);
+  const allBullets = getAllVisibleBullets(visibleSections);
   if (allBullets.length === 0) return [];
 
   const anyQuantified = allBullets.some(({ bullet }) =>
@@ -501,7 +508,7 @@ function checkI02(resume: ResumeDocument, visibleSections: ResumeSection[]): ATS
 /** ATS-I03: Individual bullet lacks quantification */
 function checkI03(visibleSections: ResumeSection[]): ATSIssue[] {
   const issues: ATSIssue[] = [];
-  const allBullets = getAllVisibleBulletTexts(visibleSections);
+  const allBullets = getAllVisibleBullets(visibleSections);
 
   for (const { bullet, sectionId, entryId } of allBullets) {
     if (!hasQuantification(bullet.text)) {
@@ -522,7 +529,7 @@ function checkI03(visibleSections: ResumeSection[]): ATSIssue[] {
 /** ATS-I04: Contains filler words */
 function checkI04(visibleSections: ResumeSection[]): ATSIssue[] {
   const issues: ATSIssue[] = [];
-  const allBullets = getAllVisibleBulletTexts(visibleSections);
+  const allBullets = getAllVisibleBullets(visibleSections);
 
   for (const { bullet, sectionId, entryId } of allBullets) {
     const textLower = bullet.text.toLowerCase();
@@ -545,7 +552,7 @@ function checkI04(visibleSections: ResumeSection[]): ATSIssue[] {
 /** ATS-I05: Contains banned buzzwords */
 function checkI05(visibleSections: ResumeSection[]): ATSIssue[] {
   const issues: ATSIssue[] = [];
-  const allBullets = getAllVisibleBulletTexts(visibleSections);
+  const allBullets = getAllVisibleBullets(visibleSections);
 
   for (const { bullet, sectionId, entryId } of allBullets) {
     const textLower = bullet.text.toLowerCase();
