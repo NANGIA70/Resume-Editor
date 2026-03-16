@@ -5,6 +5,7 @@
  *
  * Renders a word-level diff for a single bullet suggestion.
  * - Pending: Shows red (removed) and green (added) word-level changes
+ *            with ExplanationPanel for full, untruncated rationale display
  * - Accepted: Shows only the suggested text
  * - Rejected: Shows original text with dimmed styling
  *
@@ -13,20 +14,14 @@
 
 import { useMemo } from 'react';
 import { computeBulletDiff } from '@/lib/ai/diff-engine';
+import { ExplanationPanel } from '@/components/analysis/explanation-panel';
 import type { BulletSuggestion } from '@/types/tailoring';
 import type { SuggestionDecision } from '@/lib/store/tailoring-store';
-import { cn } from '@/lib/utils';
 
 interface InlineDiffBulletProps {
   suggestion: BulletSuggestion;
   decision: SuggestionDecision;
 }
-
-const confidenceColors: Record<string, string> = {
-  high: 'bg-emerald-100 text-emerald-700',
-  medium: 'bg-amber-100 text-amber-700',
-  low: 'bg-red-100 text-red-700',
-};
 
 export function InlineDiffBullet({ suggestion, decision }: InlineDiffBulletProps) {
   const diff = useMemo(
@@ -52,7 +47,7 @@ export function InlineDiffBullet({ suggestion, decision }: InlineDiffBulletProps
     );
   }
 
-  // Pending: show word-level diff
+  // Pending: show word-level diff + expandable explanation panel
   return (
     <div data-testid="diff-bullet" className="space-y-1">
       <div className="text-sm leading-relaxed">
@@ -86,21 +81,7 @@ export function InlineDiffBullet({ suggestion, decision }: InlineDiffBulletProps
           );
         })}
       </div>
-      <div className="flex items-center gap-2">
-        <span
-          className={cn(
-            'inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-medium',
-            confidenceColors[suggestion.confidence] ?? confidenceColors.medium
-          )}
-        >
-          {suggestion.confidence}
-        </span>
-        {suggestion.rationale && (
-          <span className="text-[10px] text-gray-400 italic truncate max-w-[250px]" title={suggestion.rationale}>
-            {suggestion.rationale}
-          </span>
-        )}
-      </div>
+      <ExplanationPanel suggestion={suggestion} />
     </div>
   );
 }
