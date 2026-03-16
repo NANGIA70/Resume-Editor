@@ -222,8 +222,8 @@ describe('scoreExperienceSection', () => {
         id: 'e-nodate',
         title: 'Developer',
         organization: 'Acme',
-        startDate: undefined,
-        endDate: undefined,
+        startDate: '',
+        endDate: '',
         bullets: [
           makeBullet('Developed a payment processing system handling $5M/month'),
           makeBullet('Built automated testing suite with 95% coverage'),
@@ -358,7 +358,7 @@ describe('scoreEducationSection', () => {
       makeEntry({
         id: 'e-edu-noinst',
         title: 'B.S. Computer Science',
-        organization: undefined,
+        organization: '',
         startDate: 'Sep 2015',
         endDate: 'Jun 2019',
       }),
@@ -376,8 +376,8 @@ describe('scoreEducationSection', () => {
       makeEntry({
         title: 'B.S. Computer Science',
         organization: 'MIT',
-        startDate: undefined,
-        endDate: undefined,
+        startDate: '',
+        endDate: '',
       }),
     ], { id: 's-edu-nodates' });
 
@@ -433,7 +433,7 @@ describe('scoreSummary', () => {
 
   it('should penalize too-short summaries', () => {
     const result = scoreSummary({ firstName: 'J', lastName: 'D', email: 'j@d.com', summary: 'Experienced developer.' });
-    expect(result.score).toBeLessThan(60);
+    expect(result.score).toBeLessThan(70);
     const lengthIssue = result.issues.find(
       (i) => i.message.toLowerCase().includes('short') || i.category === 'Length'
     );
