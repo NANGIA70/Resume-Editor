@@ -33,6 +33,7 @@ import { Button } from '@/components/ui/button';
 import { SortableBullet } from './sortable-bullet';
 import { TailoredBullet } from '@/components/tailoring/tailored-bullet';
 import { EntrySwapSuggestions } from '@/components/tailoring/entry-swap-suggestions';
+import { BulletATSIndicator } from '@/components/analysis/bullet-ats-indicator';
 
 interface ExperienceEntryFormProps {
   section: ResumeSection;
@@ -130,6 +131,7 @@ export function ExperienceEntryForm({ section, entry }: ExperienceEntryFormProps
                   bulletId={bullet.id}
                 >
                   <div className="flex gap-2">
+                    <BulletATSIndicator sectionId={section.id} entryId={entry.id} bulletId={bullet.id} />
                     <Textarea
                       className="min-h-[40px] flex-1"
                       value={bullet.text}

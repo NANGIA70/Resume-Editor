@@ -78,8 +78,8 @@ export function ATSDetailPanel({ issues, isOpen }: ATSDetailPanelProps) {
               {config.label} ({groupIssues.length})
             </div>
             <ul className="space-y-1.5">
-              {groupIssues.map((issue) => (
-                <li key={issue.id} className="text-xs">
+              {groupIssues.map((issue, idx) => (
+                <li key={`${issue.id}-${issue.bulletId ?? issue.entryId ?? ''}-${idx}`} className="text-xs">
                   <p className="font-medium text-gray-900">{issue.message}</p>
                   <p className="text-gray-600">{issue.detail}</p>
                 </li>
