@@ -32,7 +32,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **ANLZ-01**: User receives ATS compatibility checks on their resume
 - [x] **ANLZ-02**: User receives section-by-section feedback (summary, experience, skills, education)
 - [ ] **ANLZ-03**: Each AI suggestion includes an explanation of why the change was recommended
-- [ ] **ANLZ-04**: ATS score updates in real-time as the user edits
+- [x] **ANLZ-04**: ATS score updates in real-time as the user edits
 
 ## v2 Requirements
 

@@ -3,22 +3,22 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 current_phase: Phase 5 -- Analysis & Feedback
-current_plan: 05-03
+current_plan: 05-04
 status: in_progress
-stopped_at: "Completed 05-02-PLAN.md"
-last_updated: "2026-03-16T19:08:13Z"
+stopped_at: "Completed 05-03-PLAN.md"
+last_updated: "2026-03-16T19:15:30Z"
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 28
-  completed_plans: 24
+  completed_plans: 25
 ---
 
 # Project State: ResumeForge
 
 **Last updated:** 2026-03-16
 **Current phase:** Phase 5 -- Analysis & Feedback
-**Current plan:** 05-03
+**Current plan:** 05-04
 **Overall status:** In progress
 
 ## Phase Status
@@ -29,7 +29,7 @@ progress:
 | 2 | Visual Editor | Complete | 100% (5/5 plans) |
 | 3 | PDF Ingestion & Experience Bank | Complete | 100% (6/6 plans) |
 | 4 | AI Tailoring | Complete | 100% (7/7 plans) |
-| 5 | Analysis & Feedback | In Progress | 33% (2/6 plans) |
+| 5 | Analysis & Feedback | In Progress | 50% (3/6 plans) |
 
 ## What Has Been Done
 
@@ -43,11 +43,12 @@ progress:
 - **Phase 4 complete:** JD storage + Claude Haiku analysis, 4 intensity-level Sonnet prompts, bank pre-filter + match score, diff engine + suggestion applier + tailoring store, JD input UI, match score badge + inline diff + tailoring toolbar, 20 integration tests, 585 total tests pass
 - **Phase 5 (05-01):** Client-side ATS heuristic scoring engine -- 16 checks, 3 severity levels, shared analysis types, 41 TDD tests
 - **Phase 5 (05-02):** Per-section scoring engine -- dual-mode (general + JD-specific), concrete fix suggestions, 33 TDD tests
+- **Phase 5 (05-03):** ATS check UI components -- AnimatedCounter, ATSScoreBadge, ATSIndicator, ATSDetailPanel, 22 TDD tests
 
 ## What Is Next
 
-**Immediate:** Execute 05-03-PLAN.md (Explanation annotations)
-- Then: real-time score updates, analysis UI, integration
+**Immediate:** Execute 05-04-PLAN.md (Real-time score updates)
+- Then: analysis UI, integration
 
 ## Decisions Made
 
@@ -128,6 +129,10 @@ progress:
 | Inline constants for section scorer | 2026-03-16 | Same banned verbs/filler/buzzwords as ATS, defined locally to avoid importing prompt strings |
 | Generic scorer for unknown section types | 2026-03-16 | Projects, certifications, awards use basic presence/content/structure heuristic |
 | Immutable issue sorting | 2026-03-16 | sortIssues returns new array via spread to avoid mutating input |
+| requestAnimationFrame for AnimatedCounter | 2026-03-16 | Ease-out cubic (1-(1-t)^3) at 400ms default; smooth deceleration feel |
+| ATSIndicator returns null for empty issues | 2026-03-16 | Zero visual noise on sections without ATS issues |
+| Worst-severity-wins for indicator color | 2026-03-16 | Indicator dot shows the highest-priority severity from the section's issues |
+| ATSDetailPanel groups by severity order | 2026-03-16 | Critical > warning > info ordering with color-coded backgrounds |
 
 ## Blockers
 
@@ -135,9 +140,9 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 05-02-PLAN.md
-- **Resume with:** Execute 05-03-PLAN.md (Explanation annotations)
+- **Stopped at:** Completed 05-03-PLAN.md
+- **Resume with:** Execute 05-04-PLAN.md (Real-time score updates)
 
 ---
 *State initialized: 2026-03-09*
-*Last plan completed: 05-02 (2026-03-16)*
+*Last plan completed: 05-03 (2026-03-16)*
