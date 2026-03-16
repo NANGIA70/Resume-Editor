@@ -100,9 +100,9 @@ const SEVERITY_ORDER: Record<ATSSeverity, number> = {
   info: 2,
 };
 
-/** Sort issues by severity (critical first), then by category */
+/** Sort issues by severity (critical first), then by category. Returns a new array. */
 function sortIssues(issues: SectionIssue[]): SectionIssue[] {
-  return issues.sort((a, b) => {
+  return [...issues].sort((a, b) => {
     const sevDiff = SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity];
     if (sevDiff !== 0) return sevDiff;
     return a.category.localeCompare(b.category);
@@ -219,7 +219,7 @@ export function scoreExperienceSection(
 
   // Action verb starts: +5 each, cap 20
   let actionVerbCount = 0;
-  for (const { bullet, entry } of allBullets) {
+  for (const { bullet } of allBullets) {
     if (startsWithActionVerb(bullet.text)) {
       actionVerbCount++;
     }
@@ -719,12 +719,7 @@ export function scoreEducationSection(
   // ─── Relevance (20 pts, JD mode) ───
   let relevance = 0;
   if (jdAnalysis) {
-    // Check if any bullets mention relevant coursework or certifications
-    const allBulletText = entries
-      .flatMap((e) => getVisibleBullets(e).map((b) => b.text))
-      .join(' ')
-      .toLowerCase();
-
+    // Check if any entry text mentions relevant coursework or certifications
     const allEntryText = entries
       .map((e) => [e.title, e.organization, ...e.bullets.map((b) => b.text)].join(' '))
       .join(' ')
