@@ -42,6 +42,7 @@ export function useAnalysis() {
   useEffect(() => {
     try {
       // Synchronous client-side scoring -- all computation < 16ms
+      console.log('[useAnalysis] Recomputing scores, sections:', (document as ResumeDocument).sections?.length);
       const ats = computeATSHeuristic(
         document as ResumeDocument,
         jdAnalysis as JDAnalysis | null | undefined
