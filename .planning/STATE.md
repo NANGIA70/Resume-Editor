@@ -3,22 +3,22 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 current_phase: Phase 5 -- Analysis & Feedback
-current_plan: 05-02
+current_plan: 05-03
 status: in_progress
-stopped_at: "Completed 05-01-PLAN.md"
-last_updated: "2026-03-16T18:56:47Z"
+stopped_at: "Completed 05-02-PLAN.md"
+last_updated: "2026-03-16T19:08:13Z"
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 28
-  completed_plans: 23
+  completed_plans: 24
 ---
 
 # Project State: ResumeForge
 
 **Last updated:** 2026-03-16
 **Current phase:** Phase 5 -- Analysis & Feedback
-**Current plan:** 05-02
+**Current plan:** 05-03
 **Overall status:** In progress
 
 ## Phase Status
@@ -29,7 +29,7 @@ progress:
 | 2 | Visual Editor | Complete | 100% (5/5 plans) |
 | 3 | PDF Ingestion & Experience Bank | Complete | 100% (6/6 plans) |
 | 4 | AI Tailoring | Complete | 100% (7/7 plans) |
-| 5 | Analysis & Feedback | In Progress | 17% (1/6 plans) |
+| 5 | Analysis & Feedback | In Progress | 33% (2/6 plans) |
 
 ## What Has Been Done
 
@@ -42,12 +42,12 @@ progress:
 - **Phase 3 complete:** SQLite database, experience bank CRUD, PDF/LaTeX parsing, upload UI, onboarding, bank seeding
 - **Phase 4 complete:** JD storage + Claude Haiku analysis, 4 intensity-level Sonnet prompts, bank pre-filter + match score, diff engine + suggestion applier + tailoring store, JD input UI, match score badge + inline diff + tailoring toolbar, 20 integration tests, 585 total tests pass
 - **Phase 5 (05-01):** Client-side ATS heuristic scoring engine -- 16 checks, 3 severity levels, shared analysis types, 41 TDD tests
+- **Phase 5 (05-02):** Per-section scoring engine -- dual-mode (general + JD-specific), concrete fix suggestions, 33 TDD tests
 
 ## What Is Next
 
-**Immediate:** Execute 05-02-PLAN.md (Section-level analysis engine)
-- Section-by-section feedback scoring
-- Then: explanation annotations, real-time score updates, analysis UI
+**Immediate:** Execute 05-03-PLAN.md (Explanation annotations)
+- Then: real-time score updates, analysis UI, integration
 
 ## Decisions Made
 
@@ -124,6 +124,10 @@ progress:
 | Inline constants for ATS checks | 2026-03-16 | Banned verbs/filler/buzzwords extracted inline rather than importing resume-rules.ts prompt strings into client bundle |
 | Check function pattern for analysis | 2026-03-16 | Each ATS check is an isolated function returning ATSIssue[]; composable and testable |
 | Shared analysis-types.ts for 05-01 and 05-02 | 2026-03-16 | Created early with SectionScore/SectionIssue types for section analysis plan |
+| Point-based section scoring rubric | 2026-03-16 | Experience: 40+30+15+15, skills: 60+40/40+40+20, education: 50+30+20, summary: 20+30+30+20 |
+| Inline constants for section scorer | 2026-03-16 | Same banned verbs/filler/buzzwords as ATS, defined locally to avoid importing prompt strings |
+| Generic scorer for unknown section types | 2026-03-16 | Projects, certifications, awards use basic presence/content/structure heuristic |
+| Immutable issue sorting | 2026-03-16 | sortIssues returns new array via spread to avoid mutating input |
 
 ## Blockers
 
@@ -131,9 +135,9 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 05-01-PLAN.md
-- **Resume with:** Execute 05-02-PLAN.md (Section-level analysis engine)
+- **Stopped at:** Completed 05-02-PLAN.md
+- **Resume with:** Execute 05-03-PLAN.md (Explanation annotations)
 
 ---
 *State initialized: 2026-03-09*
-*Last plan completed: 05-01 (2026-03-16)*
+*Last plan completed: 05-02 (2026-03-16)*
