@@ -171,15 +171,32 @@ function textContainsKeyword(text: string, keyword: string): boolean {
 // ─── Experience Section Scorer ──────────────────────────────
 
 /**
- * Score an experience section.
+ * Score an experience section using DEDUCTION-BASED scoring.
  *
- * Breakdown (general mode):
- *   Bullet quality (40 pts): action verb starts (+5 each, cap 20), quantification (+5 each, cap 20)
- *   Structure (30 pts): 3-5 bullets per entry (+10), dates on all entries (+10), org on entries (+10)
- *   Language (15 pts): no filler words (+5), no banned verbs (+5), parallel tense (+5)
- *   Completeness (15 pts): org present (+5), dates present (+5), title present (+5)
+ * Starts at 100 and deducts points for each issue found:
  *
- * JD-specific: keyword coverage in bullets adds up to +10 (redistributed from structure)
+ * Per-bullet deductions:
+ *   -3  bullet without action verb start
+ *   -3  bullet without quantification
+ *   -5  bullet with banned/weak verb
+ *   -2  bullet with filler words
+ *   -2  bullet with buzzwords
+ *   -1  bullet over 150 chars (too long)
+ *   -1  bullet under 30 chars (too short)
+ *
+ * Per-entry deductions:
+ *   -10 entry with <2 bullets (too few)
+ *   -5  entry with >6 bullets (too many)
+ *   -5  entry missing dates
+ *   -5  entry missing organization
+ *
+ * Section-level deductions:
+ *   -15 section has no entries (returns 0 with critical issue)
+ *   -10 only 1 entry in experience section (too thin)
+ *
+ * JD-specific: missing keyword coverage deducts up to -10
+ *
+ * Invariant: score < 100 iff issues.length > 0
  */
 export function scoreExperienceSection(
   section: ResumeSection,
@@ -206,192 +223,196 @@ export function scoreExperienceSection(
     };
   }
 
-  // Collect all visible bullets across entries
-  const allBullets: Array<{ bullet: ResumeBullet; entry: ResumeEntry }> = [];
+  let deductions = 0;
+
+  // ─── Section-level checks ───
+
+  // Only 1 entry in experience section
+  if (entries.length === 1) {
+    deductions += 10;
+    issues.push({
+      severity: 'warning',
+      category: 'Structure',
+      message: 'Only 1 experience entry — section looks thin',
+      suggestion: 'Add more experience entries. Even internships, freelance, or open-source contributions count.',
+    });
+  }
+
+  // ─── Per-entry checks ───
   for (const entry of entries) {
-    for (const bullet of getVisibleBullets(entry)) {
-      allBullets.push({ bullet, entry });
+    const bullets = getVisibleBullets(entry);
+    const entryLabel = entry.title || 'entry';
+
+    // Too few bullets
+    if (bullets.length < 2) {
+      deductions += 10;
+      issues.push({
+        severity: 'warning',
+        category: 'Structure',
+        message: `"${entryLabel}" has only ${bullets.length} bullet(s) — too few`,
+        suggestion: `Add at least 2-3 achievement-focused bullets to "${entryLabel}".`,
+        entryId: entry.id,
+      });
     }
-  }
 
-  // ─── Bullet Quality (40 pts) ───
-  let bulletQuality = 0;
-
-  // Action verb starts: +5 each, cap 20
-  let actionVerbCount = 0;
-  for (const { bullet } of allBullets) {
-    if (startsWithActionVerb(bullet.text)) {
-      actionVerbCount++;
+    // Too many bullets
+    if (bullets.length > 6) {
+      deductions += 5;
+      issues.push({
+        severity: 'info',
+        category: 'Structure',
+        message: `"${entryLabel}" has ${bullets.length} bullets — too many`,
+        suggestion: `Trim to 3-5 strongest bullets. Remove the weakest ones to keep the reader focused.`,
+        entryId: entry.id,
+      });
     }
-  }
-  bulletQuality += Math.min(20, actionVerbCount * 5);
 
-  // Quantification: +5 each, cap 20
-  let quantCount = 0;
-  for (const { bullet } of allBullets) {
-    if (hasQuantification(bullet.text)) {
-      quantCount++;
-    }
-  }
-  bulletQuality += Math.min(20, quantCount * 5);
-
-  // ─── Structure (30 pts, or 20 in JD mode) ───
-  const structureMax = jdAnalysis ? 20 : 30;
-  let structure = 0;
-
-  // 3-5 bullets per entry
-  let goodBulletCount = true;
-  for (const entry of entries) {
-    const count = getVisibleBullets(entry).length;
-    if (count < 3 || count > 5) goodBulletCount = false;
-  }
-  if (goodBulletCount) structure += jdAnalysis ? 7 : 10;
-
-  // Dates on all entries
-  let allDates = true;
-  for (const entry of entries) {
+    // Missing dates
     if (!entry.startDate?.trim()) {
-      allDates = false;
+      deductions += 5;
       issues.push({
         severity: 'warning',
         category: 'Completeness',
-        message: `Missing dates on "${entry.title}"`,
-        suggestion: `Add start and end dates to "${entry.title}". ATS systems use dates to calculate experience duration.`,
+        message: `Missing dates on "${entryLabel}"`,
+        suggestion: `Add start and end dates to "${entryLabel}". ATS systems use dates to calculate experience duration.`,
         entryId: entry.id,
       });
     }
-  }
-  if (allDates) structure += jdAnalysis ? 7 : 10;
 
-  // Org on all entries
-  let allOrg = true;
-  for (const entry of entries) {
+    // Missing organization
     if (!entry.organization?.trim()) {
-      allOrg = false;
-    }
-  }
-  if (allOrg) structure += jdAnalysis ? 6 : 10;
-
-  // ─── Language (15 pts) ───
-  let language = 0;
-  let hasFillerAnywhere = false;
-  let hasBannedAnywhere = false;
-
-  for (const { bullet, entry } of allBullets) {
-    // Check banned verbs
-    const bannedVerb = startsWithBannedVerb(bullet.text);
-    if (bannedVerb) {
-      hasBannedAnywhere = true;
-      // Generate the suggested fix: strip the banned prefix and capitalize
-      const cleaned = bullet.text.slice(bannedVerb.length).trim();
-      const suggestion = cleaned
-        ? `Change '${bannedVerb}...' to a strong action verb. For example: '${cleaned.charAt(0).toUpperCase() + cleaned.slice(1)}'`
-        : `Replace '${bannedVerb}' with a strong action verb like 'Designed', 'Built', or 'Led'.`;
+      deductions += 5;
       issues.push({
         severity: 'warning',
-        category: 'Language',
-        message: `Weak verb start: "${bannedVerb}"`,
-        suggestion,
-        bulletId: bullet.id,
-        entryId: entry.id,
-      });
-    }
-
-    // Check filler words
-    const fillers = findFillerWords(bullet.text);
-    if (fillers.length > 0) {
-      hasFillerAnywhere = true;
-      const fillerList = fillers.join(', ');
-      // Build suggestion showing bullet without filler
-      let cleaned = bullet.text;
-      for (const filler of fillers) {
-        // Case-insensitive replacement
-        const regex = new RegExp(`\\b${filler.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi');
-        cleaned = cleaned.replace(regex, '').replace(/\s{2,}/g, ' ').trim();
-      }
-      issues.push({
-        severity: 'info',
-        category: 'Language',
-        message: `Contains filler word(s): ${fillerList}`,
-        suggestion: `Remove '${fillerList}' -- it adds no value. Try: '${cleaned}'`,
-        bulletId: bullet.id,
-        entryId: entry.id,
-      });
-    }
-
-    // Check buzzwords
-    const buzzes = findBuzzwords(bullet.text);
-    if (buzzes.length > 0) {
-      issues.push({
-        severity: 'info',
-        category: 'Language',
-        message: `Contains buzzword(s): ${buzzes.join(', ')}`,
-        suggestion: `Replace buzzwords with specific examples and measurable results.`,
-        bulletId: bullet.id,
+        category: 'Completeness',
+        message: `Missing organization on "${entryLabel}"`,
+        suggestion: `Add the company/organization name for "${entryLabel}".`,
         entryId: entry.id,
       });
     }
   }
 
-  if (!hasFillerAnywhere) language += 5;
-  if (!hasBannedAnywhere) language += 5;
-
-  // Parallel tense check: all bullets in an entry should use same tense
-  let parallelTense = true;
+  // ─── Per-bullet checks ───
   for (const entry of entries) {
     const bullets = getVisibleBullets(entry);
-    if (bullets.length < 2) continue;
-    const firstWords = bullets.map((b) => b.text.trim().split(/\s+/)[0] ?? '');
-    // Check if some end in -ed and some don't (simple heuristic)
-    const pastTense = firstWords.filter((w) => w.endsWith('ed') || w.endsWith('ED'));
-    const presentTense = firstWords.filter((w) => !w.endsWith('ed') && !w.endsWith('ED') && !w.endsWith('ing'));
-    // If we have a mix of clearly past and clearly present, flag it
-    if (pastTense.length > 0 && presentTense.length > 0 && pastTense.length < firstWords.length) {
-      // Likely mixed tenses, but this is a rough heuristic
-      // Only flag if the mix is clear (at least 2 of each)
-      if (pastTense.length >= 2 && presentTense.length >= 2) {
-        parallelTense = false;
+    for (const bullet of bullets) {
+      const text = bullet.text;
+
+      // No action verb start (-3)
+      if (!startsWithActionVerb(text)) {
+        deductions += 3;
+        issues.push({
+          severity: 'info',
+          category: 'Impact',
+          message: `Bullet doesn't start with a strong action verb`,
+          suggestion: `Start with a verb like 'Designed', 'Built', 'Led', or 'Optimized' instead of "${text.split(/\s+/)[0]}".`,
+          bulletId: bullet.id,
+          entryId: entry.id,
+        });
+      }
+
+      // No quantification (-3)
+      if (!hasQuantification(text)) {
+        deductions += 3;
+        const shortened = text.length > 60 ? text.slice(0, 60) + '...' : text;
+        issues.push({
+          severity: 'info',
+          category: 'Impact',
+          message: `Bullet lacks quantification`,
+          suggestion: `Add a metric: '${shortened}' -> try adding a number like '...processing 10M+ records' or '...reducing latency by 40%'`,
+          bulletId: bullet.id,
+          entryId: entry.id,
+        });
+      }
+
+      // Banned/weak verb (-5)
+      const bannedVerb = startsWithBannedVerb(text);
+      if (bannedVerb) {
+        deductions += 5;
+        const cleaned = text.slice(bannedVerb.length).trim();
+        const suggestion = cleaned
+          ? `Change '${bannedVerb}...' to a strong action verb. For example: '${cleaned.charAt(0).toUpperCase() + cleaned.slice(1)}'`
+          : `Replace '${bannedVerb}' with a strong action verb like 'Designed', 'Built', or 'Led'.`;
+        issues.push({
+          severity: 'warning',
+          category: 'Language',
+          message: `Weak verb start: "${bannedVerb}"`,
+          suggestion,
+          bulletId: bullet.id,
+          entryId: entry.id,
+        });
+      }
+
+      // Filler words (-2)
+      const fillers = findFillerWords(text);
+      if (fillers.length > 0) {
+        deductions += 2;
+        const fillerList = fillers.join(', ');
+        let cleaned = text;
+        for (const filler of fillers) {
+          const regex = new RegExp(`\\b${filler.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi');
+          cleaned = cleaned.replace(regex, '').replace(/\s{2,}/g, ' ').trim();
+        }
+        issues.push({
+          severity: 'info',
+          category: 'Language',
+          message: `Contains filler word(s): ${fillerList}`,
+          suggestion: `Remove '${fillerList}' -- it adds no value. Try: '${cleaned}'`,
+          bulletId: bullet.id,
+          entryId: entry.id,
+        });
+      }
+
+      // Buzzwords (-2)
+      const buzzes = findBuzzwords(text);
+      if (buzzes.length > 0) {
+        deductions += 2;
+        issues.push({
+          severity: 'info',
+          category: 'Language',
+          message: `Contains buzzword(s): ${buzzes.join(', ')}`,
+          suggestion: `Replace buzzwords with specific examples and measurable results.`,
+          bulletId: bullet.id,
+          entryId: entry.id,
+        });
+      }
+
+      // Too long (-1)
+      if (text.length > 150) {
+        deductions += 1;
+        issues.push({
+          severity: 'info',
+          category: 'Length',
+          message: `Bullet is too long (${text.length} chars)`,
+          suggestion: `Shorten to under 150 characters. Focus on the single most impressive result.`,
+          bulletId: bullet.id,
+          entryId: entry.id,
+        });
+      }
+
+      // Too short (-1)
+      if (text.length < 30) {
+        deductions += 1;
+        issues.push({
+          severity: 'info',
+          category: 'Length',
+          message: `Bullet is too short (${text.length} chars)`,
+          suggestion: `Expand with specific details: what you did, how, and the measurable result.`,
+          bulletId: bullet.id,
+          entryId: entry.id,
+        });
       }
     }
   }
-  if (parallelTense) language += 5;
 
-  // ─── Completeness (15 pts) ───
-  let completeness = 0;
-  // We already checked some of these above; separate scoring for completeness
-  // Org present on entries
-  let orgPresent = 0;
-  let datePresent = 0;
-  let titlePresent = 0;
-  for (const entry of entries) {
-    if (entry.organization?.trim()) orgPresent++;
-    if (entry.startDate?.trim()) datePresent++;
-    if (entry.title?.trim()) titlePresent++;
-  }
-  if (orgPresent === entries.length) completeness += 5;
-  if (datePresent === entries.length) completeness += 5;
-  if (titlePresent === entries.length) completeness += 5;
-
-  // ─── Quantification Issues (Impact category) ───
-  for (const { bullet, entry } of allBullets) {
-    if (!hasQuantification(bullet.text)) {
-      const shortened = bullet.text.length > 60
-        ? bullet.text.slice(0, 60) + '...'
-        : bullet.text;
-      issues.push({
-        severity: 'info',
-        category: 'Impact',
-        message: `Bullet lacks quantification`,
-        suggestion: `Add a metric: '${shortened}' -> try adding a number like '...processing 10M+ records' or '...reducing latency by 40%'`,
-        bulletId: bullet.id,
-        entryId: entry.id,
-      });
-    }
-  }
-
-  // ─── JD Keyword Alignment (10 pts, JD mode only) ───
-  let jdBonus = 0;
+  // ─── JD Keyword Alignment (deduct up to -10 for missing keywords) ───
   if (jdAnalysis) {
+    const allBullets: Array<{ bullet: ResumeBullet; entry: ResumeEntry }> = [];
+    for (const entry of entries) {
+      for (const bullet of getVisibleBullets(entry)) {
+        allBullets.push({ bullet, entry });
+      }
+    }
     const allKeywords = [
       ...jdAnalysis.hardSkills.map((s) => s.term),
       ...jdAnalysis.softSkills.map((s) => s.term),
@@ -404,12 +425,23 @@ export function scoreExperienceSection(
         if (textContainsKeyword(bulletTexts, kw)) matched++;
       }
       const coverage = matched / allKeywords.length;
-      jdBonus = Math.round(coverage * 10);
+      const missingDeduction = Math.round((1 - coverage) * 10);
+      if (missingDeduction > 0) {
+        deductions += missingDeduction;
+        const missingKws = allKeywords.filter(
+          (kw) => !textContainsKeyword(bulletTexts, kw)
+        );
+        issues.push({
+          severity: 'warning',
+          category: 'Keyword Alignment',
+          message: `Missing JD keywords: ${missingKws.slice(0, 5).join(', ')}${missingKws.length > 5 ? '...' : ''}`,
+          suggestion: `Incorporate these keywords into your bullet points where you have genuine experience.`,
+        });
+      }
     }
   }
 
-  const rawScore = bulletQuality + structure + language + completeness + jdBonus;
-  const score = clamp(rawScore);
+  const score = clamp(100 - deductions);
 
   return {
     sectionId: section.id,
@@ -877,11 +909,30 @@ export function scoreSummary(
 // ─── Generic Section Scorer ─────────────────────────────────
 
 /**
- * Score a generic section (projects, certifications, awards, etc.).
+ * Score a generic section (projects, certifications, awards, etc.)
+ * using DEDUCTION-BASED scoring.
  *
- *   Entry presence (40 pts): has entries
- *   Content (30 pts): entries have bullets or skills
- *   Structure quality (30 pts): titles, organizations
+ * Starts at 100 and deducts points for each issue found:
+ *
+ * Per-bullet deductions:
+ *   -3  bullet without action verb start
+ *   -3  bullet without quantification
+ *   -5  bullet with banned/weak verb
+ *   -2  bullet with filler words
+ *   -2  bullet with buzzwords
+ *   -1  bullet over 150 chars (too long)
+ *   -1  bullet under 30 chars (too short)
+ *
+ * Per-entry deductions:
+ *   -10 entry with <2 bullets (too few)
+ *   -5  entry with >6 bullets (too many)
+ *   -5  entry missing dates
+ *   -5  entry missing organization
+ *
+ * Section-level deductions:
+ *   -15 section has no entries (returns 0 with critical issue)
+ *
+ * Invariant: score < 100 iff issues.length > 0
  */
 export function scoreGenericSection(section: ResumeSection): SectionScore {
   const entries = getVisibleEntries(section);
@@ -903,36 +954,176 @@ export function scoreGenericSection(section: ResumeSection): SectionScore {
     };
   }
 
-  // Entry presence (40 pts)
-  const entryPresence = 40;
+  let deductions = 0;
 
-  // Content (30 pts)
-  let content = 0;
-  let hasContent = false;
+  // ─── Per-entry checks ───
   for (const entry of entries) {
     const bullets = getVisibleBullets(entry);
-    if (bullets.length > 0 || entry.skills.length > 0) {
-      hasContent = true;
+    const entryLabel = entry.title || 'entry';
+
+    // Too few bullets
+    if (bullets.length < 2) {
+      deductions += 10;
+      issues.push({
+        severity: 'warning',
+        category: 'Structure',
+        message: `"${entryLabel}" has only ${bullets.length} bullet(s) — too few`,
+        suggestion: `Add at least 2-3 descriptive bullets to "${entryLabel}".`,
+        entryId: entry.id,
+      });
+    }
+
+    // Too many bullets
+    if (bullets.length > 6) {
+      deductions += 5;
+      issues.push({
+        severity: 'info',
+        category: 'Structure',
+        message: `"${entryLabel}" has ${bullets.length} bullets — too many`,
+        suggestion: `Trim to 3-5 strongest bullets. Remove the weakest ones to keep the reader focused.`,
+        entryId: entry.id,
+      });
+    }
+
+    // Missing dates
+    if (!entry.startDate?.trim()) {
+      deductions += 5;
+      issues.push({
+        severity: 'info',
+        category: 'Completeness',
+        message: `Missing dates on "${entryLabel}"`,
+        suggestion: `Add dates to "${entryLabel}" to show recency and timeline.`,
+        entryId: entry.id,
+      });
+    }
+
+    // Missing organization
+    if (!entry.organization?.trim()) {
+      deductions += 5;
+      issues.push({
+        severity: 'info',
+        category: 'Completeness',
+        message: `Missing organization on "${entryLabel}"`,
+        suggestion: `Add the organization or context for "${entryLabel}".`,
+        entryId: entry.id,
+      });
     }
   }
-  if (hasContent) content = 30;
 
-  // Structure quality (30 pts)
-  let structure = 0;
-  let allHaveTitles = true;
+  // ─── Per-bullet checks ───
   for (const entry of entries) {
-    if (!entry.title?.trim()) allHaveTitles = false;
-  }
-  if (allHaveTitles) structure += 15;
+    const bullets = getVisibleBullets(entry);
+    for (const bullet of bullets) {
+      const text = bullet.text;
 
-  let anyHaveOrg = false;
-  for (const entry of entries) {
-    if (entry.organization?.trim()) anyHaveOrg = true;
-  }
-  if (anyHaveOrg) structure += 15;
+      // No action verb start (-3)
+      if (!startsWithActionVerb(text)) {
+        deductions += 3;
+        issues.push({
+          severity: 'info',
+          category: 'Impact',
+          message: `Bullet doesn't start with a strong action verb`,
+          suggestion: `Start with a verb like 'Designed', 'Built', 'Led', or 'Optimized' instead of "${text.split(/\s+/)[0]}".`,
+          bulletId: bullet.id,
+          entryId: entry.id,
+        });
+      }
 
-  const rawScore = entryPresence + content + structure;
-  const score = clamp(rawScore);
+      // No quantification (-3)
+      if (!hasQuantification(text)) {
+        deductions += 3;
+        const shortened = text.length > 60 ? text.slice(0, 60) + '...' : text;
+        issues.push({
+          severity: 'info',
+          category: 'Impact',
+          message: `Bullet lacks quantification`,
+          suggestion: `Add a metric: '${shortened}' -> try adding a number like '...used by 500+ users' or '...reduced time by 30%'`,
+          bulletId: bullet.id,
+          entryId: entry.id,
+        });
+      }
+
+      // Banned/weak verb (-5)
+      const bannedVerb = startsWithBannedVerb(text);
+      if (bannedVerb) {
+        deductions += 5;
+        const cleaned = text.slice(bannedVerb.length).trim();
+        const suggestion = cleaned
+          ? `Change '${bannedVerb}...' to a strong action verb. For example: '${cleaned.charAt(0).toUpperCase() + cleaned.slice(1)}'`
+          : `Replace '${bannedVerb}' with a strong action verb like 'Designed', 'Built', or 'Led'.`;
+        issues.push({
+          severity: 'warning',
+          category: 'Language',
+          message: `Weak verb start: "${bannedVerb}"`,
+          suggestion,
+          bulletId: bullet.id,
+          entryId: entry.id,
+        });
+      }
+
+      // Filler words (-2)
+      const fillers = findFillerWords(text);
+      if (fillers.length > 0) {
+        deductions += 2;
+        const fillerList = fillers.join(', ');
+        let cleaned = text;
+        for (const filler of fillers) {
+          const regex = new RegExp(`\\b${filler.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi');
+          cleaned = cleaned.replace(regex, '').replace(/\s{2,}/g, ' ').trim();
+        }
+        issues.push({
+          severity: 'info',
+          category: 'Language',
+          message: `Contains filler word(s): ${fillerList}`,
+          suggestion: `Remove '${fillerList}' -- it adds no value. Try: '${cleaned}'`,
+          bulletId: bullet.id,
+          entryId: entry.id,
+        });
+      }
+
+      // Buzzwords (-2)
+      const buzzes = findBuzzwords(text);
+      if (buzzes.length > 0) {
+        deductions += 2;
+        issues.push({
+          severity: 'info',
+          category: 'Language',
+          message: `Contains buzzword(s): ${buzzes.join(', ')}`,
+          suggestion: `Replace buzzwords with specific examples and measurable results.`,
+          bulletId: bullet.id,
+          entryId: entry.id,
+        });
+      }
+
+      // Too long (-1)
+      if (text.length > 150) {
+        deductions += 1;
+        issues.push({
+          severity: 'info',
+          category: 'Length',
+          message: `Bullet is too long (${text.length} chars)`,
+          suggestion: `Shorten to under 150 characters. Focus on the single most impressive result.`,
+          bulletId: bullet.id,
+          entryId: entry.id,
+        });
+      }
+
+      // Too short (-1)
+      if (text.length < 30) {
+        deductions += 1;
+        issues.push({
+          severity: 'info',
+          category: 'Length',
+          message: `Bullet is too short (${text.length} chars)`,
+          suggestion: `Expand with specific details: what you did, how, and the measurable result.`,
+          bulletId: bullet.id,
+          entryId: entry.id,
+        });
+      }
+    }
+  }
+
+  const score = clamp(100 - deductions);
 
   return {
     sectionId: section.id,

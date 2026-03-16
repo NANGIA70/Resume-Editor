@@ -1,8 +1,9 @@
 /**
  * TDD tests for section-level scoring engine.
  *
- * Tests dual-mode (general + JD-specific) scoring for each resume section type,
- * concrete fix suggestions, edge cases, and integration via scoreSections().
+ * Tests deduction-based scoring (start at 100, deduct for issues) for each
+ * resume section type, concrete fix suggestions, edge cases, and integration
+ * via scoreSections().
  */
 import { describe, it, expect } from 'vitest';
 import type { ResumeDocument, ResumeSection, ResumeEntry, ResumeBullet } from '@/types/resume';
@@ -69,7 +70,7 @@ function makeResume(sections: ResumeSection[], metadata: Partial<ResumeDocument[
   };
 }
 
-/** Strong resume fixture: action verbs, quantification, good structure */
+/** Strong resume fixture: action verbs, quantification, good structure, 2 entries */
 function makeStrongExperienceSection(): ResumeSection {
   return makeSection('experience', [
     makeEntry({
@@ -160,23 +161,27 @@ function makeJDAnalysis(overrides: Partial<JDAnalysis> = {}): JDAnalysis {
 // ─── Experience Section Tests ───────────────────────────────
 
 describe('scoreExperienceSection', () => {
-  it('should score a strong experience section highly in general mode', () => {
+  it('should score a strong experience section at or near 100 in general mode', () => {
     const section = makeStrongExperienceSection();
     const result = scoreExperienceSection(section);
 
-    expect(result.score).toBeGreaterThanOrEqual(75);
+    // All bullets have action verbs + quantification, no banned verbs, no filler,
+    // 2 entries with proper metadata. Should be 100 or very close.
+    expect(result.score).toBeGreaterThanOrEqual(95);
     expect(result.maxScore).toBe(100);
     expect(result.mode).toBe('general');
     expect(result.sectionId).toBe('s-exp');
     expect(result.sectionType).toBe('experience');
   });
 
-  it('should score a weak experience section low in general mode', () => {
+  it('should score a weak experience section very low in general mode', () => {
     const section = makeWeakExperienceSection();
     const result = scoreExperienceSection(section);
 
-    expect(result.score).toBeLessThan(50);
-    expect(result.issues.length).toBeGreaterThan(0);
+    // Tons of banned verbs, no quantification, no action verbs, filler words,
+    // too many bullets on entry 1, too few on entry 2, missing org/dates on entry 2.
+    expect(result.score).toBeLessThan(20);
+    expect(result.issues.length).toBeGreaterThan(10);
   });
 
   it('should detect weak/banned verbs and generate fix suggestions', () => {
@@ -186,23 +191,38 @@ describe('scoreExperienceSection', () => {
     const weakVerbIssues = result.issues.filter(
       (i) => i.category === 'Language' && i.message.toLowerCase().includes('weak verb')
     );
-    expect(weakVerbIssues.length).toBeGreaterThan(0);
+    // Every banned-verb bullet should have its own issue
+    expect(weakVerbIssues.length).toBeGreaterThanOrEqual(9);
 
-    // At least one suggestion should contain a concrete rewrite
+    // Each suggestion should contain a concrete rewrite
     const withSuggestion = weakVerbIssues.filter((i) => i.suggestion);
     expect(withSuggestion.length).toBeGreaterThan(0);
-    // Suggestion should reference the actual bullet text
     expect(withSuggestion[0].suggestion).toBeTruthy();
   });
 
-  it('should detect bullets lacking quantification', () => {
+  it('should detect EACH bullet individually for lacking quantification', () => {
     const section = makeWeakExperienceSection();
     const result = scoreExperienceSection(section);
 
     const quantIssues = result.issues.filter(
-      (i) => i.category === 'Impact'
+      (i) => i.category === 'Impact' && i.message.includes('quantification')
     );
-    expect(quantIssues.length).toBeGreaterThan(0);
+    // All 10 bullets lack quantification
+    expect(quantIssues.length).toBe(10);
+    // Each should reference a specific bulletId
+    expect(quantIssues.every((i) => i.bulletId)).toBe(true);
+  });
+
+  it('should detect EACH bullet individually for missing action verb', () => {
+    const section = makeWeakExperienceSection();
+    const result = scoreExperienceSection(section);
+
+    const actionVerbIssues = result.issues.filter(
+      (i) => i.category === 'Impact' && i.message.includes('action verb')
+    );
+    // All 10 bullets lack strong action verbs
+    expect(actionVerbIssues.length).toBe(10);
+    expect(actionVerbIssues.every((i) => i.bulletId)).toBe(true);
   });
 
   it('should add keyword alignment scoring in JD-specific mode', () => {
@@ -211,7 +231,7 @@ describe('scoreExperienceSection', () => {
     const result = scoreExperienceSection(section, jd);
 
     expect(result.mode).toBe('jd-specific');
-    // JD mode may adjust score based on keyword coverage
+    // JD mode may deduct for missing keywords
     expect(result.score).toBeGreaterThanOrEqual(0);
     expect(result.score).toBeLessThanOrEqual(100);
   });
@@ -230,6 +250,17 @@ describe('scoreExperienceSection', () => {
           makeBullet('Reduced deployment time by 60% through CI/CD pipeline'),
         ],
       }),
+      makeEntry({
+        id: 'e-withdate',
+        title: 'Engineer',
+        organization: 'BigCo',
+        startDate: 'Jan 2020',
+        endDate: 'Dec 2021',
+        bullets: [
+          makeBullet('Designed microservices handling 1M requests/day'),
+          makeBullet('Led team of 5 engineers to ship product in 3 months'),
+        ],
+      }),
     ], { id: 's-nodate' });
 
     const result = scoreExperienceSection(section);
@@ -244,7 +275,13 @@ describe('scoreExperienceSection', () => {
       makeEntry({
         bullets: [
           makeBullet('Successfully developed various web applications for multiple clients efficiently', 'b-filler'),
-          makeBullet('Built automated pipeline processing 1M records/day', 'b-clean'),
+          makeBullet('Built automated pipeline processing 1M records/day with 99.9% uptime', 'b-clean'),
+        ],
+      }),
+      makeEntry({
+        bullets: [
+          makeBullet('Designed cloud infrastructure supporting 500K users across 3 regions', 'b-clean2'),
+          makeBullet('Led migration of 12 services to Kubernetes reducing costs by 40%', 'b-clean3'),
         ],
       }),
     ], { id: 's-filler' });
@@ -257,6 +294,140 @@ describe('scoreExperienceSection', () => {
     // Should have a suggestion showing bullet without filler
     const withSuggestion = fillerIssues.filter((i) => i.suggestion);
     expect(withSuggestion.length).toBeGreaterThan(0);
+  });
+
+  it('should penalize entries with too few bullets (-10 each)', () => {
+    const section = makeSection('experience', [
+      makeEntry({
+        id: 'e-few',
+        title: 'Engineer',
+        organization: 'Corp',
+        startDate: 'Jan 2022',
+        endDate: 'Present',
+        bullets: [
+          makeBullet('Built a system processing 1M requests per day'),
+        ],
+      }),
+      makeEntry({
+        id: 'e-ok',
+        title: 'Dev',
+        organization: 'Other',
+        startDate: 'Jan 2020',
+        endDate: 'Dec 2021',
+        bullets: [
+          makeBullet('Designed data pipeline handling 5M records daily'),
+          makeBullet('Optimized queries reducing latency by 60%'),
+          makeBullet('Automated deployments saving 20 hours per week'),
+        ],
+      }),
+    ], { id: 's-few-bullets' });
+
+    const result = scoreExperienceSection(section);
+    const fewBulletIssues = result.issues.filter(
+      (i) => i.category === 'Structure' && i.message.includes('too few')
+    );
+    expect(fewBulletIssues.length).toBe(1);
+    expect(fewBulletIssues[0].entryId).toBe('e-few');
+  });
+
+  it('should penalize entries with too many bullets (-5 each)', () => {
+    const section = makeSection('experience', [
+      makeEntry({
+        id: 'e-many',
+        title: 'Engineer',
+        organization: 'Corp',
+        startDate: 'Jan 2022',
+        endDate: 'Present',
+        bullets: [
+          makeBullet('Designed system architecture handling 10M daily requests'),
+          makeBullet('Built real-time data pipeline processing 5M events per hour'),
+          makeBullet('Led team of 8 engineers to deliver product on schedule'),
+          makeBullet('Reduced infrastructure costs by $100K through optimization'),
+          makeBullet('Automated CI/CD pipeline reducing deploy time by 80%'),
+          makeBullet('Implemented monitoring dashboard tracking 50 key metrics'),
+          makeBullet('Migrated 12 services to Kubernetes cluster of 30 nodes'),
+        ],
+      }),
+      makeEntry({
+        id: 'e-ok',
+        title: 'Dev',
+        organization: 'Other',
+        startDate: 'Jan 2020',
+        endDate: 'Dec 2021',
+        bullets: [
+          makeBullet('Optimized database queries reducing latency by 60%'),
+          makeBullet('Architected microservices serving 2M active users'),
+        ],
+      }),
+    ], { id: 's-many-bullets' });
+
+    const result = scoreExperienceSection(section);
+    const manyBulletIssues = result.issues.filter(
+      (i) => i.category === 'Structure' && i.message.includes('too many')
+    );
+    expect(manyBulletIssues.length).toBe(1);
+    expect(manyBulletIssues[0].entryId).toBe('e-many');
+  });
+
+  it('should penalize single-entry experience sections (-10)', () => {
+    const section = makeSection('experience', [
+      makeEntry({
+        id: 'e-solo',
+        title: 'Software Engineer',
+        organization: 'Acme',
+        startDate: 'Jan 2023',
+        endDate: 'Present',
+        bullets: [
+          makeBullet('Architected real-time data pipeline processing 2M events/day'),
+          makeBullet('Reduced deployment time by 75% through CI/CD automation'),
+          makeBullet('Led migration from monolith to microservices architecture'),
+        ],
+      }),
+    ], { id: 's-single-exp' });
+
+    const result = scoreExperienceSection(section);
+    const thinIssue = result.issues.find(
+      (i) => i.category === 'Structure' && i.message.includes('thin')
+    );
+    expect(thinIssue).toBeDefined();
+    // Score should be less than a 2-entry equivalent
+    expect(result.score).toBeLessThanOrEqual(90);
+  });
+
+  it('should penalize too-short bullets (-1 each)', () => {
+    const section = makeSection('experience', [
+      makeEntry({
+        bullets: [
+          makeBullet('Built APIs', 'b-short'), // <30 chars
+          makeBullet('Designed and deployed scalable microservices processing 1M requests daily', 'b-ok'),
+        ],
+      }),
+      makeEntry({
+        bullets: [
+          makeBullet('Optimized database queries reducing P99 latency from 500ms to 100ms', 'b-ok2'),
+          makeBullet('Led team of 6 engineers delivering product 2 weeks ahead of schedule', 'b-ok3'),
+        ],
+      }),
+    ], { id: 's-short' });
+
+    const result = scoreExperienceSection(section);
+    const shortIssues = result.issues.filter(
+      (i) => i.category === 'Length' && i.message.includes('too short')
+    );
+    expect(shortIssues.length).toBe(1);
+    expect(shortIssues[0].bulletId).toBe('b-short');
+  });
+
+  it('should enforce invariant: score < 100 implies issues exist', () => {
+    const section = makeStrongExperienceSection();
+    const result = scoreExperienceSection(section);
+
+    if (result.score < 100) {
+      expect(result.issues.length).toBeGreaterThan(0);
+    }
+    if (result.issues.length === 0) {
+      expect(result.score).toBe(100);
+    }
   });
 });
 
@@ -464,10 +635,13 @@ describe('scoreSummary', () => {
 // ─── Generic Section Tests ──────────────────────────────────
 
 describe('scoreGenericSection', () => {
-  it('should score a section with content', () => {
+  it('should score a section with strong content highly', () => {
     const section = makeSection('projects', [
       makeEntry({
         title: 'Open Source CLI Tool',
+        organization: 'GitHub',
+        startDate: 'Jan 2023',
+        endDate: 'Present',
         bullets: [
           makeBullet('Built a CLI tool for resume formatting downloaded 5K+ times'),
           makeBullet('Implemented plugin architecture supporting 10 output formats'),
@@ -476,15 +650,90 @@ describe('scoreGenericSection', () => {
     ], { id: 's-projects' });
 
     const result = scoreGenericSection(section);
-    expect(result.score).toBeGreaterThan(0);
+    // Good bullets with action verbs and quantification, has org and dates
+    expect(result.score).toBe(100);
+    expect(result.issues.length).toBe(0);
     expect(result.sectionType).toBe('projects');
+  });
+
+  it('should deduct for bullets without action verbs and quantification', () => {
+    const section = makeSection('projects', [
+      makeEntry({
+        title: 'My Project',
+        organization: 'Personal',
+        startDate: 'Jan 2023',
+        endDate: 'Present',
+        bullets: [
+          makeBullet('A web application for tracking expenses and budgets'),
+          makeBullet('Uses React and Node.js for the frontend and backend'),
+        ],
+      }),
+    ], { id: 's-projects-weak' });
+
+    const result = scoreGenericSection(section);
+    // Both bullets lack action verbs (-3 each = -6) and quantification (-3 each = -6)
+    expect(result.score).toBeLessThan(100);
+    const actionIssues = result.issues.filter((i) => i.message.includes('action verb'));
+    const quantIssues = result.issues.filter((i) => i.message.includes('quantification'));
+    expect(actionIssues.length).toBe(2);
+    expect(quantIssues.length).toBe(2);
+  });
+
+  it('should deduct for missing org and dates', () => {
+    const section = makeSection('projects', [
+      makeEntry({
+        title: 'Open Source CLI Tool',
+        organization: '',
+        startDate: '',
+        endDate: '',
+        bullets: [
+          makeBullet('Built a CLI tool for resume formatting downloaded 5K+ times'),
+          makeBullet('Implemented plugin architecture supporting 10 output formats'),
+        ],
+      }),
+    ], { id: 's-projects-noorg' });
+
+    const result = scoreGenericSection(section);
+    // Missing org (-5) and missing dates (-5) = -10
+    expect(result.score).toBe(90);
+    const orgIssue = result.issues.find((i) => i.message.includes('organization'));
+    const dateIssue = result.issues.find((i) => i.message.includes('dates'));
+    expect(orgIssue).toBeDefined();
+    expect(dateIssue).toBeDefined();
+  });
+
+  it('should enforce invariant: score < 100 implies issues exist', () => {
+    const section = makeSection('projects', [
+      makeEntry({
+        title: 'Open Source CLI Tool',
+        organization: '',
+        startDate: '',
+        bullets: [
+          makeBullet('Built a CLI tool for resume formatting downloaded 5K+ times'),
+          makeBullet('Implemented plugin architecture supporting 10 output formats'),
+        ],
+      }),
+    ], { id: 's-invariant' });
+
+    const result = scoreGenericSection(section);
+    if (result.score < 100) {
+      expect(result.issues.length).toBeGreaterThan(0);
+    }
+    if (result.issues.length === 0) {
+      expect(result.score).toBe(100);
+    }
   });
 
   it('should handle unknown section types', () => {
     const section = makeSection('custom', [
       makeEntry({
         title: 'Hobbies',
-        bullets: [makeBullet('Mountain climbing and photography')],
+        organization: 'Personal',
+        startDate: 'Jan 2020',
+        bullets: [
+          makeBullet('Completed 5 marathon races across 3 countries in 2 years'),
+          makeBullet('Published 12 photography articles in national magazines'),
+        ],
       }),
     ], { id: 's-custom' });
 
@@ -522,7 +771,7 @@ describe('edge cases', () => {
     expect(result.score).toBe(0);
   });
 
-  it('should handle single-entry sections proportionally', () => {
+  it('should handle single-entry sections with deductions', () => {
     const section = makeSection('experience', [
       makeEntry({
         title: 'Software Engineer',
@@ -538,8 +787,14 @@ describe('edge cases', () => {
     ], { id: 's-single' });
 
     const result = scoreExperienceSection(section);
+    // Single entry gets -10, and the 3rd bullet has no quantification (-3)
+    // and doesn't start with action verb... wait, "Led" is an action verb.
+    // "Led migration from monolith to microservices architecture" has no numbers though (-3)
+    // Total: -10 (single entry) + -3 (no quant on 3rd bullet) = -13 -> score 87
     expect(result.score).toBeGreaterThan(0);
     expect(result.score).toBeLessThanOrEqual(100);
+    // Should have at least the single-entry issue
+    expect(result.issues.length).toBeGreaterThan(0);
   });
 });
 
