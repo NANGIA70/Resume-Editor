@@ -3,22 +3,22 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 current_phase: Phase 5 -- Analysis & Feedback
-current_plan: 05-05
+current_plan: 05-06
 status: in_progress
-stopped_at: "Completed 05-04-PLAN.md"
-last_updated: "2026-03-16T19:22:22Z"
+stopped_at: "Completed 05-05-PLAN.md"
+last_updated: "2026-03-16T19:29:17Z"
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 28
-  completed_plans: 26
+  completed_plans: 27
 ---
 
 # Project State: ResumeForge
 
 **Last updated:** 2026-03-16
 **Current phase:** Phase 5 -- Analysis & Feedback
-**Current plan:** 05-05
+**Current plan:** 05-06
 **Overall status:** In progress
 
 ## Phase Status
@@ -29,7 +29,7 @@ progress:
 | 2 | Visual Editor | Complete | 100% (5/5 plans) |
 | 3 | PDF Ingestion & Experience Bank | Complete | 100% (6/6 plans) |
 | 4 | AI Tailoring | Complete | 100% (7/7 plans) |
-| 5 | Analysis & Feedback | In Progress | 67% (4/6 plans) |
+| 5 | Analysis & Feedback | In Progress | 83% (5/6 plans) |
 
 ## What Has Been Done
 
@@ -45,11 +45,12 @@ progress:
 - **Phase 5 (05-02):** Per-section scoring engine -- dual-mode (general + JD-specific), concrete fix suggestions, 33 TDD tests
 - **Phase 5 (05-03):** ATS check UI components -- AnimatedCounter, ATSScoreBadge, ATSIndicator, ATSDetailPanel, 22 TDD tests
 - **Phase 5 (05-04):** Section feedback UI -- SectionScoreBar, SectionFeedbackPanel with progressive disclosure, 16 TDD tests
+- **Phase 5 (05-05):** Explanation panel + truncation fix -- ExplanationPanel, ConfidenceBadge, InlineDiffBullet update, 14 TDD tests
 
 ## What Is Next
 
-**Immediate:** Execute 05-05-PLAN.md (Analysis UI)
-- Then: integration + verification
+**Immediate:** Execute 05-06-PLAN.md (Integration + verification)
+- Final plan for Phase 5
 
 ## Decisions Made
 
@@ -137,6 +138,9 @@ progress:
 | Progressive disclosure at 3 issues | 2026-03-16 | Top 3 issues shown by default; "Show all N issues" button reveals rest |
 | Collapsible section feedback cards | 2026-03-16 | Entire section feedback can be collapsed/expanded via header click |
 | Severity dot + category tag for issues | 2026-03-16 | Consistent with ATSDetailPanel pattern; colored dot + gray category pill |
+| CSS line-clamp-2 for collapsed rationale | 2026-03-16 | Soft CSS clamp preserves full text in DOM; user sees preview with expand option |
+| ConfidenceBadge extracted as reusable component | 2026-03-16 | Was inline in InlineDiffBullet; now shared across analysis components |
+| Structured expanded explanation sections | 2026-03-16 | WHY THIS CHANGE + JD REQUIREMENTS ADDRESSED + CONFIDENCE for complete transparency |
 
 ## Blockers
 
@@ -144,9 +148,9 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 05-04-PLAN.md
-- **Resume with:** Execute 05-05-PLAN.md (Analysis UI)
+- **Stopped at:** Completed 05-05-PLAN.md
+- **Resume with:** Execute 05-06-PLAN.md (Integration + verification)
 
 ---
 *State initialized: 2026-03-09*
-*Last plan completed: 05-04 (2026-03-16)*
+*Last plan completed: 05-05 (2026-03-16)*
