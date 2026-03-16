@@ -83,10 +83,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | EDIT-01 | 2 | Visual Editor | Complete |
 | EDIT-02 | 1 | Document Model & LaTeX Pipeline | Complete |
 | EDIT-03 | 1 | Document Model & LaTeX Pipeline | Complete |
-| ANLZ-01 | 5 | Analysis & Feedback | Pending |
-| ANLZ-02 | 5 | Analysis & Feedback | Pending |
-| ANLZ-03 | 5 | Analysis & Feedback | Pending |
-| ANLZ-04 | 5 | Analysis & Feedback | Pending |
+| ANLZ-01 | 5 | Analysis & Feedback | Complete |
+| ANLZ-02 | 5 | Analysis & Feedback | Complete |
+| ANLZ-03 | 5 | Analysis & Feedback | Complete |
+| ANLZ-04 | 5 | Analysis & Feedback | Complete |
 
 **Coverage:**
 - v1 requirements: 15 total
