@@ -141,3 +141,178 @@ describe('ATSScoreBadge', () => {
     expect(badge.tagName).toBe('BUTTON');
   });
 });
+
+// ─── ATSIndicator Tests ──────────────────────────────────────
+
+describe('ATSIndicator', () => {
+  let ATSIndicator: React.ComponentType<{
+    sectionId: string;
+    issues: ATSIssue[];
+  }>;
+
+  beforeEach(async () => {
+    const mod = await import('@/components/analysis/ats-indicator');
+    ATSIndicator = mod.ATSIndicator;
+  });
+
+  it('returns null when no issues exist', () => {
+    const { container } = render(
+      <ATSIndicator sectionId="sec1" issues={[]} />
+    );
+    expect(container.innerHTML).toBe('');
+  });
+
+  it('shows red dot for sections with critical issues', () => {
+    const issues = [
+      makeIssue({ severity: 'critical', sectionId: 'sec1' }),
+      makeIssue({ severity: 'warning', sectionId: 'sec1' }),
+    ];
+    render(<ATSIndicator sectionId="sec1" issues={issues} />);
+    const indicator = screen.getByTestId('ats-indicator');
+    // The dot element should have red classes
+    expect(indicator.querySelector('[class*="bg-red"]')).not.toBeNull();
+  });
+
+  it('shows amber dot for sections with only warnings', () => {
+    const issues = [
+      makeIssue({ severity: 'warning', sectionId: 'sec1' }),
+      makeIssue({ severity: 'info', sectionId: 'sec1' }),
+    ];
+    render(<ATSIndicator sectionId="sec1" issues={issues} />);
+    const indicator = screen.getByTestId('ats-indicator');
+    expect(indicator.querySelector('[class*="bg-amber"]')).not.toBeNull();
+  });
+
+  it('shows blue dot for info-only sections', () => {
+    const issues = [
+      makeIssue({ severity: 'info', sectionId: 'sec1' }),
+    ];
+    render(<ATSIndicator sectionId="sec1" issues={issues} />);
+    const indicator = screen.getByTestId('ats-indicator');
+    expect(indicator.querySelector('[class*="bg-blue"]')).not.toBeNull();
+  });
+
+  it('shows tooltip with issue count', () => {
+    const issues = [
+      makeIssue({ severity: 'warning', sectionId: 'sec1' }),
+      makeIssue({ severity: 'info', sectionId: 'sec1' }),
+      makeIssue({ severity: 'info', sectionId: 'sec1' }),
+    ];
+    render(<ATSIndicator sectionId="sec1" issues={issues} />);
+    const button = screen.getByTestId('ats-indicator').querySelector('button');
+    expect(button).toHaveAttribute('title', '3 ATS issues');
+  });
+
+  it('shows singular "issue" for single issue', () => {
+    const issues = [
+      makeIssue({ severity: 'critical', sectionId: 'sec1' }),
+    ];
+    render(<ATSIndicator sectionId="sec1" issues={issues} />);
+    const button = screen.getByTestId('ats-indicator').querySelector('button');
+    expect(button).toHaveAttribute('title', '1 ATS issue');
+  });
+
+  it('clicking indicator toggles detail panel visibility', () => {
+    const issues = [
+      makeIssue({ severity: 'warning', sectionId: 'sec1', message: 'Test warning' }),
+    ];
+    render(<ATSIndicator sectionId="sec1" issues={issues} />);
+
+    // Detail panel should not be visible initially
+    expect(screen.queryByTestId('ats-detail-panel')).toBeNull();
+
+    // Click to open
+    const button = screen.getByTestId('ats-indicator').querySelector('button')!;
+    fireEvent.click(button);
+    expect(screen.getByTestId('ats-detail-panel')).toBeInTheDocument();
+
+    // Click to close
+    fireEvent.click(button);
+    expect(screen.queryByTestId('ats-detail-panel')).toBeNull();
+  });
+});
+
+// ─── ATSDetailPanel Tests ────────────────────────────────────
+
+describe('ATSDetailPanel', () => {
+  let ATSDetailPanel: React.ComponentType<{
+    issues: ATSIssue[];
+    isOpen: boolean;
+  }>;
+
+  beforeEach(async () => {
+    const mod = await import('@/components/analysis/ats-detail-panel');
+    ATSDetailPanel = mod.ATSDetailPanel;
+  });
+
+  it('renders nothing when isOpen is false', () => {
+    const issues = [makeIssue({ severity: 'warning' })];
+    const { container } = render(
+      <ATSDetailPanel issues={issues} isOpen={false} />
+    );
+    // Should not render the panel content
+    expect(screen.queryByTestId('ats-detail-panel')).toBeNull();
+  });
+
+  it('groups issues by severity: critical first, then warning, then info', () => {
+    const issues = [
+      makeIssue({ severity: 'info', message: 'Info issue one' }),
+      makeIssue({ severity: 'critical', message: 'Critical issue one' }),
+      makeIssue({ severity: 'warning', message: 'Warning issue one' }),
+    ];
+    render(<ATSDetailPanel issues={issues} isOpen={true} />);
+
+    const panel = screen.getByTestId('ats-detail-panel');
+    const text = panel.textContent ?? '';
+
+    // Critical should appear before warning, warning before info
+    const criticalIdx = text.indexOf('Critical issue one');
+    const warningIdx = text.indexOf('Warning issue one');
+    const infoIdx = text.indexOf('Info issue one');
+    expect(criticalIdx).toBeLessThan(warningIdx);
+    expect(warningIdx).toBeLessThan(infoIdx);
+  });
+
+  it('displays fix suggestions in detail text', () => {
+    const issues = [
+      makeIssue({
+        severity: 'warning',
+        message: 'Weak verb start',
+        detail: 'Replace "responsible for" with a strong action verb',
+      }),
+    ];
+    render(<ATSDetailPanel issues={issues} isOpen={true} />);
+
+    expect(screen.getByText('Replace "responsible for" with a strong action verb')).toBeInTheDocument();
+  });
+
+  it('shows correct total count of issues', () => {
+    const issues = [
+      makeIssue({ severity: 'critical', message: 'Critical one' }),
+      makeIssue({ severity: 'warning', message: 'Warning one' }),
+      makeIssue({ severity: 'info', message: 'Info one' }),
+    ];
+    render(<ATSDetailPanel issues={issues} isOpen={true} />);
+
+    const panel = screen.getByTestId('ats-detail-panel');
+    // Should show all 3 issues
+    expect(panel).toHaveTextContent('Critical one');
+    expect(panel).toHaveTextContent('Warning one');
+    expect(panel).toHaveTextContent('Info one');
+  });
+
+  it('shows severity group headers with color coding', () => {
+    const issues = [
+      makeIssue({ severity: 'critical', message: 'Missing contact info' }),
+      makeIssue({ severity: 'warning', message: 'Weak verb' }),
+      makeIssue({ severity: 'info', message: 'No LinkedIn' }),
+    ];
+    render(<ATSDetailPanel issues={issues} isOpen={true} />);
+
+    const panel = screen.getByTestId('ats-detail-panel');
+    // Should have severity group headers
+    expect(panel).toHaveTextContent(/critical/i);
+    expect(panel).toHaveTextContent(/warning/i);
+    expect(panel).toHaveTextContent(/info/i);
+  });
+});
