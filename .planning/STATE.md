@@ -3,22 +3,22 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 current_phase: Phase 5 -- Analysis & Feedback
-current_plan: 05-04
+current_plan: 05-05
 status: in_progress
-stopped_at: "Completed 05-03-PLAN.md"
-last_updated: "2026-03-16T19:15:30Z"
+stopped_at: "Completed 05-04-PLAN.md"
+last_updated: "2026-03-16T19:22:22Z"
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 28
-  completed_plans: 25
+  completed_plans: 26
 ---
 
 # Project State: ResumeForge
 
 **Last updated:** 2026-03-16
 **Current phase:** Phase 5 -- Analysis & Feedback
-**Current plan:** 05-04
+**Current plan:** 05-05
 **Overall status:** In progress
 
 ## Phase Status
@@ -29,7 +29,7 @@ progress:
 | 2 | Visual Editor | Complete | 100% (5/5 plans) |
 | 3 | PDF Ingestion & Experience Bank | Complete | 100% (6/6 plans) |
 | 4 | AI Tailoring | Complete | 100% (7/7 plans) |
-| 5 | Analysis & Feedback | In Progress | 50% (3/6 plans) |
+| 5 | Analysis & Feedback | In Progress | 67% (4/6 plans) |
 
 ## What Has Been Done
 
@@ -44,11 +44,12 @@ progress:
 - **Phase 5 (05-01):** Client-side ATS heuristic scoring engine -- 16 checks, 3 severity levels, shared analysis types, 41 TDD tests
 - **Phase 5 (05-02):** Per-section scoring engine -- dual-mode (general + JD-specific), concrete fix suggestions, 33 TDD tests
 - **Phase 5 (05-03):** ATS check UI components -- AnimatedCounter, ATSScoreBadge, ATSIndicator, ATSDetailPanel, 22 TDD tests
+- **Phase 5 (05-04):** Section feedback UI -- SectionScoreBar, SectionFeedbackPanel with progressive disclosure, 16 TDD tests
 
 ## What Is Next
 
-**Immediate:** Execute 05-04-PLAN.md (Real-time score updates)
-- Then: analysis UI, integration
+**Immediate:** Execute 05-05-PLAN.md (Analysis UI)
+- Then: integration + verification
 
 ## Decisions Made
 
@@ -133,6 +134,9 @@ progress:
 | ATSIndicator returns null for empty issues | 2026-03-16 | Zero visual noise on sections without ATS issues |
 | Worst-severity-wins for indicator color | 2026-03-16 | Indicator dot shows the highest-priority severity from the section's issues |
 | ATSDetailPanel groups by severity order | 2026-03-16 | Critical > warning > info ordering with color-coded backgrounds |
+| Progressive disclosure at 3 issues | 2026-03-16 | Top 3 issues shown by default; "Show all N issues" button reveals rest |
+| Collapsible section feedback cards | 2026-03-16 | Entire section feedback can be collapsed/expanded via header click |
+| Severity dot + category tag for issues | 2026-03-16 | Consistent with ATSDetailPanel pattern; colored dot + gray category pill |
 
 ## Blockers
 
@@ -140,9 +144,9 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 05-03-PLAN.md
-- **Resume with:** Execute 05-04-PLAN.md (Real-time score updates)
+- **Stopped at:** Completed 05-04-PLAN.md
+- **Resume with:** Execute 05-05-PLAN.md (Analysis UI)
 
 ---
 *State initialized: 2026-03-09*
-*Last plan completed: 05-03 (2026-03-16)*
+*Last plan completed: 05-04 (2026-03-16)*
