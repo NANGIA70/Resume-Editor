@@ -11,7 +11,9 @@
 import { useRouter } from 'next/navigation';
 import { useTailoringStore } from '@/lib/store/tailoring-store';
 import { useResumeStore } from '@/lib/store/resume-store';
+import { useAnalysisStore } from '@/lib/store/analysis-store';
 import { MatchScoreBadge } from './match-score-badge';
+import { ATSScoreBadge } from '@/components/analysis/ats-score-badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 
@@ -34,6 +36,7 @@ export function TailoringToolbar() {
   const showLatexDiff = useTailoringStore((s) => s.showLatexDiff);
   const intensity = useTailoringStore((s) => s.tailoringIntensity);
   const document = useResumeStore((s) => s.document);
+  const atsResult = useAnalysisStore((s) => s.atsResult);
 
   const hasRawLatex = typeof (document as Record<string, unknown>).rawLatex === 'string';
 
@@ -88,6 +91,7 @@ export function TailoringToolbar() {
       className="flex items-center gap-2 border-b bg-slate-50 px-3 py-1.5 flex-wrap"
       data-testid="tailoring-toolbar"
     >
+      {atsResult && <ATSScoreBadge result={atsResult} />}
       <MatchScoreBadge />
 
       <Separator orientation="vertical" className="mx-1 h-5" />

@@ -14,6 +14,7 @@ import { useTailoringStore } from '@/lib/store/tailoring-store';
 import { useResumeStore } from '@/lib/store/resume-store';
 import { computeMatchScore } from '@/lib/ai/match-score';
 import { MatchScoreBreakdown } from './match-score-breakdown';
+import { AnimatedCounter } from '@/components/analysis/animated-counter';
 import { cn } from '@/lib/utils';
 
 function getScoreColor(score: number): string {
@@ -59,7 +60,7 @@ export function MatchScoreBadge() {
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
       >
-        {score}% match
+        <AnimatedCounter value={score} />% match
       </button>
       {isOpen && breakdown && (
         <MatchScoreBreakdown breakdown={breakdown} isOpen={isOpen} />

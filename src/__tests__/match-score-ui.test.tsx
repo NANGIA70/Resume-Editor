@@ -129,7 +129,9 @@ describe('MatchScoreBadge', () => {
 
   it('renders score text with percentage', () => {
     render(<MatchScoreBadge />);
-    expect(screen.getByText(/73%/)).toBeInTheDocument();
+    // Score is now rendered via AnimatedCounter in a separate span
+    expect(screen.getByTestId('animated-counter')).toHaveTextContent('73');
+    expect(screen.getByTestId('match-score-badge')).toHaveTextContent(/% match/);
   });
 
   it('renders green background for score > 70', () => {

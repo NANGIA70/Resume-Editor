@@ -26,6 +26,8 @@ import {
 } from '@dnd-kit/sortable';
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { useResumeStore } from '@/lib/store/resume-store';
+import { useAnalysisStore } from '@/lib/store/analysis-store';
+import { useAnalysis } from '@/hooks/use-analysis';
 import type { ResumeSection, ResumeSectionType } from '@/types/resume';
 import {
   Accordion,
@@ -39,6 +41,8 @@ import { Input } from '@/components/ui/input';
 import { SectionEntryForm } from './section-entry-form';
 import { SortableSection } from './sortable-section';
 import { SortableEntry } from './sortable-entry';
+import { ATSIndicator } from '@/components/analysis/ats-indicator';
+import { SectionFeedbackPanel } from '@/components/analysis/section-feedback-panel';
 
 const sectionTypes: ResumeSectionType[] = [
   'experience',
@@ -61,6 +65,12 @@ export function SectionList() {
   const removeEntry = useResumeStore((s) => s.removeEntry);
   const reorderSections = useResumeStore((s) => s.reorderSections);
   const reorderEntries = useResumeStore((s) => s.reorderEntries);
+
+  // Activate real-time analysis scoring (computes on every document change)
+  useAnalysis();
+
+  const atsResult = useAnalysisStore((s) => s.atsResult);
+  const sectionScores = useAnalysisStore((s) => s.sectionScores);
 
   const [newSectionType, setNewSectionType] = useState<ResumeSectionType>('experience');
 
@@ -106,6 +116,10 @@ export function SectionList() {
                     <div className="flex items-center gap-2">
                       <span className="font-semibold">{section.title}</span>
                       <Badge variant="secondary">{section.type}</Badge>
+                      <ATSIndicator
+                        sectionId={section.id}
+                        issues={atsResult?.sectionIssues[section.id] ?? []}
+                      />
                     </div>
                   </AccordionTrigger>
                   <AccordionContent>
@@ -178,6 +192,11 @@ export function SectionList() {
           </Accordion>
         </SortableContext>
       </DndContext>
+
+      {/* Section Feedback Panel -- per-section quality scores */}
+      {sectionScores.length > 0 && (
+        <SectionFeedbackPanel scores={sectionScores} />
+      )}
 
       {/* Add Section control */}
       <div className="flex items-center gap-2">
