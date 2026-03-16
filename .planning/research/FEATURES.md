@@ -1,245 +1,249 @@
 # Feature Research
 
-**Domain:** AI-powered resume tailoring and optimization
-**Researched:** 2026-03-09
+**Domain:** Resume tailoring platform -- v2 product expansion (auth, dashboard, multi-resume, kanban tracker, premium UI, settings, experience dedup)
+**Researched:** 2026-03-16
 **Confidence:** HIGH
 
 ## Feature Landscape
 
 ### Table Stakes (Users Expect These)
 
-Features users assume exist. Missing these = product feels incomplete.
+Features users assume exist. Missing these = product feels incomplete for a multi-user SaaS tool.
 
 | Feature | Why Expected | Complexity | Notes |
 |---------|--------------|------------|-------|
-| **Resume upload & parsing (PDF)** | Every competitor supports this; users have an existing resume they want to improve | MEDIUM | Need robust PDF-to-structured-data parsing. Most tools accept PDF and DOCX. Parsing accuracy varies widely across tools; this is a common pain point. |
-| **Job description input** | The fundamental input for tailoring; paste-a-JD is the standard UX across Jobscan, Teal, Huntr, Kickresume, Rezi, etc. | LOW | Simple text input. Some tools also support URL-based JD import. |
-| **AI-powered content rewriting** | GPT/Claude-powered bullet point and summary rewriting is now standard across all major tools (Kickresume uses GPT-4.1/5, Enhancv uses GPT-4o, Rezi was an early OpenAI adopter) | HIGH | Core AI integration. Must produce natural, non-generic language. Quality of rewriting is the #1 differentiator between tools. |
-| **Keyword matching & match score** | Jobscan popularized the match score concept; Teal, Rezi, Enhancv, Upplai all offer it. Users expect a numeric score showing JD alignment. | MEDIUM | Requires NLP-based keyword extraction from JD and resume, then comparison. Jobscan recommends 75%+ match rate. |
-| **ATS compatibility checks** | 98% of companies use ATS (Jobscan data). Users are anxious about ATS filtering (77% express concern). Every major tool advertises ATS optimization. | MEDIUM | Check for: standard section headings, no tables/columns/graphics in problematic areas, text-selectable PDF, standard fonts. Enhancv scores on 19 criteria, Rezi on 23. |
-| **Professional PDF output** | Users need a downloadable, polished PDF. Every tool offers PDF export. | MEDIUM | Our LaTeX backend is the mechanism here. Must produce clean, ATS-parseable PDFs. LaTeX guarantees text-selectable, consistently formatted output. |
-| **Multiple resume templates** | Kickresume offers 40+, Enhancv has extensive template library, Teal and Rezi offer multiple ATS-friendly templates. Users expect choice. | MEDIUM | Need at least 3-5 clean, ATS-friendly LaTeX templates at launch. Can expand post-validation. |
-| **Skills/keyword highlighting** | Resumatch highlights keywords, Teal shows keyword lists, Jobscan breaks down missing hard/soft skills. Users expect to see which keywords they're missing. | LOW | Overlay or sidebar showing which JD keywords are present/missing in the resume. |
-| **Section-by-section feedback** | Teal provides section scoring, Resume Worded analyzes 30+ criteria, Enhancv checks 19 areas. Users expect granular feedback, not just a single score. | MEDIUM | Break analysis into: summary, experience, skills, education. Show per-section match and improvement suggestions. |
-| **Cover letter generation** | Kickresume, Teal, Resumatch, Huntr all offer it. Increasingly expected as part of the tailoring workflow. | MEDIUM | Given the JD + resume, generate a matching cover letter. Not core to v1 but users will ask for it quickly. Defer to v1.x. |
+| **Email + password auth** | Every SaaS requires account creation; users expect it | MEDIUM | Auth.js v5 (NextAuth) with credentials provider. Requires password hashing (bcrypt), email validation, session management. Must add `users`, `accounts`, `sessions` tables to SQLite/Drizzle schema |
+| **Google OAuth login** | Hybrid auth (social + email) converts 8.5% more users than single-method. Google is the dominant OAuth provider for professional tools | MEDIUM | Auth.js Google provider. Requires Google Cloud Console project, OAuth consent screen, client ID/secret. Token refresh handling included in Auth.js |
+| **Session persistence** | Users expect to stay logged in across browser sessions | LOW | Auth.js JWT strategy (stateless, no session table needed for basic usage) or database sessions. JWT is simpler with SQLite |
+| **Protected routes** | Authenticated pages must redirect to login when unauthenticated | LOW | Next.js middleware + Auth.js `auth()` helper. Wrap all routes except landing page and auth pages |
+| **Dashboard home screen** | Every multi-feature SaaS has a hub page; users expect an overview upon login | HIGH | Stats cards (resume count, application count, avg match score), quick actions ("New Resume", "New Application"), and application pipeline summary. Requires aggregation queries across resumes, applications, and tailoring history |
+| **Resume card grid (Resume Bank)** | Users managing multiple resumes expect visual cards with name, date, and status. Teal, Huntr, and all competitors offer this | MEDIUM | Card layout showing resume name, last edited date, ATS score badge. Actions per card: Edit, Duplicate, Delete, Tailor for JD. Requires `resumes` table in DB -- currently the single resume lives in Zustand client state only |
+| **Create/upload additional resumes** | Multi-resume management requires creating new resumes without losing existing ones | MEDIUM | Extend existing onboarding flow (upload .tex/.zip/PDF or start from template) to save each resume to DB per user. The upload/parse pipeline already exists and works; needs a DB persistence layer wrapping it |
+| **Application tracker with kanban columns** | Visual pipeline is the expected UX for job application tracking. Teal, Huntr, ApplyArc, and Built In all use kanban as their primary view | HIGH | Columns: Saved, Applied, Phone Screen, Onsite, Offer, Rejected. Drag-and-drop between columns using `@dnd-kit` (already installed and used extensively in the editor). Requires `applications` table with status enum, linked resume ID, linked JD ID, company name, role title, notes, and timestamps |
+| **Application card with essential info** | Each kanban card needs company, role, status, and score at a glance. Industry standard from Teal/Huntr | MEDIUM | Card component showing company name, role title, match score badge, last activity date. Click to expand full details panel |
+| **Dark mode** | 82% of mobile users use dark mode; table stakes for modern SaaS since 2024. Without it, the app feels outdated compared to competitors | HIGH | Full theme system using Tailwind CSS `dark:` variant + CSS custom properties. Must audit every existing component (editor, experience bank, JD page, all modals/dialogs). shadcn/ui has built-in dark mode support via `next-themes`. Requires systematic color token replacement across the entire component library |
+| **Light mode (default)** | Must work alongside dark mode; some users and many document-editing contexts prefer light backgrounds | LOW | Already the current state. Ensure it remains polished and intentional after dark mode additions. Not just "the default" but a designed theme |
+| **System theme detection** | Users expect "follow system" as a third option alongside explicit light/dark | LOW | `next-themes` provides this out of the box with the `system` setting and `useTheme` hook |
+| **Theme toggle** | Visible, accessible toggle for switching between dark/light/system themes | LOW | Button in header/sidebar nav with sun/moon/monitor icon. `next-themes` `useTheme` hook handles the logic. Must be accessible (keyboard navigable, labeled) |
+| **Settings page: profile** | Users expect to see and edit their account info (name, email, avatar) | LOW | Form with name, email display (readonly if OAuth), optional avatar. Link to password change if using email auth |
+| **Settings page: API key** | App uses Claude API via user-provided key. Users need a place to enter/update it | MEDIUM | Encrypted storage of API key in DB (AES-256 or similar, not plaintext). Show masked key (`sk-...****`), allow update/revoke. Currently the key is likely in `.env` -- must migrate to per-user encrypted storage |
+| **Settings page: theme preference** | Users expect to control dark/light/system preference and have it persist | LOW | Stored in localStorage via `next-themes` + optional DB sync for cross-device consistency |
+| **Settings page: defaults** | Power users want to set default template and tailoring intensity | LOW | Store in user profile row. Default template ID and default tailoring intensity level |
+| **Landing page with CTA** | Public-facing apps need a marketing page before the auth wall. First impression for new visitors | MEDIUM | Hero section with clear value proposition, before/after resume visual or interactive demo, "Get Started" CTA leading to auth. Must be visually premium. Dark mode compatible from day one. Should load fast (no auth-dependent data) |
+| **Navigation structure** | Multi-page app with 5+ sections needs persistent nav. Current ad-hoc header links do not scale | MEDIUM | Sidebar nav (persistent left) with items: Dashboard, Resumes, Applications, Experience Bank, Settings. Active state indicators, user avatar at bottom, collapse to icons on mobile. Replaces current header-based navigation |
+| **Logout** | Users expect to sign out | LOW | Auth.js `signOut()`. Clear session, redirect to landing page |
 
 ### Differentiators (Competitive Advantage)
 
-Features that set the product apart. Not required, but valuable.
+Features that set ResumeForge apart from Teal, Huntr, and ApplyArc. Not required for launch, but valuable.
 
 | Feature | Value Proposition | Complexity | Notes |
 |---------|-------------------|------------|-------|
-| **Full experience bank / career inventory** | No major competitor does this well. Teal stores career history but doesn't use it for intelligent content swapping. Wobo's "Persona" is closest but is a different product category. ResumeForge's experience bank lets the AI know *everything* about you, not just what's on the current resume, enabling genuinely intelligent content selection. | HIGH | Central data model: projects, jobs, skills, certifications, education, all stored and tagged. AI uses this to suggest swaps based on JD relevance. This is ResumeForge's core differentiator per PROJECT.md. |
-| **Four intensity levels (keyword/minor/balanced/restart)** | TailoredCV offers three levels (Conservative/Balanced/Creative). No competitor offers four well-defined levels with a "complete restart from experience bank" option. The restart level is unique because it requires the experience bank. | HIGH | Each level requires different AI prompting strategies. "Restart" is the most complex: rebuild resume from scratch using experience bank + JD. Users get fine-grained control over how much the AI changes. |
-| **Inline change annotations with accept/reject** | Huntr is the only competitor doing this well (toggle individual changes, explanations per change). Most tools just output a new resume with no visibility into what changed. This is explicitly in PROJECT.md requirements. | HIGH | Diff-style UI showing what changed and why. Each suggestion can be accepted, edited, or rejected individually. Huntr charges $40/mo for this. Significant UX engineering required. |
-| **LaTeX-powered rendering with dual editor paths** | No major AI resume tailor offers a built-in LaTeX editor. Overleaf is a LaTeX editor but has zero AI tailoring. EasyTeX and Resumake are basic. ResumeForge bridges the gap: visual editor for most users, raw LaTeX for power users, both producing the same high-quality output. | HIGH | Two editor UIs sharing the same LaTeX backend. Visual editor abstracts LaTeX away; raw editor exposes it. Overleaf integration is explicitly out of scope (PROJECT.md). |
-| **AI-driven content swap suggestions from experience bank** | Unique to ResumeForge. When tailoring for a JD, the AI doesn't just rewrite what's there -- it can suggest pulling in a different project, a different job's bullet points, or a certification from the experience bank that's more relevant. | HIGH | Requires experience bank + AI reasoning about JD relevance vs. available content. This turns resume tailoring from "polish what you have" into "strategically select and present the best content." |
-| **Explanation annotations (why each change was suggested)** | Huntr provides brief explanations per change. Most tools give no reasoning. Explanations build trust and help users learn what makes resumes effective. | MEDIUM | Each AI suggestion includes a rationale (e.g., "Added 'distributed systems' because the JD mentions it 3 times and your Kafka project demonstrates this skill"). |
-| **Real-time ATS score updates while editing** | Rezi and Upplai offer live scoring that updates as you edit. Most tools require re-scanning. Real-time feedback creates a tighter edit loop. | MEDIUM | WebSocket or polling-based score recalculation as the user edits. Requires efficient keyword matching, not full AI re-analysis on every keystroke. |
+| **Activity feed on dashboard** | Most resume builders show static card grids. A chronological activity feed ("Tailored resume for Google SWE 2h ago", "Match score improved to 87%", "Moved application to Interview stage") makes the dashboard feel alive and actionable. Teal does not have this | MEDIUM | Requires activity logging -- write events to an `activity_log` table on key actions (resume create/edit, tailor, application status change, score improvement). Display as reverse-chronological feed with relative timestamps and action icons |
+| **Application pipeline summary on dashboard** | Visual count of applications per stage (Saved: 5, Applied: 12, Interview: 3, Offer: 1) at a glance. Horizontal pipeline bar or badge row. Teal shows this but most resume-focused tools do not | LOW | Aggregate query on applications table grouped by status. Simple UI component. Low cost, high visual impact |
+| **Resume tabs in editor** | Quick-switch between open resumes without leaving the editor context. Browser-tab metaphor. No competitor does this well -- they all navigate away to a list view | MEDIUM | Tab bar component above editor. Load/save resume state on tab switch. Need unsaved-changes warning dialog. Memory management if multiple large resumes are loaded simultaneously |
+| **Experience bank dedup + bullet merging** | When users parse multiple resumes over time, the same experience entry appears with slightly different bullet wording. Auto-detecting near-duplicates and offering intelligent merge saves tedious manual cleanup. Completely unique to ResumeForge -- no competitor has an experience bank, let alone dedup | HIGH | Semantic similarity detection: fuzzy matching on title+organization+date range for entry-level dedup, plus string distance (Levenshtein) or AI embedding similarity for bullet-level dedup. Merge UI showing side-by-side comparison with "keep left / keep right / keep both / merge" options. Could use Claude API for intelligent merge suggestions when bullets are semantically similar but worded differently |
+| **Match score on application cards** | Showing the ATS match score directly on kanban cards lets users visually prioritize which applications need resume improvement. Competitors show scores only inside the resume builder, not on the tracker | LOW | Scoring infrastructure already exists. Store the match score on the application record when a tailored resume is linked, and render a small badge on the kanban card |
+| **"Tailor for JD" quick action from Resume Bank** | One-click from a resume card directly into the tailoring flow with that resume pre-loaded. Reduces navigation friction (currently: go to JD page, paste JD, then tailor against the single loaded resume) | LOW | Button on resume card that navigates to `/jd?resumeId=xyz`. Existing tailoring flow picks up the selected resume from the URL param and loads it |
+| **Stats cards with trends** | Dashboard showing not just current counts but directional trends ("+3 applications this week", "avg score up 5 points since last month") creates motivational momentum | MEDIUM | Requires date-based aggregate queries comparing current period to previous period. Weekly or monthly granularity sufficient |
+| **Application notes and status timeline** | Per-application notes (interview prep, contact info, salary data) with a chronological timeline of all status changes. Huntr and Teal both offer this | MEDIUM | Notes text field on application record + `application_events` table logging every status change with timestamp and optional note. Timeline UI within application detail/drawer view |
+| **Empty state guidance** | When dashboard, resume bank, or applications board is empty, show contextual CTAs ("Upload your first resume", "Start tracking applications") with illustrations instead of blank screens. Proven to improve activation rates by 25-40% | LOW | Conditional rendering with SVG illustration + prominent CTA button. One empty state component per major section. Low effort, high polish impact |
+| **Keyboard shortcuts / command palette** | Quick navigation (Cmd+K), editor shortcuts, kanban movement. Developer-focused audience particularly values keyboard-driven workflows | MEDIUM | Command palette component (shadcn/ui has `cmdk` integration). Register shortcuts for common actions (new resume, new application, toggle theme, search). Can be added incrementally after core features stabilize |
+| **Password reset via email** | Standard auth feature for email+password users. Users forget passwords | MEDIUM | Token-based email reset flow. Requires transactional email service (Resend is lightweight and dev-friendly). Can defer to v2.1 if Google OAuth is positioned as primary auth method |
 
 ### Anti-Features (Commonly Requested, Often Problematic)
 
-Features that seem good but create problems.
+Features that seem good but create problems for this specific project scope.
 
 | Feature | Why Requested | Why Problematic | Alternative |
 |---------|---------------|-----------------|-------------|
-| **Keyword stuffing / aggressive keyword injection** | Users want high match scores and believe more keywords = better ATS results | Modern ATS detects stuffing. Recruiters reject resumes that read like paraphrased JDs. "Strategic leader with strategic planning expertise in strategic initiatives" triggers rejection. 2026 hiring is won through clarity, not keyword volume. | Intelligent keyword integration where terms appear naturally in context of real work. Match score should penalize stuffing, not reward it. |
-| **Fully automated "one-click" resume generation** | Jobscan advertises "One-Click AI Optimization." Users want zero effort. | Produces generic, cookie-cutter resumes. Recruiters report increasing ability to spot AI-generated resumes lacking nuance and lived detail. Removes user agency and understanding. | Four intensity levels give users control. Even "complete restart" should present results for review, not auto-submit. Always human-in-the-loop. |
-| **Auto-apply / mass application features** | CareerSwift and Jobsolv offer auto-apply. Users want to apply to 100 jobs/day. | Volume-over-quality approach. Companies are adding AI-detection measures. Mass-applying with generic resumes has diminishing returns. Ethical concerns about application spam. | Focus on quality tailoring per application. Job tracker (v2) can help manage applications, but each resume should be intentionally tailored. |
-| **Chatbot interface for iterative refinement** | Users want to say "make it more technical" or "emphasize leadership more" in natural language | Slow, unpredictable UX. Hard to version control. Users end up going in circles. The structured intensity levels + inline annotations give more predictable, reviewable results. | Already in PROJECT.md as out of scope for v1. Structured controls (intensity levels, accept/reject per suggestion) are faster and more reliable. Revisit for v2 if validated. |
-| **AI detection evasion features** | Users worry about AI detection tools flagging their resumes | AI detectors are unreliable (MIT Sloan says "AI Detectors Don't Work"). Building around detection evasion is an arms race with no stable solution. Also ethically questionable. | Focus on producing natural, authentic-sounding content by rewriting around the user's real experience, not generating from scratch. The experience bank ensures content is grounded in reality. |
-| **Complex multi-column / graphic-heavy templates** | Users want visually stunning resumes (Canva-style) | Multi-column layouts, graphics, and complex positioning break ATS parsing. Enhancv's visual templates are cited as its biggest ATS weakness. Canva flattens text into images. | Clean, single-column, ATS-optimized LaTeX templates. Professional appearance through typography and whitespace, not graphics. Offer 1-2 column options but warn about ATS trade-offs. |
-| **Mobile-native app** | Users want to edit resumes on their phone | Resume editing on mobile is a poor UX. Small screen makes detailed editing painful. Most competitors offer mobile (Kickresume) but reviews don't cite it as valuable. | Web-first, responsive design. Already in PROJECT.md as out of scope. Mobile viewing/status is fine; editing should be desktop. |
-| **LinkedIn import / auto-populate** | Teal offers one-click LinkedIn import. Seems like a time-saver. | LinkedIn profiles are not resumes. Importing them creates a mediocre starting point that still needs heavy editing. Also adds OAuth/API complexity and LinkedIn TOS concerns. | Manual experience bank population with structured forms. Users invest time upfront but get a much richer data source than a LinkedIn scrape. Consider LinkedIn import as a v2 convenience feature after core is solid. |
-| **Side-by-side multiple output variations** | Users want to see 3 different versions and pick the best one | Increases AI cost 3x, creates decision paralysis, and the differences between variations are often superficial. Users spend time comparing instead of refining. | Single best recommendation with inline annotations. User can adjust intensity level to see a different approach. Already in PROJECT.md as out of scope for v1. |
+| **Real-time collaboration / resume sharing** | Users want to share resumes with mentors or career coaches for feedback | Massive architectural complexity (WebSocket sync, conflict resolution, permissions, real-time cursors). Not core value for a resume tailoring tool. Would require moving from SQLite to a database that supports concurrent writes well | Export/download PDF for sharing. Add lightweight "share read-only link" (generate a UUID URL to a static snapshot) as a future v3 feature |
+| **Chrome extension for job saving** | Teal's most praised feature; saves jobs from LinkedIn/Indeed with one click | Requires building and maintaining a browser extension across Chrome/Firefox, content script injection on frequently-changing job board DOMs, separate Chrome Web Store review process. Extremely high maintenance for the value delivered | Manual JD paste (already built). AI can auto-extract company name and role title from pasted JD content. Add URL field on application card for reference |
+| **Email notifications / follow-up reminders** | "Follow up within 7 days" reminders are a top feature in dedicated trackers like Huntr | Requires email infrastructure (SMTP/API delivery, bounce handling, CAN-SPAM unsubscribe compliance, scheduling). For a tool expanding from personal use to small user base, the complexity-to-value ratio is poor | In-app indicators on dashboard: "Stale applications" highlight on kanban cards (e.g., amber badge for "Applied 14+ days ago, no update"). Visual urgency without email infrastructure |
+| **Calendar integration** | Users want interview dates synced to Google Calendar automatically | OAuth scope expansion beyond profile, Google Calendar API integration, timezone edge cases, recurring events, permission revocation handling. Very high effort for a secondary feature | Date fields on application cards. Users manage their own calendar. Defer to v3+ only if user demand is strong |
+| **Custom kanban columns** | Power users want to rename, reorder, or add their own pipeline stages | Complicates data model significantly (dynamic column enum vs. fixed), breaks aggregate queries on dashboard, makes pipeline summary unreliable, and introduces column-ordering persistence per user | Fixed 6 columns covering the standard job search pipeline: Saved, Applied, Phone Screen, Onsite, Offer, Rejected. These cover 99% of real workflows. If a stage doesn't apply, users skip it |
+| **Resume template marketplace** | Users want dozens of template options, especially visually distinctive ones | Template creation and curation is a content problem, not a software problem. Each new template must support dark mode, WCAG accessibility, and LaTeX compilation correctly. Maintenance scales linearly with template count | Ship with 3-5 polished, ATS-optimized templates. Support raw LaTeX for users who want fully custom formatting (already built in v1). Expand templates slowly based on real user requests |
+| **Social login beyond Google (GitHub, LinkedIn, Apple)** | More login options seem better for conversion | Each OAuth provider adds configuration, maintenance, token refresh logic, and edge cases. LinkedIn OAuth requires LinkedIn Business page and is notoriously unreliable. Apple requires Apple Developer Program membership ($99/yr) | Email + Google covers 95%+ of the target professional audience. Add more providers only if data shows abandonment at auth |
+| **Offline mode / PWA** | Users want to edit resumes without internet | Service worker complexity, sync conflict resolution when reconnecting, LaTeX compilation requires server-side pdflatex. The app is inherently online: AI features, PDF compilation, and data persistence all require network | Fast initial load, responsive UI. Graceful degradation when offline (show cached data, queue edits, show "reconnecting" state). Not a full offline mode |
+| **Billing / payment system** | Natural next step for a SaaS product | Explicitly out of scope per PROJECT.md until public launch. Stripe integration adds PCI DSS awareness requirements, webhook handling, plan management UI, invoice generation, refund flows | Free for now. Architect user model to support future plan tiers (add nullable `plan` and `planExpiresAt` fields to users table) but do not implement any billing logic |
+| **AI chatbot for iterative refinement** | Conversational "make it more technical" commands | Already explicitly out of scope in PROJECT.md. Would require fundamentally different prompt engineering, conversation state management, and a chat UI alongside the existing editor. The structured intensity-level + accept/reject inline diff approach is a superior UX for systematic resume editing | Current 4-intensity tailoring with per-suggestion accept/reject remains the core interaction model |
 
 ## Feature Dependencies
 
 ```
-[Experience Bank]
-    └──requires──> [Resume Upload & Parsing]
-    └──requires──> [Structured Data Model for professional content]
+[Auth (email + Google OAuth)]
+    |
+    +--requires--> [Users + accounts + sessions DB tables]
+    |                   |
+    |                   +--enables--> [Resume Bank (multi-resume, per-user)]
+    |                   |                 |
+    |                   |                 +--enables--> [Resume tabs in editor]
+    |                   |                 |
+    |                   |                 +--enables--> ["Tailor for JD" quick action per resume]
+    |                   |                 |
+    |                   |                 +--enables--> [Experience bank dedup] (needs multiple parsed resumes)
+    |                   |
+    |                   +--enables--> [Application Tracker (kanban)]
+    |                   |                 |
+    |                   |                 +--requires--> [JD Bank (already exists in v1)]
+    |                   |                 |
+    |                   |                 +--requires--> [Resume Bank] (link resume variant to application)
+    |                   |
+    |                   +--enables--> [Dashboard]
+    |                   |                 |
+    |                   |                 +--requires--> [Resume Bank] (resume count, avg scores)
+    |                   |                 |
+    |                   |                 +--requires--> [Application Tracker] (pipeline stage counts)
+    |                   |                 |
+    |                   |                 +--enhanced-by--> [Activity feed] (activity_log table)
+    |                   |
+    |                   +--enables--> [Settings page] (per-user preferences)
+    |                   |
+    |                   +--enables--> [API key per-user encrypted storage]
+    |
+    +--independent--> [Landing page] (no auth required; sits before auth wall)
 
-[AI Content Rewriting]
-    └──requires──> [Job Description Input]
-    └──requires──> [Resume Upload & Parsing]
+[Dark/Light mode + theme system]
+    |
+    +--independent--> (can be built in parallel with any feature)
+    +--requires--> [ThemeProvider wrapping root layout]
+    +--requires--> [Audit + update all existing v1 components for dark: classes]
+    +--enhanced-by--> [Settings: theme preference persistence]
 
-[Four Intensity Levels]
-    └──requires──> [AI Content Rewriting]
-    └──requires──> [Experience Bank] (for "balanced" and "restart" levels)
-
-[Inline Change Annotations]
-    └──requires──> [AI Content Rewriting]
-    └──requires──> [Diff computation between original and suggested resume]
-
-[AI Content Swap Suggestions]
-    └──requires──> [Experience Bank]
-    └──requires──> [AI Content Rewriting]
-    └──requires──> [Job Description Input]
-
-[Match Score / Keyword Highlighting]
-    └──requires──> [Job Description Input]
-    └──requires──> [Resume Upload & Parsing] OR [Editor content]
-
-[Real-time ATS Score]
-    └──requires──> [Match Score / Keyword Highlighting]
-    └──enhances──> [Visual Editor]
-    └──enhances──> [Raw LaTeX Editor]
-
-[PDF Output]
-    └──requires──> [LaTeX Compilation Backend]
-    └──requires──> [Resume Templates]
-
-[Visual Editor] ──shares-backend──> [Raw LaTeX Editor]
-    └──both-require──> [LaTeX Compilation Backend]
-
-[Cover Letter Generation]
-    └──requires──> [Job Description Input]
-    └──requires──> [AI Content Rewriting]
-    └──enhances──> [Experience Bank] (uses career context)
+[Navigation structure (sidebar)]
+    |
+    +--requires--> [Auth] (show/hide nav based on auth state, display user info)
+    +--required-by--> [Dashboard, Resume Bank, Applications, Experience Bank, Settings]
+    +--should-be-built-alongside--> [Dark/Light mode] (nav is visible on every page)
 ```
 
 ### Dependency Notes
 
-- **Four Intensity Levels requires Experience Bank:** The "balanced" and "restart" levels need access to the full experience bank to swap in content that isn't on the current resume. "Keyword" and "minor" levels can work without it.
-- **Inline Annotations requires Diff Computation:** Need to compare original resume structure against AI-suggested changes to generate meaningful diffs. This is non-trivial with structured LaTeX content.
-- **Visual Editor shares backend with Raw LaTeX Editor:** Both must produce identical LaTeX output. The visual editor is an abstraction layer; the raw editor exposes the same underlying document. Changes in one must be reflectable in the other.
-- **AI Content Swap requires Experience Bank + JD:** The AI needs both the full inventory of user content AND the target JD to reason about what to swap in. This is the most complex AI feature.
-- **Cover Letter Generation enhances Experience Bank:** Better cover letters come from knowing the full career context, not just the current resume content. Defer to v1.x but design the experience bank to support it.
+- **Auth is the foundational dependency.** Every per-user feature (resume bank, applications, dashboard, settings) depends on having a user identity. Auth + DB schema must be the first thing built in v2.
+- **Resume Bank requires Auth + DB migration.** Currently the single resume lives in Zustand client state. Must migrate to server-persisted, user-scoped storage. This is the biggest architectural shift from v1.
+- **Application Tracker requires both Resume Bank and JD Bank.** Each application links a specific resume variant to a specific JD. Both must be persisted in DB before applications can reference them via foreign keys.
+- **Dashboard requires Resume Bank + Application Tracker.** Stats and pipeline summary aggregate data from both. Building dashboard before the data sources exist would show empty states only.
+- **Activity feed is an enhancement to Dashboard, not a prerequisite.** Dashboard can launch with stats + pipeline summary. Activity feed adds engagement but requires an `activity_log` table and logging instrumentation across all features.
+- **Dark mode is technically independent but strategically early.** Building the theme system early means all subsequently-built v2 pages and components (dashboard, kanban, settings, nav) are theme-aware from the start. Building it late means retrofitting every new component, which is more expensive.
+- **Experience dedup requires Resume Bank maturity.** Dedup becomes meaningful only after users have parsed multiple resumes and seeded the experience bank from different sources. Build after Resume Bank is stable and users are actively importing multiple resumes.
+- **Navigation structure is foundational for v2 UX.** Must be built early (alongside or immediately after auth) since every new v2 page (dashboard, resume bank, applications, settings) needs consistent navigation. Current header links do not scale.
 
 ## MVP Definition
 
-### Launch With (v1)
+### Launch With (v2.0 Core)
 
-Minimum viable product -- what's needed to validate the core value proposition of intelligent resume tailoring.
+The minimum set of features needed to deliver the "complete product experience" milestone goal.
 
-- [ ] **Resume upload & PDF parsing** -- foundational input; users need to start with their existing resume
-- [ ] **Job description text input** -- the other foundational input; paste-a-JD is the universal workflow
-- [ ] **Experience bank (basic)** -- core differentiator; even a minimal version (manually entered projects/jobs/skills) proves the concept of AI-driven content selection
-- [ ] **AI-powered rewriting with Claude API** -- the core value; must produce meaningfully better-targeted content, not keyword stuffing
-- [ ] **Four intensity levels** -- gives users control and demonstrates the range from light touch to complete rebuild; "keyword" and "minor" can work without experience bank, "balanced" and "restart" use it
-- [ ] **Inline change annotations (accept/reject per suggestion)** -- key UX differentiator; users see exactly what changed and why, building trust and control
-- [ ] **LaTeX-based PDF generation** -- professional output quality; the backend that makes formatting reliable
-- [ ] **Visual editor (primary path)** -- most users are non-technical; visual editing of resume content with LaTeX hidden behind the scenes
-- [ ] **Match score with keyword highlighting** -- table stakes; users need feedback on how well their resume matches the JD
-- [ ] **3-5 ATS-friendly resume templates** -- minimum viable template selection; clean, single-column LaTeX templates
+- [ ] **Auth (email + Google OAuth)** -- Gating requirement for all per-user functionality
+- [ ] **Users/accounts/sessions DB schema** -- Foundation for all v2 data
+- [ ] **Landing page** -- First impression; marketing + CTA before auth wall
+- [ ] **Navigation structure (sidebar)** -- Every v2 page needs consistent nav
+- [ ] **Dark + light mode with system detection** -- Table stakes for modern SaaS; build early so all new components are theme-aware from creation
+- [ ] **Resume Bank (multi-resume card grid)** -- Core v2 value prop: migrate from single client-side resume to multi-resume DB-persisted storage with per-user scoping
+- [ ] **Application Tracker (kanban board)** -- Core v2 value prop: visual job pipeline with drag-and-drop between 6 fixed stages
+- [ ] **Dashboard (stats cards + pipeline summary + quick actions)** -- Home screen tying resume bank and application tracker together into a cohesive hub
+- [ ] **Settings page (profile, API key, theme, defaults)** -- Users need to manage their account, enter their Claude API key, and set preferences
+- [ ] **Resume tabs in editor** -- Enables the multi-resume workflow within the editor; quick-switching between open resumes
 
-### Add After Validation (v1.x)
+### Add After Core Stabilizes (v2.x)
 
-Features to add once core is working and initial users provide feedback.
+Features to add once the core v2 is working, users are active, and data is accumulating.
 
-- [ ] **Raw LaTeX editor path** -- add when power users request it; the visual editor is the priority for v1
-- [ ] **Cover letter generation** -- natural extension once JD + experience bank + AI pipeline exists
-- [ ] **Real-time ATS score updates while editing** -- enhances the edit loop; add once the base scoring is validated
-- [ ] **Section-by-section detailed feedback** -- more granular analysis beyond the overall match score
-- [ ] **AI explanation annotations (why each change was suggested)** -- builds user trust and resume literacy; enhances inline annotations
-- [ ] **Additional templates (10-15 total)** -- expand based on user feedback on what styles/industries need coverage
-- [ ] **Resume version management** -- save and compare multiple tailored versions for different applications
+- [ ] **Activity feed on dashboard** -- Requires activity logging infrastructure across all features; add after core features generate events to log
+- [ ] **Experience bank dedup + bullet merging** -- Requires multiple resumes parsed over time; careful merge UX design needed. Most complex v2 feature
+- [ ] **Application notes + status timeline** -- Enriches kanban cards after users actively track applications
+- [ ] **Dashboard stats with trends** -- Meaningful only after enough data accumulates (2+ weeks of usage) to show comparisons
+- [ ] **Empty state guidance** -- Polish pass: add contextual CTAs to all empty-state views
+- [ ] **Keyboard shortcuts / command palette** -- Add once navigation patterns and feature set stabilize
+- [ ] **Password reset via email** -- Google OAuth serves as fallback initially; add email-based reset when user base grows
 
-### Future Consideration (v2+)
+### Future Consideration (v3+)
 
-Features to defer until product-market fit is established.
+Features to defer until product-market fit is clear.
 
-- [ ] **User accounts and authentication** -- defer until public launch (per PROJECT.md)
-- [ ] **Payment/billing** -- defer until public launch (per PROJECT.md)
-- [ ] **Chatbot interface for iterative refinement** -- defer per PROJECT.md; validate that structured controls are sufficient first
-- [ ] **Multiple output variations side-by-side** -- defer per PROJECT.md; validate single-recommendation approach first
-- [ ] **Job application tracker** -- natural platform extension but not core resume tailoring
-- [ ] **LinkedIn import** -- convenience feature; manual entry for v1 ensures higher data quality
-- [ ] **AI resume translation (multi-language)** -- Enhancv and Kickresume offer this; valuable for international users but not core
-- [ ] **Personal website/portfolio generation from resume** -- Kickresume offers this; interesting but tangential to core value
+- [ ] **Share resume via read-only link** -- Useful but not core; add when users request sharing capability
+- [ ] **In-app notification system** -- Replace stale-application visual indicators with proper notifications when complexity is warranted
+- [ ] **Template expansion** -- Add templates only based on actual user requests, not speculation
+- [ ] **Billing/payments (Stripe)** -- Explicitly deferred per project constraints
+- [ ] **Additional OAuth providers (GitHub, LinkedIn, Apple)** -- Only if auth abandonment data shows demand
+- [ ] **Mobile-responsive redesign** -- Web-first per constraints; improve mobile experience based on analytics
 
 ## Feature Prioritization Matrix
 
-| Feature | User Value | Implementation Cost | Priority |
-|---------|------------|---------------------|----------|
-| Resume upload & PDF parsing | HIGH | MEDIUM | P1 |
-| Job description input | HIGH | LOW | P1 |
-| AI-powered content rewriting (Claude) | HIGH | HIGH | P1 |
-| Experience bank (basic) | HIGH | HIGH | P1 |
-| Four intensity levels | HIGH | HIGH | P1 |
-| Inline change annotations (accept/reject) | HIGH | HIGH | P1 |
-| LaTeX PDF generation backend | HIGH | MEDIUM | P1 |
-| Visual editor | HIGH | HIGH | P1 |
-| Match score & keyword highlighting | HIGH | MEDIUM | P1 |
-| ATS-friendly resume templates (3-5) | MEDIUM | MEDIUM | P1 |
-| Raw LaTeX editor | MEDIUM | MEDIUM | P2 |
-| Cover letter generation | MEDIUM | MEDIUM | P2 |
-| Real-time ATS score updates | MEDIUM | MEDIUM | P2 |
-| Section-by-section feedback | MEDIUM | MEDIUM | P2 |
-| AI explanation annotations per suggestion | MEDIUM | LOW | P2 |
-| Resume version management | MEDIUM | MEDIUM | P2 |
-| Additional templates (10-15) | LOW | LOW | P2 |
-| User accounts & auth | HIGH (for scale) | MEDIUM | P3 |
-| Payment/billing | HIGH (for scale) | HIGH | P3 |
-| Job application tracker | MEDIUM | MEDIUM | P3 |
-| LinkedIn import | LOW | MEDIUM | P3 |
-| Chatbot refinement interface | LOW | HIGH | P3 |
+| Feature | User Value | Implementation Cost | Priority | Depends On |
+|---------|------------|---------------------|----------|------------|
+| Auth (email + Google OAuth) | HIGH | MEDIUM | P1 | Nothing (foundational) |
+| Users/accounts/sessions DB schema | HIGH | LOW | P1 | Nothing (foundational) |
+| Landing page | HIGH | MEDIUM | P1 | Nothing (independent) |
+| Navigation sidebar | HIGH | MEDIUM | P1 | Auth (show user info) |
+| Dark + light mode | HIGH | HIGH | P1 | Nothing (independent but build early) |
+| Resume Bank (multi-resume) | HIGH | HIGH | P1 | Auth + DB schema |
+| Application Tracker (kanban) | HIGH | HIGH | P1 | Auth + Resume Bank + JD Bank |
+| Dashboard (stats + pipeline) | HIGH | MEDIUM | P1 | Resume Bank + Application Tracker |
+| Settings page | MEDIUM | LOW | P1 | Auth |
+| Resume tabs in editor | MEDIUM | MEDIUM | P1 | Resume Bank |
+| Activity feed | MEDIUM | MEDIUM | P2 | Dashboard + logging infra |
+| Experience bank dedup | MEDIUM | HIGH | P2 | Resume Bank (multiple resumes) |
+| Application notes + timeline | MEDIUM | MEDIUM | P2 | Application Tracker |
+| Password reset (email) | MEDIUM | MEDIUM | P2 | Auth + email service |
+| Empty state guidance | MEDIUM | LOW | P2 | All major features (to know what states exist) |
+| Stats trends | LOW | MEDIUM | P2 | Dashboard + accumulated data |
+| Command palette / shortcuts | LOW | MEDIUM | P3 | Stable feature set |
+| Share resume link | LOW | MEDIUM | P3 | Resume Bank |
+| Template expansion | LOW | HIGH | P3 | Resume Bank + user feedback |
 
 **Priority key:**
-- P1: Must have for launch
-- P2: Should have, add when possible
+- P1: Must have for v2.0 launch -- these define the milestone
+- P2: Should have, add in v2.x once core stabilizes and usage data accumulates
 - P3: Nice to have, future consideration
 
 ## Competitor Feature Analysis
 
-| Feature | Jobscan | Teal | Kickresume | Huntr | Rezi | Enhancv | ResumeForge (Our Approach) |
-|---------|---------|------|------------|-------|------|---------|---------------------------|
-| **Resume parsing** | PDF, DOCX | PDF, DOCX, LinkedIn import | Upload or build from scratch | Upload or build | Upload or build | Upload, LinkedIn import | PDF upload + manual experience bank entry |
-| **JD input** | Paste text | Paste text | Paste text | Paste text from job tracker | Paste text | Paste text | Paste text (URL import v2) |
-| **AI rewriting** | One-Click Optimization | GPT-powered bullet points | GPT-4.1/5 full resume generation | AI Tailor rewrites summaries/bullets | AI Resume Agent + inline completion | GPT-4o guided writing | Claude API with four intensity levels |
-| **Match score** | Yes, detailed breakdown (hard/soft skills, formatting) | 0-100% Match Score | ATS score (design, content, structure) | Score-based comparison | Rezi Score (23 criteria) | 19-criteria checker | Match score with keyword highlighting |
-| **ATS optimization** | Best-in-class; reverse-engineered top ATS systems | 15+ factor scan | Design + content + structure checks | ATS-ready PDF export | 23-criteria ATS scoring | ATS-Ready template filter (weak point) | LaTeX ensures clean PDF; ATS checks on content/structure |
-| **Templates** | Limited; focus is analysis not building | Multiple ATS-friendly | 40+ designed by HR experts | Multiple, instant switching | Clean single-column ATS templates | Extensive visual templates (ATS risk) | 3-5 LaTeX templates (ATS-first, expand later) |
-| **Experience bank / career history** | No | Stores career history; limited AI use of it | No | No | No | No | Full experience bank with AI-driven content swapping (core differentiator) |
-| **Change review UX** | Shows what to fix; no inline toggle | Shows missing keywords; no inline toggle | No; generates new resume | Inline toggle per change with explanations | Real-time scoring as you edit | Accept/reject AI suggestions | Inline annotations with accept/reject per suggestion + explanations |
-| **Intensity / tailoring levels** | Single mode | Single mode | Single mode | Single mode | Single mode | Single mode | Four levels: keyword, minor, balanced, restart |
-| **Editor type** | Power Edit (WYSIWYG) | WYSIWYG builder | WYSIWYG builder | WYSIWYG builder | WYSIWYG builder | WYSIWYG builder | Visual editor + raw LaTeX editor (dual path) |
-| **PDF output** | PDF/DOCX | PDF/DOCX | PDF | PDF | PDF | PDF (watermarked on free) | LaTeX-rendered PDF (publication quality) |
-| **Cover letter** | Cover letter checker | AI cover letter | AI cover letter writer | Not prominent | Yes | Yes | v1.x (deferred) |
-| **Pricing** | $49.95/mo | Free tier; $29/mo premium | Free tier; premium for full features | $40/mo flat | $29/mo or lifetime | ~$24.99/mo | Free for trusted group (v1); pricing TBD for public launch |
+| Feature | Teal | Huntr | ApplyArc | ResumeForge v2 (Our Approach) |
+|---------|------|-------|----------|-------------------------------|
+| **Auth** | Email + Google + Apple | Email + Google | Email + Google | Email + Google OAuth (sufficient for target audience) |
+| **Multi-resume management** | Unlimited resumes (free tier); toggle content per version from single career history | Multiple versions; manual creation per version | Resume optimization per application | Resume Bank with visual cards; full independent editor per resume; shared content via experience bank |
+| **Kanban tracker** | Basic kanban: Saved/Applied/Interview/Offer/Rejected | Clean kanban with notes, activities, and reminders | AI-enhanced kanban with 17 AI tools | 6-column kanban (Saved/Applied/Phone Screen/Onsite/Offer/Rejected); match score on cards; linked resume + JD; `@dnd-kit` drag-and-drop |
+| **JD matching depth** | Keyword highlight + match score (surface-level) | Not built in to resume builder | AI job match analysis | 4-intensity AI tailoring + keyword extraction + ATS scoring + section-level deduction scoring + inline diffs. Far deeper than any competitor |
+| **Dashboard** | Basic overview with resume count and job count | Application counts and basic stats | AI career coach dashboard | Stats cards + application pipeline visual + activity feed + quick actions. F-pattern information hierarchy |
+| **Dark mode** | No | No | No | Full dark + light + system detection. Competitive advantage: none of these three direct competitors offer it |
+| **Experience bank** | Career history stored per user but limited AI use | None | None | Dedicated experience bank with CRUD, auto-seeding from parsed resumes, AI-powered swap suggestions during tailoring, and dedup/merge across versions. Entirely unique |
+| **Chrome extension** | Yes (40+ job boards) | Yes (popular feature) | Yes | No (out of scope). Manual JD paste with AI auto-extraction of company/role from content |
+| **AI breadth** | Resume optimization, cover letters, interview prep, job matching | Basic AI suggestions for bullet rewriting | 17 AI tools, career coach, autofill | Focused depth: 4-intensity tailoring, inline diffs with accept/reject, explanation panels, experience bank swaps. Quality over quantity |
+| **Settings** | Profile, integrations, billing | Basic profile | Profile, preferences | Profile, encrypted API key management, theme (dark/light/system), default template, default intensity |
+| **Pricing** | Free tier + Teal+ ($29/mo) | Free (40 jobs) + Pro ($40/mo) | Free (10 AI/mo) + Pro ($19/mo) | Free (no billing in v2). Future tiered pricing when public launch |
 
-### Key Competitive Insights
-
-1. **No competitor combines AI tailoring with a full experience bank.** Teal stores career history but uses it primarily for resume building, not intelligent content swapping during tailoring. This is ResumeForge's strongest differentiator.
-
-2. **No competitor offers multiple intensity levels.** Every tool has a single tailoring mode. TailoredCV has three formatting modes (Conservative/Balanced/Creative) but these affect style, not content depth. Four levels with experience-bank-powered "restart" is unique.
-
-3. **Inline change review is rare.** Only Huntr offers granular accept/reject per suggestion with explanations. Most tools either show a score + recommendations list or generate a new resume wholesale. ResumeForge's inline annotations are a significant UX advantage.
-
-4. **No competitor uses LaTeX for PDF generation in an AI tailoring context.** Overleaf and EasyTeX use LaTeX but have no AI tailoring. AI tailoring tools use HTML-to-PDF or template-based generation. LaTeX gives ResumeForge publication-quality output that's inherently ATS-safe.
-
-5. **The market is moving toward "AI agent" products** (auto-apply, Chrome extensions, multi-platform automation). ResumeForge deliberately avoids this, focusing on quality-per-application over volume. This is a strategic choice aligned with the anti-feature analysis.
+**Competitive positioning:** ResumeForge does not compete on breadth of AI tools (no Chrome extension, no cover letters, no interview prep, no autofill). It competes on **depth of resume intelligence**: the experience bank, 4-intensity tailoring, inline diff annotations with accept/reject, ATS scoring with section-level deduction feedback, and explanation panels are significantly deeper than any competitor. v2 adds the **organizational and persistence layer** (auth, dashboard, multi-resume bank, kanban tracker) that transforms a powerful single-session tool into a daily-use job search platform. Dark mode support across all screens is an immediate visual differentiator against Teal, Huntr, and ApplyArc, none of which offer it.
 
 ## Sources
 
 ### Competitor Products Analyzed
-- [Jobscan](https://www.jobscan.co/) -- ATS optimization leader, match scoring, Power Edit
-- [Teal](https://www.tealhq.com/) -- All-in-one job search platform, career history, match score
-- [Kickresume](https://www.kickresume.com/) -- GPT-powered resume builder, 40+ templates, personal website builder
-- [Huntr](https://huntr.co/) -- Resume tailor with inline accept/reject per change, explanations
-- [Rezi](https://www.rezi.ai/) -- ATS-focused builder, 23-criteria scoring, AI keyword tailoring
-- [Enhancv](https://enhancv.com/) -- Visual templates, guided AI writing, 19-criteria checker
-- [Resume Worded](https://resumeworded.com/) -- Deep analytical feedback, 30+ criteria, LinkedIn optimization
-- [Resumatch](https://www.resumatch.io/) -- Free AI resume tailoring, mock interviews, keyword highlighting
-- [TailoredCV](https://tailoredcv.ai/) -- Three tailoring levels (Conservative/Balanced/Creative)
-- [Upplai](https://uppl.ai/) -- Comprehensive ATS scoring, live unlimited scoring
-- [Overleaf](https://www.overleaf.com/) -- Cloud LaTeX editor, extensive template gallery, no AI tailoring
-- [EasyTeX](https://www.easytex.cc/) -- LaTeX resume builder, ATS optimization
-- [RenderCV](https://rendercv.com/) -- Open-source LaTeX resume builder with AI agents
-- [Resumake / latexresu.me](https://latexresu.me/) -- Open-source LaTeX resume generator
+- [Teal](https://www.tealhq.com/) -- All-in-one job search platform with resume builder + tracker
+- [Huntr](https://huntr.co/) -- Resume tailor with inline accept/reject and job tracker
+- [ApplyArc](https://applyarc.com/) -- AI-powered application tracker with 17 AI tools
+- [Built In](https://builtin.com/) -- Job tracker with kanban + list views
 
-### Review & Comparison Sources
-- [Jobscan vs Resume Worded vs Skillsyncer comparison (2026)](https://bestjobsearchapps.com/articles/en/jobscan-vs-resume-worded-vs-skillsyncer-ats-optimization-tools-compared-2026-ultimate-guide)
-- [Reztune: Best AI Resume Tailoring Tools of 2026](https://www.reztune.com/blog/best-ai-resume-tailoring-2025/)
-- [PitchMeAI: Top AI Resume Review Tools in 2026](https://pitchmeai.com/blog/top-ai-resume-review-tools)
-- [Zapier: 6 Best AI Resume Builders in 2026](https://zapier.com/blog/best-resume-builder/)
-- [Rezi: 8 Best AI Resume Builders in 2026](https://www.rezi.ai/posts/best-ai-resume-builders)
-- [Monday.com: Best AI for Resume Building (2026)](https://monday.com/blog/ai-agents/best-ai-for-resume/)
-- [InterviewPal: What Is Keyword Stuffing in a Resume (2026)](https://www.interviewpal.com/blog/what-is-keyword-stuffing-in-a-resume-and-why-you-should-be-more-tactical-in-2026)
-- [AI Apply: Should I Use AI to Write My Resume? (2026)](https://aiapply.co/blog/should-i-use-ai-to-write-my-resume)
-- [JobScan Pricing Review (2026)](https://landthisjob.com/blog/jobscan-review-2025/)
+### Market & Feature Research
+- [Teal Review 2026 - Scoutify AI](https://scoutify.ai/blog/teal-review) -- Detailed feature breakdown
+- [Best Resume Apps 2026 - Teal](https://www.tealhq.com/post/best-resume-apps) -- Market landscape
+- [Best AI Resume Builders 2026 - Zapier](https://zapier.com/blog/best-resume-builder/) -- Feature comparison
+- [Best Job Application Trackers - ApplyArc](https://applyarc.com/compare/best-job-application-trackers) -- Tracker comparison
+- [Job Search Kanban Board Guide - ApplyArc](https://applyarc.com/blog/job-search-kanban-board) -- Kanban UX patterns
+- [Kanban Board Features 2026 - Businessmap](https://businessmap.io/blog/best-kanban-board-features) -- Kanban best practices
+
+### Design & UX Research
+- [Dark Mode Design Trends 2025 - AlterSquare](https://altersquare.medium.com/dark-mode-design-trends-for-2025-should-your-startup-adopt-it-a7e7c8c961ab) -- Dark mode user expectations
+- [Dark Mode vs Light Mode SaaS - Vivantio](https://www.vivantio.com/blog/dark-mode-vs-light-mode-for-saas/) -- Theme implementation guidance
+- [SaaS Dashboard Design Trends - UITop](https://uitop.design/blog/design/top-dashboard-design-trends/) -- Dashboard patterns
+- [SaaS Dashboard Design 2026 - SaaSFrame](https://www.saasframe.io/blog/the-anatomy-of-high-performance-saas-dashboard-design-2026-trends-patterns) -- Dashboard architecture
+- [SaaS Settings UI Examples - SaaSFrame](https://www.saasframe.io/categories/settings) -- Settings page patterns
+- [Designing Profile/Settings Pages - Medium](https://medium.com/design-bootcamp/designing-profile-account-and-setting-pages-for-better-ux-345ef4ca1490) -- Settings UX best practices
+
+### Auth & Conversion Research
+- [SaaS Authentication Strategies - BayTech](https://www.baytechconsulting.com/blog/saas-authentication-strategies-hybrid-login-security-data) -- Hybrid auth converts 8.5% more
+- [SaaS Landing Page Best Practices 2026 - Fibr](https://fibr.ai/landing-page/saas-landing-pages) -- Landing page patterns
+- [SaaS Landing Pages - Unbounce](https://unbounce.com/conversion-rate-optimization/the-state-of-saas-landing-pages/) -- Conversion data
 
 ---
-*Feature research for: AI-powered resume tailoring and optimization*
-*Researched: 2026-03-09*
+*Feature research for: ResumeForge v2 product expansion*
+*Researched: 2026-03-16*

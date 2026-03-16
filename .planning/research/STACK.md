@@ -1,227 +1,387 @@
-# Stack Research
+# Stack Research: v2 Feature Additions
 
-**Domain:** AI-powered resume tailoring web app (PDF parsing, LaTeX editing, LaTeX-to-PDF compilation, Claude API integration)
-**Researched:** 2026-03-09
+**Domain:** Job application platform -- auth, dashboard, multi-resume, kanban, dark mode, settings, dedup
+**Researched:** 2026-03-16
 **Confidence:** HIGH
+**Scope:** NEW packages only. Existing v1 stack is validated and not re-researched.
 
-## Recommended Stack
+## Existing Stack (Reference Only -- DO NOT re-add)
 
-### Core Technologies
+| Package | Version | Purpose |
+|---------|---------|---------|
+| next | 16.1.6 | Framework |
+| react / react-dom | 19.2.3 | UI library |
+| tailwindcss | ^4 | Styling |
+| shadcn | ^4.0.2 | Component library (base-ui backed) |
+| drizzle-orm | ^0.45.1 | ORM |
+| better-sqlite3 | ^12.6.2 | SQLite driver |
+| zustand | ^5.0.11 | Client state |
+| zod | ^4.3.6 | Schema validation |
+| @dnd-kit/core | ^6.3.1 | Drag-and-drop |
+| @dnd-kit/sortable | ^10.0.0 | Sortable lists |
+| @dnd-kit/modifiers | ^9.0.0 | DnD modifiers |
+| nanoid | ^5.1.6 | ID generation |
+| lucide-react | ^0.577.0 | Icons |
+| class-variance-authority | ^0.7.1 | Variant styling |
+| clsx / tailwind-merge | latest | Class merging |
+| tw-animate-css | ^1.4.0 | Animations |
 
-| Technology | Version | Purpose | Why Recommended | Confidence |
-|------------|---------|---------|-----------------|------------|
-| **Next.js** | 16.1.x (latest 16.1.6) | Full-stack React framework | User-chosen. App Router with React Server Components reduces client JS by 50-70%. Turbopack is now the default bundler and is stable for both dev and build. Route Handlers provide the API layer for Claude and LaTeX compilation endpoints. Proxy replaces middleware in v16. | HIGH |
-| **React** | 19.2.x (latest 19.2.4) | UI library | Ships with Next.js 16. React Compiler (stable in Next.js 16) auto-memoizes components. Server Components are the default — critical for keeping the LaTeX editor responsive while offloading PDF parsing and AI calls to the server. | HIGH |
-| **TypeScript** | 5.9.x | Type safety | Current stable. TypeScript 6.0 is in beta (bridge release to native TS 7), but 5.9 is the safe production choice today. Full type inference across the Anthropic SDK, Drizzle ORM, and Next.js API routes eliminates an entire class of bugs. | HIGH |
-| **@anthropic-ai/sdk** | ^0.78.0 | Claude API client (direct) | User-chosen (Claude/Anthropic). The direct SDK gives full control over streaming, system prompts, structured output, and token counting — all critical for resume analysis where you need precise prompt engineering and structured JSON responses for inline annotations. | HIGH |
-| **Vercel AI SDK** | ^6.0.x (latest 6.0.116) | Streaming UI abstraction | Use as a **complement** to the direct SDK — specifically for the streaming chat/suggestion UI via `useChat` and `streamText()`. Reduces streaming boilerplate from 100+ lines to ~20. The `@ai-sdk/anthropic` provider wraps Claude natively. Use the direct SDK for backend-heavy analysis; use AI SDK for frontend streaming. | HIGH |
-| **Tailwind CSS** | 4.x (latest 4.1.x) | Utility-first CSS | CSS-first configuration (no `tailwind.config.js`), 5x faster full builds, OKLCH colors, built-in container queries. The entire React/Next.js ecosystem has standardized on Tailwind. | HIGH |
+---
 
-### PDF Parsing
+## Recommended New Packages (5 runtime + 1 dev)
 
-| Library | Version | Purpose | Why Recommended | Confidence |
-|---------|---------|---------|-----------------|------------|
-| **pdf-parse** | ^2.4.5 | Extract text from uploaded resume PDFs | The v2 rewrite is pure TypeScript, class-based API, and explicitly supports Next.js + Vercel deployment. 1M+ weekly downloads. Handles the core use case: extracting resume text for Claude to analyze. Supports Node.js 20+. | HIGH |
-| **unpdf** | ^1.4.0 | Fallback / serverless PDF extraction | Modern alternative built on PDF.js v5.4. Better for edge/serverless if you later deploy to Vercel Edge Functions. Use as a fallback if pdf-parse v2 has issues with specific resume PDFs. | MEDIUM |
+### 1. Authentication: better-auth
 
-**Decision: Start with `pdf-parse` v2.** It has the largest ecosystem, explicit Next.js support, and the TypeScript rewrite is mature. Add `unpdf` only if you encounter PDFs that pdf-parse cannot handle.
+| Technology | Version | Purpose | Why Recommended |
+|------------|---------|---------|-----------------|
+| better-auth | ^1.5.5 | Auth framework (server + client) | The Auth.js/NextAuth team officially joined Better Auth in Sep 2025 -- Better Auth is now the recommended path forward for all new projects. It provides native Drizzle + SQLite support, built-in email/password + Google OAuth, TypeScript-first design with full type inference, automatic session management, and email verification out of the box. No separate adapter package needed for SQLite -- you can pass a `better-sqlite3` Database instance directly. |
 
-### LaTeX Editing (Browser)
+**Why Better Auth over Auth.js (NextAuth v5):**
 
-| Library | Version | Purpose | Why Recommended | Confidence |
-|---------|---------|---------|-----------------|------------|
-| **CodeMirror 6** | ^6.0.2 (`codemirror` meta-package) | Code editor framework | Overleaf uses CodeMirror 6. It is the de facto standard for web-based code editors. Modular architecture lets you include only what you need. Extensible via Lezer parser system. | HIGH |
-| **codemirror-lang-latex** | latest | LaTeX language support for CM6 | Lezer-based LaTeX grammar (derived from Overleaf's grammar). Provides syntax highlighting, auto-indentation, code folding, bracket matching, autocompletion, snippets, auto-closing environments, hover tooltips, and linting — all out of the box. This is the exact same foundation Overleaf uses. | HIGH |
+1. **Ecosystem consolidation.** The Auth.js team joined Better Auth. Auth.js will receive security patches, but all new features and active development go to Better Auth. Starting a new auth integration on Auth.js in 2026 is building on a library entering maintenance mode.
+2. **Native better-sqlite3 support.** Pass the Database instance directly -- no adapter gymnastics. Auth.js's `@auth/drizzle-adapter` for SQLite has documented sync/async client mismatches and open bug reports.
+3. **Built-in features via plugins.** Rate limiting, email verification, account linking, 2FA (if needed later) come free. Auth.js requires building these yourself.
+4. **TypeScript-first inference.** Full autocomplete and compile-time checks on session, user, and all hooks without manual type augmentation. Auth.js requires extending `next-auth` module types manually.
+5. **Existing stack compatibility.** Uses the same `better-sqlite3` driver and `drizzle-orm` already in the project. The Drizzle adapter takes `provider: "sqlite"` and works with the existing DB connection.
+6. **Next.js 16 support.** `toNextJsHandler` for App Router route handlers, `getSessionCookie` for the new proxy.ts (replaces middleware.ts in Next.js 16).
 
-**Architecture note:** The "visual editor" path for non-technical users will be a custom React UI that generates LaTeX behind the scenes. The "raw LaTeX editor" path uses CodeMirror directly. Both paths share the same LaTeX document model.
+**Server-side setup (`lib/auth.ts`):**
 
-### LaTeX Compilation (Server-Side)
+```typescript
+import { betterAuth } from "better-auth";
+import Database from "better-sqlite3";
 
-| Approach | Purpose | Why Recommended | Confidence |
-|----------|---------|-----------------|------------|
-| **TeX Live 2025 via Docker** | LaTeX-to-PDF compilation | Maximum compatibility with all LaTeX packages, fonts, and templates. Use `pdflatex` or `lualatex` inside a Docker container. This is the battle-tested approach — Overleaf, ShareLaTeX, and every serious LaTeX service uses TeX Live. Resume templates often use obscure packages; TeX Live Full handles them all. | HIGH |
-| **`child_process.exec`** (Node.js built-in) | Invoke pdflatex from Next.js API routes | Write the .tex file to a temp directory, run `pdflatex -interaction=nonstopmode -output-directory=/tmp/output resume.tex`, read back the PDF. Simple, reliable, no npm wrapper needed. The wrappers (`node-latex`, `node-pdflatex`) add minimal value over a direct exec call. | HIGH |
+export const auth = betterAuth({
+  database: new Database(".data/resumeforge.db"),
+  emailAndPassword: { enabled: true },
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+    },
+  },
+});
+```
 
-**Implementation strategy:**
-1. **Development:** Install TeX Live locally (`brew install --cask mactex` on macOS). Run `pdflatex` directly via `child_process`.
-2. **Production:** Docker container with `texlive-full` (or a curated subset). Next.js API route writes `.tex` to tmpdir, execs `pdflatex`, returns the PDF binary.
-3. **Docker image:** Base on `node:22-bookworm` + `apt-get install texlive-full` (or `texlive-latex-extra texlive-fonts-extra` for a smaller ~2GB image vs ~5GB full).
+**Client-side setup (`lib/auth-client.ts`):**
 
-### State Management
+```typescript
+import { createAuthClient } from "better-auth/react";
+export const { useSession, signIn, signUp, signOut } = createAuthClient();
+```
 
-| Library | Version | Purpose | Why Recommended | Confidence |
-|---------|---------|---------|-----------------|------------|
-| **Zustand** | ^5.0.x (latest 5.0.11) | Client-side state management | 3KB bundle, zero boilerplate, hook-based API. Perfect for managing: current resume document state, experience bank entries, editor mode (visual/raw), intensity level selection, and AI suggestion state. Selectors prevent unnecessary re-renders in the editor. Middleware supports persistence (localStorage) and devtools. | HIGH |
+**Route handler (`app/api/auth/[...all]/route.ts`):**
 
-**Why not Jotai:** Jotai's atomic model excels for complex interdependent state, but Zustand's centralized store is simpler for this app's state shape (one resume, one JD, one experience bank). The team-of-one factor matters — Zustand is more intuitive to maintain.
+```typescript
+import { auth } from "@/lib/auth";
+import { toNextJsHandler } from "better-auth/next-js";
+export const { POST, GET } = toNextJsHandler(auth);
+```
 
-### UI Components
+**Required environment variables:**
 
-| Library | Version | Purpose | Why Recommended | Confidence |
-|---------|---------|---------|-----------------|------------|
-| **shadcn/ui** | CLI v4 (March 2026) | Accessible component primitives | Not a dependency — components are copied into your project and fully owned. Built on Radix UI primitives (now unified `radix-ui` package) + Tailwind CSS. Provides dialogs, dropdowns, tabs, sliders (for intensity levels), file upload areas, and diff views. Five style presets available; "Vega" (New York) is the clean default. | HIGH |
+```
+BETTER_AUTH_SECRET=<random-32-char-secret>
+BETTER_AUTH_URL=http://localhost:3000
+GOOGLE_CLIENT_ID=<from-google-console>
+GOOGLE_CLIENT_SECRET=<from-google-console>
+```
 
-### Database (Experience Bank)
+**Required database tables** (generated via `npx auth generate`):
 
-| Technology | Version | Purpose | Why Recommended | Confidence |
-|------------|---------|---------|-----------------|------------|
-| **SQLite** | via `better-sqlite3` | Local-first database for experience bank | No auth for v1, single user, no need for a database server. SQLite is a file — zero ops, zero config, instant. Stores: experience entries, resume versions, job descriptions, generated outputs. Ships with the app. | HIGH |
-| **Drizzle ORM** | ^1.0.x | Type-safe database access | Code-first TypeScript schemas (no code generation step, no `prisma generate`). 7KB bundle, zero dependencies. SQL-like query builder gives full control. First-class SQLite support via `better-sqlite3` driver. When you later migrate to Postgres for multi-user, Drizzle schema changes are minimal. | HIGH |
+| Table | Purpose | Key Columns |
+|-------|---------|-------------|
+| user | User profiles | id, name, email, emailVerified, image, createdAt, updatedAt |
+| session | Active sessions | id, userId, token, expiresAt, ipAddress, userAgent |
+| account | Linked auth providers | id, userId, accountId, providerId, accessToken, refreshToken |
+| verification | Email verification tokens | id, identifier, value, expiresAt |
 
-**Why not Prisma:** Prisma's `generate` step adds friction in a fast-moving solo project. Drizzle's code-first approach means schema changes are immediately reflected in types. For a v1 with SQLite, Drizzle is the lighter, faster choice.
+### 2. Password Hashing: bcryptjs
 
-### Supporting Libraries
+| Technology | Version | Purpose | Why Recommended |
+|------------|---------|---------|-----------------|
+| bcryptjs | ^2.4.3 | Password hashing for email/password auth | Pure JavaScript implementation that works in all runtimes (Edge, Node.js, proxy). Better Auth uses bcrypt internally for email/password. Explicit install required as a peer dependency. Same API as native `bcrypt` but without C++ bindings. |
 
-| Library | Version | Purpose | When to Use |
-|---------|---------|---------|-------------|
-| **zod** | ^3.24.x | Schema validation | Validate all API inputs: uploaded PDF files, job description text, intensity level selection, experience bank entries. Use with AI SDK's `generateObject()` for structured Claude responses. |
-| **react-diff-viewer-continued** | ^4.x | Side-by-side diff display | Show inline annotations and suggested changes between original and AI-modified resume. |
-| **react-pdf** | ^9.x | PDF preview in browser | Render the compiled PDF output inline so users can preview without downloading. Built on PDF.js. |
-| **nanoid** | ^5.x | ID generation | Generate unique IDs for experience bank entries, resume versions, and compilation jobs. Smaller and faster than uuid. |
-| **date-fns** | ^4.x | Date formatting | Format timestamps for resume versions, "last edited" displays. Tree-shakeable unlike moment.js. |
+**Security configuration:** Use 12 salt rounds (recommended for 2026 given current GPU capabilities). The 72-byte input limit is a non-issue for passwords but worth noting.
 
-### Development Tools
+**Why NOT argon2:** Better security in theory (memory-hard, GPU-resistant), but requires native bindings that break Edge Runtime compatibility. Better Auth expects bcryptjs specifically.
 
-| Tool | Purpose | Notes |
-|------|---------|-------|
-| **Turbopack** | Bundler (dev + build) | Default in Next.js 16. No config needed. Rust-based, caches at function level. |
-| **Biome** | Linter + formatter | Single tool replaces ESLint + Prettier. 25x faster than ESLint. Opinionated defaults reduce config bikeshedding. Install: `npm i -D @biomejs/biome`. |
-| **Vitest** | Unit + integration tests | Vite-native, ESM-first, compatible with Jest API. Use for testing Claude prompt construction, LaTeX template generation, PDF parsing logic. |
-| **Docker** | LaTeX compilation environment | Required for production LaTeX compilation. Also useful for local development parity. |
-| **pnpm** | Package manager | Faster installs, strict dependency resolution (no phantom deps), disk-efficient via content-addressable store. |
+### 3. Dark/Light Mode: next-themes
+
+| Technology | Version | Purpose | Why Recommended |
+|------------|---------|---------|-----------------|
+| next-themes | ^0.4.6 | Theme switching (dark/light/system) | The de facto standard for Next.js dark mode. Officially recommended by shadcn/ui. Prevents flash of incorrect theme via a blocking script injected before render. Handles localStorage persistence, system preference detection, and SSR hydration automatically. |
+
+**Why next-themes is the right (and only sensible) choice:**
+
+1. **shadcn/ui's official recommendation** -- documented at ui.shadcn.com/docs/dark-mode/next
+2. **Already compatible with the project's CSS** -- `globals.css` already has `.dark { ... }` CSS variables AND `@custom-variant dark (&:is(.dark *))` -- this is the exact Tailwind v4 pattern that `next-themes` activates with `attribute="class"`
+3. **FOUC prevention** -- injects a blocking `<script>` that reads localStorage before first paint
+4. **SSR hydration safe** -- works correctly with React 19 when `suppressHydrationWarning` is added to `<html>`
+5. **Minimal** -- ~7KB, single responsibility, well-maintained
+
+**Integration (3 changes total):**
+
+1. Create `components/theme-provider.tsx`:
+```typescript
+"use client";
+import { ThemeProvider as NextThemesProvider } from "next-themes";
+export function ThemeProvider({ children, ...props }: React.ComponentProps<typeof NextThemesProvider>) {
+  return <NextThemesProvider {...props}>{children}</NextThemesProvider>;
+}
+```
+
+2. Update `app/layout.tsx`:
+```tsx
+<html lang="en" suppressHydrationWarning>
+  <body>
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+      {children}
+    </ThemeProvider>
+  </body>
+</html>
+```
+
+3. Use `useTheme()` hook in settings page / nav toggle for explicit selection.
+
+**No CSS changes needed** -- the dark mode variables are already fully defined in `globals.css`.
+
+### 4. Date Formatting: date-fns
+
+| Technology | Version | Purpose | Why Recommended |
+|------------|---------|---------|-----------------|
+| date-fns | ^4.1.0 | Relative time formatting for activity feed + timestamps | Tree-shakeable (import only the 1-2 functions you need), functional API matches the project's React style, 42M+ weekly downloads, TypeScript native. Adds ~2KB to bundle when tree-shaken for `formatDistanceToNow` only. |
+
+**Why date-fns over Day.js:**
+
+1. **Tree-shaking** -- only `formatDistanceToNow` and `format` get bundled. Day.js has plugins that must be explicitly loaded via `dayjs.extend()`.
+2. **Functional style** -- pure functions taking dates as arguments. No mutable object chain. Matches the project's functional React patterns.
+3. **No plugin ceremony** -- Day.js requires `dayjs.extend(relativeTime)` registration. date-fns just imports a function.
+4. **Wider adoption** -- 42M weekly downloads vs Day.js's ~20M.
+
+**Why NOT native `Intl.RelativeTimeFormat`:** Requires manual threshold logic (deciding when to show "minutes" vs "hours" vs "days"), produces inconsistent output across browsers, and lacks the "about X hours ago" convenience of `formatDistanceToNow`.
+
+**Usage for activity feed:**
+
+```typescript
+import { formatDistanceToNow } from 'date-fns';
+// "about 2 hours ago", "3 days ago"
+formatDistanceToNow(new Date(activity.createdAt), { addSuffix: true });
+```
+
+### 5. String Similarity: fuzzball (experience bank dedup)
+
+| Technology | Version | Purpose | Why Recommended |
+|------------|---------|---------|-----------------|
+| fuzzball | ^2.2.3 | Fuzzy string matching for bullet deduplication | Has a purpose-built `fuzzy_dedupe()` function -- no other library offers this. Port of Python's fuzzywuzzy (the gold standard for dedup). Token-aware scoring via `token_sort_ratio` and `token_set_ratio` handles resume bullets that say the same thing in different word order. Configurable threshold/cutoff. |
+
+**Why fuzzball:**
+
+1. **Built-in `fuzzy_dedupe()`** -- exactly what the experience bank dedup feature needs. Takes a list of items, identifies duplicates above a threshold, keeps the longest (most complete) version.
+2. **Token-aware scoring** -- `token_set_ratio` catches "Led a team of 5 engineers" as similar to "Managed 5 engineers on the team". Simple Levenshtein or Dice coefficient would miss this.
+3. **Configurable sensitivity** -- threshold 0-100. Default ~85 is appropriate for resume bullets. Lower catches more duplicates (potentially too aggressive); higher is more conservative.
+4. **Proven algorithm** -- port of Python's fuzzywuzzy, widely used in data science dedup pipelines.
+5. **Size options** -- 15KB gzipped (full), 6KB (lite), 4KB (ultra_lite).
+
+**Why NOT Fuse.js:** Fuse.js is a fuzzy search library (find items matching a query). The dedup use case is different -- finding items similar to each other within a set. Wrong abstraction.
+
+**Why NOT string-similarity:** Only implements Dice's Coefficient. No token-aware scoring, no built-in dedup function. Would require writing the entire dedup orchestration from scratch.
+
+**Usage for experience bank dedup (server-side):**
+
+```typescript
+import fuzzball from 'fuzzball';
+
+// Compare two bullets for similarity
+const score = fuzzball.token_set_ratio(bullet1.text, bullet2.text);
+if (score >= 85) {
+  // These are likely duplicates -- suggest merge to user
+}
+
+// Bulk dedup a list of bullet texts
+const dedupedBullets = fuzzball.dedupe(bulletTexts, { cutoff: 85 });
+```
+
+---
 
 ## Installation
 
 ```bash
-# Create Next.js 16 project
-pnpm create next-app@latest resume-forge --typescript --tailwind --app --turbopack
+# New runtime dependencies for v2
+npm install better-auth bcryptjs next-themes date-fns fuzzball
 
-# Core dependencies
-pnpm add @anthropic-ai/sdk ai @ai-sdk/anthropic zustand drizzle-orm better-sqlite3 zod
-
-# PDF parsing
-pnpm add pdf-parse
-
-# UI components (shadcn copies files, not a runtime dep)
-pnpm dlx shadcn@latest init
-pnpm dlx shadcn@latest add button dialog tabs slider input textarea card badge separator tooltip dropdown-menu
-
-# CodeMirror (LaTeX editor)
-pnpm add codemirror @codemirror/lang-javascript @codemirror/state @codemirror/view codemirror-lang-latex
-
-# PDF preview
-pnpm add react-pdf
-
-# Diff viewer
-pnpm add react-diff-viewer-continued
-
-# Utilities
-pnpm add nanoid date-fns
-
-# Dev dependencies
-pnpm add -D @biomejs/biome vitest @types/better-sqlite3 drizzle-kit @types/pdf-parse
+# New dev dependencies (type definitions)
+npm install -D @types/bcryptjs
 ```
 
-```bash
-# LaTeX (local development - macOS)
-brew install --cask mactex
-# or minimal: brew install basictex && sudo tlmgr install collection-latexextra collection-fontsextra
+**Total: 5 new runtime packages + 1 dev type package.**
 
-# LaTeX (Docker - production)
-# See Dockerfile in project root
-```
+This is intentionally minimal. The v1 stack was well-chosen and already covers the vast majority of v2 needs.
 
-## Alternatives Considered
+---
 
-| Recommended | Alternative | When to Use Alternative |
-|-------------|-------------|-------------------------|
-| **pdf-parse v2** | **unpdf** | If deploying to edge/serverless runtimes where pdf-parse has issues. unpdf's serverless PDF.js build is optimized for Cloudflare Workers and Vercel Edge. |
-| **pdf-parse v2** | **pdf-text-extract (Poppler)** | If you encounter resume PDFs with complex layouts, rotated text, or unusual encodings that JavaScript parsers mishandle. Poppler's C++ engine handles edge cases better but requires system binary. |
-| **TeX Live + Docker** | **Tectonic (via node-latex-compiler)** | If you want zero-config LaTeX with auto-package downloads and smaller Docker images (~50s build vs 5min). Trade-off: Tectonic is XeTeX-based, and XeTeX is no longer actively maintained by the LaTeX team. Some pdflatex packages won't work. |
-| **TeX Live + Docker** | **SwiftLaTeX (WASM)** | If you want client-side compilation (no server round-trip). Trade-off: AGPL license (viral), limited package support, and WASM bundle is ~20MB. Better for a v2 "live preview" feature. |
-| **Zustand** | **Jotai** | If the app grows to have deeply interconnected, fine-grained reactive state (e.g., collaborative editing with CRDT). Jotai's atomic model handles complex dependency graphs with fewer re-renders. |
-| **Drizzle ORM** | **Prisma** | If the team grows and you want a more opinionated, well-documented ORM with a GUI (Prisma Studio). Prisma 7 removed the Rust engine, so deployment is simpler now. Better for teams less comfortable with SQL. |
-| **Biome** | **ESLint + Prettier** | If you need specific ESLint plugins (e.g., eslint-plugin-react-compiler) that Biome doesn't yet support. The ESLint ecosystem is larger but slower and requires more config. |
-| **CodeMirror 6** | **Monaco Editor** | If you want VS Code-like features (IntelliSense, multi-cursor). Trade-off: Monaco is 5-10x larger bundle, harder to customize, and has no LaTeX language support as mature as codemirror-lang-latex. |
-| **Direct @anthropic-ai/sdk** | **Vercel AI SDK only** | If you want maximum abstraction and plan to switch between AI providers frequently. Trade-off: less control over prompt engineering, token counting, and Claude-specific features like extended thinking. |
-| **shadcn/ui** | **Radix UI (direct)** | If you want headless primitives without any styling opinions. shadcn/ui is Radix + Tailwind pre-styled — saves time for a solo developer. |
+## What Does NOT Need a New Package
+
+These v2 features are built entirely with existing packages:
+
+| Feature | Existing Package | How |
+|---------|-----------------|-----|
+| Kanban board drag-and-drop | @dnd-kit/core + @dnd-kit/sortable | Already installed and tested. Use `DndContext` with multiple droppable columns, `SortableContext` within each column for card ordering. |
+| Kanban column cards | shadcn/ui Card + Badge | Card, Badge, Button components already in the project. |
+| Dashboard layout + stats | shadcn/ui Card | Stats are simple numbers (total resumes, active apps, avg score) -- Card components with counts, not charts. |
+| Settings page form | shadcn/ui Input + Select + Label + Tabs | All form components already available. |
+| Resume bank cards | shadcn/ui Card + Badge | Card with resume name, last-edited date, ATS score badge. |
+| Multi-resume client state | Zustand | Extend existing store with a resume-bank slice and a selected-resume-id. |
+| Application status tracking | Zustand + SQLite | New Drizzle schema table for applications, Zustand for client-side optimistic updates. |
+| Route protection | better-auth + Next.js proxy.ts | Cookie check via `getSessionCookie()` in the proxy -- no extra package. |
+| Form validation | zod ^4.3.6 | Already installed. Use for auth forms, settings forms, application forms. |
+| ID generation | nanoid ^5.1.6 | Already installed. Use for new resume IDs, application IDs, activity log IDs. |
+| Icons | lucide-react ^0.577.0 | Already installed. Has User, Settings, Sun, Moon, LogOut, LayoutDashboard, FileText, Kanban, etc. |
+| Landing page animations | tw-animate-css ^1.4.0 | Already installed. Entrance animations for hero section, feature cards. |
+
+---
 
 ## What NOT to Use
 
 | Avoid | Why | Use Instead |
 |-------|-----|-------------|
-| **Next.js Pages Router** | Legacy routing system. App Router is the future, and Next.js 16 heavily optimizes for it. Pages Router gets no new features. | **App Router** (default in Next.js 16) |
-| **Redux / Redux Toolkit** | Massive overkill for a single-user app. Boilerplate-heavy (actions, reducers, slices). 15KB+ bundle. | **Zustand** (3KB, zero boilerplate) |
-| **moment.js** | 300KB bundle, mutable API, effectively unmaintained. The moment team recommends alternatives. | **date-fns** (tree-shakeable, immutable) |
-| **Mongoose / MongoDB** | Wrong tool. No relational data modeling for experience bank relationships. Requires a running server. MongoDB Atlas adds latency and cost for zero benefit here. | **SQLite + Drizzle** (zero-ops, relational) |
-| **pdf-lib** | Cannot read/parse PDFs — only creates and modifies them. Useless for extracting resume text. | **pdf-parse v2** (extraction) |
-| **Overleaf integration / API** | No public API suitable for programmatic compilation. Self-hosted Overleaf requires Redis + MongoDB + Docker Compose — massive operational overhead for a single compilation endpoint. | **TeX Live + Docker** (direct pdflatex) |
-| **LaTeX.js (browser rendering)** | Renders LaTeX to HTML/CSS, NOT to PDF. Output doesn't match real pdflatex. Incomplete package support. | **TeX Live pdflatex** (real PDF output) |
-| **Monaco Editor** | 5-10x larger bundle than CodeMirror 6. No mature LaTeX language support. Designed for VS Code, not lightweight embeds. | **CodeMirror 6 + codemirror-lang-latex** |
-| **Webpack** | Turbopack is the default in Next.js 16 and is stable. Webpack is slower and no longer the recommended path. | **Turbopack** (default, no config) |
-| **node-latex / node-pdflatex** | Thin wrappers around `child_process.exec('pdflatex ...')` that add a dependency without meaningful abstraction. Last updated years ago. | **Direct `child_process.exec`** call in your API route |
-| **Tectonic (for production)** | Built on XeTeX, which the LaTeX team is recommending against. Some pdflatex-only packages (common in resume templates) won't compile. The engine hasn't been actively updated. | **TeX Live with pdflatex** (broadest compatibility) |
+| next-auth / @auth/drizzle-adapter | Auth.js team joined Better Auth (Sep 2025). The Drizzle SQLite adapter has open bugs with sync/async mismatches. Still stuck on `next-auth@beta` for v5. Entering maintenance mode. | better-auth |
+| Prisma | Project uses Drizzle ORM. Switching ORMs is disruptive and unnecessary. Better Auth works natively with Drizzle. | drizzle-orm (already installed) |
+| @dnd-kit/react (v0.3.2) | Pre-release (0.x), unstable API. The project already has @dnd-kit/core@6.3.1 working with React 19 -- it runs fine at runtime despite the peer dependency declaration. | @dnd-kit/core + @dnd-kit/sortable (already installed) |
+| @hello-pangea/dnd | Would require rewriting all existing drag-and-drop code. @dnd-kit already works and the project has tests for it. | @dnd-kit (already installed) |
+| moment.js | 300KB, deprecated, mutable API. | date-fns (tree-shakeable) |
+| dayjs | Plugin ceremony required (`dayjs.extend(relativeTime)`). Slightly larger than tree-shaken date-fns for 1-2 functions. | date-fns |
+| Fuse.js | Fuzzy search library, not a dedup library. Wrong tool for experience bank bullet merging. | fuzzball (has `fuzzy_dedupe`) |
+| argon2 | Requires native C++ bindings (breaks Edge Runtime). Better Auth expects bcryptjs. | bcryptjs |
+| tailwindcss-dark-mode | Tailwind v4 already has native dark mode via `@custom-variant dark`. The CSS is already configured. All that's missing is the toggle mechanism. | next-themes (toggle + persistence only) |
+| Zustand persist for theme | next-themes handles theme persistence via localStorage + cookies. Adding theme to Zustand creates two sources of truth. | next-themes (owns theme state) |
+| recharts / chart.js / nivo | Dashboard stats are simple counts displayed as numbers in cards. No actual charts. Adding a charting library for "Total Resumes: 5" is bloat. | Plain shadcn/ui Card + text |
+| react-query / SWR / TanStack Query | The project uses Zustand + direct fetch. Dashboard data loads once on mount. Adding a data-fetching library for a few queries adds complexity without proportional benefit at this scale. | useEffect + fetch + Zustand |
+| Clerk / Auth0 / Supabase Auth | Per-MAU pricing, vendor lock-in, no self-hosting. Inappropriate for a personal/open-source tool where you own the database. | better-auth (self-hosted, free, MIT) |
 
-## Stack Patterns by Variant
+---
 
-**If you deploy to Vercel (serverless):**
-- LaTeX compilation CANNOT run in Vercel Serverless Functions (TeX Live is too large, execution timeout too short)
-- Deploy a separate LaTeX compilation microservice on Railway, Fly.io, or a VPS with Docker
-- Use Vercel for the Next.js frontend + API routes (Claude calls, PDF parsing)
-- Use `unpdf` instead of `pdf-parse` if running on Edge Runtime
+## Database Schema Additions for v2
 
-**If you deploy to a single VPS / Docker host (recommended for v1):**
-- Everything runs in one Docker container: Next.js + TeX Live
-- Simplest architecture, no service communication overhead
-- Use `pdf-parse` v2 (no edge constraints)
-- Production Dockerfile: `node:22-bookworm` base + `texlive-latex-extra texlive-fonts-extra`
+Better Auth's 4 required tables plus 4 new application-domain tables:
 
-**If you want live LaTeX preview (v2 feature):**
-- Add SwiftLaTeX WASM for client-side compilation during editing (instant preview)
-- Keep server-side TeX Live for final PDF generation (guaranteed correctness)
-- Note: SwiftLaTeX is AGPL-licensed — evaluate license implications
+**Auth tables (generated via `npx auth generate`):**
 
-**If you later need multi-user / auth:**
-- Swap SQLite for PostgreSQL (Drizzle schema migration is minimal)
-- Add NextAuth.js / Auth.js for authentication
-- Add row-level security or tenant isolation in Drizzle queries
+| Table | Purpose |
+|-------|---------|
+| user | User profiles (name, email, image, emailVerified) |
+| session | Active user sessions (token, userId, expiresAt, ipAddress, userAgent) |
+| account | Linked auth providers -- OAuth + email/password (userId, accountId, providerId) |
+| verification | Email verification tokens (identifier, value, expiresAt) |
 
-## Version Compatibility
+**New application-domain tables (hand-written in Drizzle schema):**
 
-| Package A | Compatible With | Notes |
-|-----------|-----------------|-------|
-| Next.js 16.1.x | React 19.2.x | Bundled together. Next.js 16 requires React 19. |
-| Next.js 16.1.x | TypeScript 5.9.x | Fully supported. Do NOT use TS 6.0 beta yet — it's a bridge release. |
-| Tailwind CSS 4.x | Next.js 16.x | First-party support via `@tailwindcss/postcss` or Vite plugin. |
-| shadcn/ui CLI v4 | Tailwind 4.x + React 19 | Uses unified `radix-ui` package (Feb 2026 update). |
-| Vercel AI SDK 6.x | @anthropic-ai/sdk ^0.78.0 | AI SDK's `@ai-sdk/anthropic` provider wraps the official SDK. Both can coexist. |
-| Drizzle ORM 1.x | better-sqlite3 ^11.x | Use `drizzle-orm/better-sqlite3` driver. |
-| CodeMirror 6.0.2 | codemirror-lang-latex (latest) | Both use Lezer parser system. Fully compatible. |
-| pdf-parse 2.4.x | Node.js 20+, 22+ | v2 dropped support for Node 18 and 19. Ensure your Docker image uses Node 22. |
-| React 19.2.x | Zustand 5.x | Zustand 5 has full React 19 support including concurrent features. |
+| Table | Purpose | Key Columns |
+|-------|---------|-------------|
+| resumes | Resume bank (multiple per user) | id, userId, name, rawLatex, templateId, parsedData (JSON), atsScore, createdAt, updatedAt |
+| applications | Job application tracker | id, userId, resumeId, jobDescriptionId, status (enum: saved/applied/phone_screen/onsite/offer/rejected), position (for ordering within column), companyName, roleTitle, notes, appliedAt, createdAt, updatedAt |
+| activity_log | Dashboard activity feed | id, userId, action (enum), entityType, entityId, metadata (JSON), createdAt |
+| user_settings | User preferences | userId (PK, FK to user), apiKey (encrypted), defaultTemplate, defaultIntensity, theme, createdAt, updatedAt |
+
+**Migration for existing tables:** Add `userId TEXT` column (nullable initially) to `experience_bank` and `job_descriptions`. After migration, make it required via a NOT NULL constraint.
+
+---
+
+## Alternatives Considered
+
+| Recommended | Alternative | When to Use Alternative |
+|-------------|-------------|-------------------------|
+| better-auth | Auth.js v5 (NextAuth) | Only if you need stateless JWT sessions without a database. ResumeForge has SQLite, so this does not apply. |
+| better-auth | Clerk / Auth0 | If you want zero backend auth code and are willing to pay per-MAU. Not appropriate for personal/OSS projects. |
+| next-themes | Manual `document.documentElement.classList.toggle('dark')` | If you want zero dependencies. But you must re-implement: localStorage persistence, system preference detection via `matchMedia`, flash-of-incorrect-theme prevention (blocking script injection), SSR hydration handling. Not worth it for a 7KB library. |
+| date-fns | Native `Intl.RelativeTimeFormat` | If you want zero deps for "time ago". But: requires manual threshold logic, inconsistent browser behavior, no "about X hours ago" convenience. date-fns adds ~2KB tree-shaken. |
+| fuzzball | Claude API for semantic dedup | If you want AI-powered semantic similarity ("managed team of 5" = "led a 5-person team"). Slower, costs money per API call, requires key. Use fuzzball for syntactic dedup first; consider AI dedup as a premium v3 feature. |
+
+---
+
+## Version Compatibility Matrix
+
+| Package | Compatible With | Notes |
+|---------|-----------------|-------|
+| better-auth@^1.5.5 | better-sqlite3@^12, drizzle-orm@^0.45 | Native support. Pass Database instance directly OR use drizzle adapter with `provider: "sqlite"`. Do NOT use drizzle-orm@1.0.0-beta (known incompatibility with Better Auth). |
+| better-auth@^1.5.5 | next@16 | Full support. Uses `toNextJsHandler` for route handler, `getSessionCookie` for proxy. Ensure catch-all route is `app/api/auth/[...all]/route.ts` (known 404 issue in some configs with incorrect path). |
+| better-auth@^1.5.5 | react@19 | Full support via `better-auth/react` client. `useSession` hook works with React 19 context system. |
+| next-themes@^0.4.6 | react@19, next@16, tailwindcss@4 | v0.4.x updated peer deps for React 19. Works with Tailwind v4's `@custom-variant dark (&:is(.dark *))` already configured in the project's CSS. |
+| date-fns@^4.1.0 | typescript@5, any bundler | Pure ESM, fully tree-shakeable. No framework dependencies. |
+| fuzzball@^2.2.3 | node@16+ | Pure JS, no native dependencies. Server-side use for dedup processing in API routes. |
+| bcryptjs@^2.4.3 | any node version, edge runtime | Pure JS bcrypt. Same API as native bcrypt. 12 salt rounds for 2026 security. |
+
+---
+
+## Stack Patterns by Feature
+
+**Auth + Protected Routes:**
+- Server: `lib/auth.ts` with `betterAuth()` config using existing `better-sqlite3` DB
+- Route handler: `app/api/auth/[...all]/route.ts` with `toNextJsHandler(auth)`
+- Client: `lib/auth-client.ts` exports `useSession`, `signIn`, `signUp`, `signOut` from `createAuthClient()`
+- Proxy: `proxy.ts` (Next.js 16) with `getSessionCookie()` for protected routes (/dashboard, /resumes, /applications, /settings, /editor)
+- Defense in depth: verify session in API route handlers and server components too -- never rely solely on proxy
+
+**Dashboard Activity Feed:**
+- Write to `activity_log` table on key user actions (resume created, application status changed, tailoring completed, experience bank entry added)
+- Read with `date-fns/formatDistanceToNow` for relative timestamps ("2 hours ago")
+- Simple `useEffect` + `fetch('/api/activity')` on dashboard mount
+- Limit to latest 20 entries, paginate if needed later
+
+**Multi-Resume Management:**
+- New `resumes` Drizzle schema table with `userId` FK
+- Zustand store slice: `resumeBankSlice` with selected resume ID, list cache
+- Resume bank page: shadcn/ui Cards from API, CRUD via API routes
+- Editor: resume tabs bar reads from Zustand, switching loads different resume data
+
+**Kanban Application Tracker:**
+- @dnd-kit `DndContext` with droppable columns per status (Saved, Applied, Phone Screen, Onsite, Offer, Rejected)
+- @dnd-kit/sortable `SortableContext` within each column for card reordering
+- `applications` table stores `status` + `position` (integer for ordering)
+- Optimistic updates via Zustand on drag end, persist to SQLite via API call
+- Collision detection: `closestCorners` strategy for cross-column movement
+
+**Dark/Light Mode:**
+- next-themes `ThemeProvider` in root layout (one-time setup)
+- `useTheme()` in settings page for explicit dark/light/system selection
+- `useTheme()` in navigation bar for quick toggle icon (Sun/Moon from lucide-react)
+- No CSS changes needed -- dark mode variables already fully defined in `globals.css`
+
+**Experience Bank Dedup:**
+- On resume parse/import: extract bullets from parsed resume
+- Server-side API route: run `fuzzball.token_set_ratio` comparing new bullets against existing bank entries
+- Return candidates scoring above threshold (default: 85) to client
+- Client shows merge/skip UI per duplicate pair
+- User confirms which version to keep (or merges both)
+- Configurable threshold in settings page
+
+**Settings Page:**
+- `user_settings` Drizzle table with userId PK
+- Sections: Profile (name/email from auth), API Key (encrypted storage), Theme (dark/light/system via `useTheme`), Defaults (template, intensity level)
+- Standard shadcn/ui form components: Input, Select, Label, Button
+- Zod validation on save
+
+---
 
 ## Sources
 
-- [Next.js Blog — Next.js 16.1](https://nextjs.org/blog/next-16-1) — version, Turbopack stability, features
-- [Next.js Blog — Next.js 16](https://nextjs.org/blog/next-16) — proxy.ts, React Compiler, cache components
-- [npm — @anthropic-ai/sdk](https://www.npmjs.com/package/@anthropic-ai/sdk) — version 0.78.0 verified
-- [npm — ai (Vercel AI SDK)](https://www.npmjs.com/package/ai) — version 6.0.116 verified
-- [Vercel Blog — AI SDK 6](https://vercel.com/blog/ai-sdk-6) — Agent abstraction, unified API
-- [npm — pdf-parse](https://www.npmjs.com/package/pdf-parse) — v2.4.5, TypeScript rewrite, Next.js support
-- [npm — unpdf](https://www.npmjs.com/package/unpdf) — v1.4.0, serverless PDF.js build
-- [GitHub — TeXlyre/codemirror-lang-latex](https://github.com/texlyre/codemirror-lang-latex) — Lezer-based LaTeX for CM6
-- [npm — codemirror](https://www.npmjs.com/package/codemirror) — v6.0.2 verified
-- [Tailwind CSS Blog — v4.0](https://tailwindcss.com/blog/tailwindcss-v4) — CSS-first config, performance
-- [shadcn/ui Changelog](https://ui.shadcn.com/docs/changelog) — CLI v4, unified radix-ui, Base UI support
-- [npm — zustand](https://www.npmjs.com/package/zustand) — v5.0.11 verified
-- [Bytebase — Drizzle vs Prisma](https://www.bytebase.com/blog/drizzle-vs-prisma/) — ORM comparison, version info
-- [React Blog — React 19.2](https://react.dev/blog/2025/10/01/react-19-2) — Activity component, version history
-- [TypeScript Blog — Progress on TS 7](https://devblogs.microsoft.com/typescript/progress-on-typescript-7-december-2025/) — TS 5.9 stable, 6.0 beta, 7.0 native port
-- [GitHub — tectonic-typesetting/tectonic](https://github.com/tectonic-typesetting/tectonic) — XeTeX base, compatibility concerns
-- [GitHub — maxkratz/docker_texlive](https://github.com/maxkratz/docker_texlive) — TeX Live 2025 Docker images
-- [Strapi — OpenAI SDK vs Vercel AI SDK](https://strapi.io/blog/openai-sdk-vs-vercel-ai-sdk-comparison) — streaming comparison, hybrid approach
-- [npm — node-latex-compiler](https://libraries.io/npm/node-latex-compiler) — v1.0.3, Tectonic wrapper evaluation
+- [Better Auth official docs -- installation](https://better-auth.com/docs/installation) -- HIGH confidence
+- [Better Auth -- Drizzle adapter](https://better-auth.com/docs/adapters/drizzle) -- SQLite config with `provider: "sqlite"` -- HIGH confidence
+- [Better Auth -- Next.js integration](https://better-auth.com/docs/integrations/next) -- `toNextJsHandler`, proxy setup -- HIGH confidence
+- [Auth.js joins Better Auth](https://better-auth.com/blog/authjs-joins-better-auth) -- ecosystem consolidation announcement -- HIGH confidence
+- [Better Auth 1.5 release](https://better-auth.com/blog/1-5) -- latest features, new CLI -- HIGH confidence
+- [Better Auth npm](https://www.npmjs.com/package/better-auth) -- v1.5.5, published 4 days ago -- HIGH confidence
+- [better-auth vs nextauth vs clerk comparison](https://supastarter.dev/blog/better-auth-vs-nextauth-vs-clerk) -- MEDIUM confidence
+- [next-themes GitHub](https://github.com/pacocoursey/next-themes) -- v0.4.6, React 19 peer dep support -- HIGH confidence
+- [shadcn/ui dark mode docs](https://ui.shadcn.com/docs/dark-mode/next) -- official next-themes recommendation -- HIGH confidence
+- [date-fns npm](https://www.npmjs.com/package/date-fns) -- v4.1.0, 42M weekly downloads -- HIGH confidence
+- [fuzzball npm](https://www.npmjs.com/package/fuzzball) -- v2.2.3, built-in fuzzy_dedupe -- HIGH confidence
+- [fuzzball GitHub](https://github.com/nol13/fuzzball.js) -- dedup docs, scoring algorithms -- HIGH confidence
+- [bcryptjs npm](https://www.npmjs.com/package/bcryptjs) -- v2.4.3, pure JS -- HIGH confidence
+- [bcryptjs Edge Runtime guide](https://oneuptime.com/blog/post/2026-01-24-fix-nextjs-edge-runtime-limitations/view) -- MEDIUM confidence
+- [@dnd-kit kanban board examples](https://github.com/Georgegriff/react-dnd-kit-tailwind-shadcn-ui) -- shadcn + dnd-kit kanban patterns -- MEDIUM confidence
+- [Next.js 16 proxy migration](https://better-auth.com/docs/integrations/next) -- middleware to proxy rename -- HIGH confidence
 
 ---
-*Stack research for: AI-powered resume tailoring web app (ResumeForge)*
-*Researched: 2026-03-09*
+*Stack research for: ResumeForge v2.0 Full Product Experience*
+*Researched: 2026-03-16*
