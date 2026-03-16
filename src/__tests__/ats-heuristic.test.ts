@@ -73,12 +73,23 @@ function makeGoodResume(): ResumeDocument {
     },
     sections: [
       makeSection('sec-exp', 'experience', 'Experience', [
-        makeEntry('exp-1'),
+        makeEntry('exp-1', {
+          bullets: [
+            makeBullet('exp-1-b1', 'Designed a TypeScript and React app serving 10M requests/day with 99.9% uptime'),
+            makeBullet('exp-1-b2', 'Reduced API latency by 45% using Python-based query optimization and caching'),
+            makeBullet('exp-1-b3', 'Led migration of 15 microservices to Kubernetes, achieving 99.99% uptime'),
+          ],
+        }),
         makeEntry('exp-2', {
           title: 'Backend Engineer',
           organization: 'TechCo',
           startDate: 'Jun 2019',
           endDate: 'Dec 2021',
+          bullets: [
+            makeBullet('exp-2-b1', 'Architected Go microservices processing 5M events/day across 3 availability zones'),
+            makeBullet('exp-2-b2', 'Optimized database queries reducing response time by 60% for 500K daily users'),
+            makeBullet('exp-2-b3', 'Mentored 4 junior engineers and established code review standards across the team'),
+          ],
         }),
       ]),
       makeSection('sec-edu', 'education', 'Education', [
@@ -87,7 +98,7 @@ function makeGoodResume(): ResumeDocument {
           organization: 'MIT',
           startDate: '2015',
           endDate: '2019',
-          bullets: [makeBullet('edu-b1', 'Graduated with honors, 3.9 GPA')],
+          bullets: [makeBullet('edu-b1', 'Graduated with honors, 3.9 GPA, Dean\'s List all 8 semesters')],
         }),
       ]),
       makeSection('sec-skills', 'skills', 'Technical Skills', [
@@ -118,7 +129,7 @@ function makeGoodResume(): ResumeDocument {
   };
 }
 
-/** A broken resume with many issues */
+/** A broken resume with many issues -- should score 0 */
 function makeBrokenResume(): ResumeDocument {
   return {
     id: 'resume-broken',
@@ -127,7 +138,29 @@ function makeBrokenResume(): ResumeDocument {
       lastName: '',
       email: '',
     },
-    sections: [],
+    sections: [
+      makeSection('sec-bad', 'custom', 'Where I Made an Impact', [
+        makeEntry('bad-1', {
+          title: 'Worker',
+          organization: undefined,
+          location: undefined,
+          startDate: undefined,
+          endDate: undefined,
+          bullets: [
+            makeBullet('bad-b1', 'Responsible for managing various projects and significantly improving team synergy'),
+            makeBullet('bad-b2', 'Helped with stuff'),
+            makeBullet('bad-b3', 'Worked on things'),
+            makeBullet('bad-b4', 'Handled tasks'),
+            makeBullet('bad-b5', 'Assisted the team'),
+            makeBullet('bad-b6', 'Utilized various tools'),
+            makeBullet('bad-b7', 'Supported operations'),
+            makeBullet('bad-b8', 'Was involved in projects'),
+            makeBullet('bad-b9', 'Participated in meetings and worked on multiple results-driven initiatives as a team player'),
+          ],
+          skills: [],
+        }),
+      ]),
+    ],
     templateId: 'classic',
     createdAt: '2024-01-01',
     updatedAt: '2024-01-01',
