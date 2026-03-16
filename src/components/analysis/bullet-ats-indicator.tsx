@@ -4,10 +4,10 @@
  * BulletATSIndicator component
  *
  * Small colored dot shown next to individual bullets that have ATS issues.
- * Shows the worst severity issue for that bullet. Hovering reveals the issue message.
+ * Clicking the dot opens a small inline panel showing all issues for that bullet.
  */
 
-import { useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { useAnalysisStore } from '@/lib/store/analysis-store';
 import type { ATSIssue, ATSSeverity } from '@/lib/analysis/analysis-types';
 import { cn } from '@/lib/utils';
@@ -24,14 +24,15 @@ const SEVERITY_PRIORITY: Record<ATSSeverity, number> = {
   info: 2,
 };
 
-const SEVERITY_COLORS: Record<ATSSeverity, string> = {
-  critical: 'bg-red-500',
-  warning: 'bg-amber-500',
-  info: 'bg-blue-500',
+const SEVERITY_COLORS: Record<ATSSeverity, { dot: string; bg: string; border: string; text: string }> = {
+  critical: { dot: 'bg-red-500', bg: 'bg-red-50', border: 'border-red-200', text: 'text-red-800' },
+  warning: { dot: 'bg-amber-500', bg: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-800' },
+  info: { dot: 'bg-blue-500', bg: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-800' },
 };
 
 export function BulletATSIndicator({ sectionId, entryId, bulletId }: BulletATSIndicatorProps) {
   const atsResult = useAnalysisStore((s) => s.atsResult);
+  const [isOpen, setIsOpen] = useState(false);
 
   const bulletIssues = useMemo(() => {
     if (!atsResult) return [];
@@ -45,7 +46,6 @@ export function BulletATSIndicator({ sectionId, entryId, bulletId }: BulletATSIn
 
   if (bulletIssues.length === 0) return null;
 
-  // Show worst severity
   const worstSeverity = bulletIssues.reduce<ATSSeverity>(
     (worst, issue) =>
       SEVERITY_PRIORITY[issue.severity] < SEVERITY_PRIORITY[worst]
@@ -54,16 +54,51 @@ export function BulletATSIndicator({ sectionId, entryId, bulletId }: BulletATSIn
     'info'
   );
 
-  const tooltip = bulletIssues.map((i: ATSIssue) => i.message).join('; ');
+  const colors = SEVERITY_COLORS[worstSeverity];
 
   return (
-    <span
-      className={cn(
-        'inline-block h-2 w-2 rounded-full shrink-0 mt-2',
-        SEVERITY_COLORS[worstSeverity]
+    <div className="relative shrink-0">
+      <button
+        type="button"
+        onClick={() => setIsOpen(!isOpen)}
+        className={cn(
+          'mt-2 h-3 w-3 rounded-full cursor-pointer ring-2 ring-white hover:ring-gray-300 transition-all',
+          colors.dot
+        )}
+        title={`${bulletIssues.length} issue${bulletIssues.length > 1 ? 's' : ''} — click to see details`}
+        data-testid={`bullet-ats-${bulletId}`}
+      />
+
+      {isOpen && (
+        <div
+          className={cn(
+            'absolute left-5 top-0 z-20 w-64 rounded-lg border p-2 shadow-lg text-xs',
+            colors.bg, colors.border
+          )}
+          data-testid={`bullet-ats-panel-${bulletId}`}
+        >
+          <div className={cn('mb-1 font-semibold flex items-center justify-between', colors.text)}>
+            <span>{bulletIssues.length} issue{bulletIssues.length > 1 ? 's' : ''}</span>
+            <button
+              type="button"
+              onClick={() => setIsOpen(false)}
+              className="text-gray-400 hover:text-gray-600"
+            >
+              ×
+            </button>
+          </div>
+          <ul className="space-y-1">
+            {bulletIssues.map((issue: ATSIssue, idx: number) => (
+              <li key={`${issue.id}-${idx}`}>
+                <p className="font-medium text-gray-900">{issue.message}</p>
+                {issue.detail && (
+                  <p className="text-gray-600 mt-0.5">{issue.detail}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
-      title={tooltip}
-      data-testid={`bullet-ats-${bulletId}`}
-    />
+    </div>
   );
 }
