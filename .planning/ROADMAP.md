@@ -12,7 +12,7 @@
 | 2 | Visual Editor | Complete    | 2026-03-09 |
 | 3 | PDF Ingestion & Experience Bank | Complete    | 2026-03-11 |
 | 4 | AI Tailoring | Complete    | 2026-03-12 |
-| 5 | Analysis & Feedback | ANLZ-01, ANLZ-02, ANLZ-03, ANLZ-04 | ATS checks, section feedback, explanation annotations, real-time score updates |
+| 5 | Analysis & Feedback | In Progress (1/6) | ATS checks, section feedback, explanation annotations, real-time score updates |
 
 **Total v1 requirements:** 15
 **Mapped:** 15 (100%)
@@ -186,6 +186,16 @@ Plans:
 
 **Depends on:** Phase 4 (AI tailoring pipeline, match scoring, annotation infrastructure)
 **Unlocks:** v1 release readiness
+
+**Plans:** 1/6 plans complete
+
+Plans:
+- [x] 05-01-PLAN.md -- ATS heuristic scoring engine (16 checks, 3 severity levels, shared analysis types, 41 TDD tests) (completed 2026-03-16)
+- [ ] 05-02-PLAN.md -- Section-level analysis engine
+- [ ] 05-03-PLAN.md -- Explanation annotations
+- [ ] 05-04-PLAN.md -- Real-time score updates
+- [ ] 05-05-PLAN.md -- Analysis UI
+- [ ] 05-06-PLAN.md -- Integration + verification
 
 ---
 

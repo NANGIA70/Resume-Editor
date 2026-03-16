@@ -3,22 +3,22 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 current_phase: Phase 5 -- Analysis & Feedback
-current_plan: 05-01
+current_plan: 05-02
 status: in_progress
-stopped_at: "Completed 04-07-PLAN.md (checkpoint pending)"
-last_updated: "2026-03-12T01:21:05Z"
+stopped_at: "Completed 05-01-PLAN.md"
+last_updated: "2026-03-16T18:56:47Z"
 progress:
   total_phases: 5
   completed_phases: 4
-  total_plans: 22
-  completed_plans: 22
+  total_plans: 28
+  completed_plans: 23
 ---
 
 # Project State: ResumeForge
 
-**Last updated:** 2026-03-12
+**Last updated:** 2026-03-16
 **Current phase:** Phase 5 -- Analysis & Feedback
-**Current plan:** 05-01
+**Current plan:** 05-02
 **Overall status:** In progress
 
 ## Phase Status
@@ -29,7 +29,7 @@ progress:
 | 2 | Visual Editor | Complete | 100% (5/5 plans) |
 | 3 | PDF Ingestion & Experience Bank | Complete | 100% (6/6 plans) |
 | 4 | AI Tailoring | Complete | 100% (7/7 plans) |
-| 5 | Analysis & Feedback | Not started | 0% |
+| 5 | Analysis & Feedback | In Progress | 17% (1/6 plans) |
 
 ## What Has Been Done
 
@@ -41,14 +41,13 @@ progress:
 - **Phase 2 complete:** Visual editor with shadcn/ui, live PDF preview, section forms, drag-and-drop, undo/redo, responsive layout
 - **Phase 3 complete:** SQLite database, experience bank CRUD, PDF/LaTeX parsing, upload UI, onboarding, bank seeding
 - **Phase 4 complete:** JD storage + Claude Haiku analysis, 4 intensity-level Sonnet prompts, bank pre-filter + match score, diff engine + suggestion applier + tailoring store, JD input UI, match score badge + inline diff + tailoring toolbar, 20 integration tests, 585 total tests pass
+- **Phase 5 (05-01):** Client-side ATS heuristic scoring engine -- 16 checks, 3 severity levels, shared analysis types, 41 TDD tests
 
 ## What Is Next
 
-**Immediate:** Plan Phase 5 (Analysis & Feedback)
-- ATS compatibility checks
-- Section-by-section feedback
-- Explanation annotations
-- Real-time score updates
+**Immediate:** Execute 05-02-PLAN.md (Section-level analysis engine)
+- Section-by-section feedback scoring
+- Then: explanation annotations, real-time score updates, analysis UI
 
 ## Decisions Made
 
@@ -121,6 +120,10 @@ progress:
 | LatexDiffView in preview panel below PDF | 2026-03-12 | Shows below iframe when toggled; only available when document has rawLatex |
 | Score color coding: emerald > 70, amber 40-70, red < 40 | 2026-03-12 | Industry-standard color coding for match quality |
 | Integration test: mock Claude, use real modules | 2026-03-12 | Mock only external API; use real validator, pre-filter, match-score, diff-engine, suggestion-applier for true integration testing |
+| ATS score formula: 100 - deductions, floor 0 | 2026-03-16 | critical=-15, warning=-5, info=-1; simple additive for predictability |
+| Inline constants for ATS checks | 2026-03-16 | Banned verbs/filler/buzzwords extracted inline rather than importing resume-rules.ts prompt strings into client bundle |
+| Check function pattern for analysis | 2026-03-16 | Each ATS check is an isolated function returning ATSIssue[]; composable and testable |
+| Shared analysis-types.ts for 05-01 and 05-02 | 2026-03-16 | Created early with SectionScore/SectionIssue types for section analysis plan |
 
 ## Blockers
 
@@ -128,9 +131,9 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 04-07-PLAN.md (checkpoint pending)
-- **Resume with:** Plan Phase 5 (Analysis & Feedback)
+- **Stopped at:** Completed 05-01-PLAN.md
+- **Resume with:** Execute 05-02-PLAN.md (Section-level analysis engine)
 
 ---
 *State initialized: 2026-03-09*
-*Last plan completed: 04-07 (2026-03-12)*
+*Last plan completed: 05-01 (2026-03-16)*
