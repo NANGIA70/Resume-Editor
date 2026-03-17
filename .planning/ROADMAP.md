@@ -49,8 +49,8 @@
   5. User can log out and cannot access protected routes until logging in again
 **Plans:** 4 plans
 Plans:
-- [ ] 06-01-PLAN.md — Schema, migrations, encryption module, Zustand persist versioning
-- [ ] 06-02-PLAN.md — Better Auth server config, client hooks, route handler, proxy, email template
+- [x] 06-01-PLAN.md — Schema, migrations, encryption module, Zustand persist versioning
+- [x] 06-02-PLAN.md — Better Auth server config, client hooks, route handler, proxy, email template
 - [ ] 06-03-PLAN.md — API route auth-wrapping, repository userId scoping, backfill
 - [ ] 06-04-PLAN.md — Auth UI (login/signup page, verify page, checkpoint)
 
@@ -122,7 +122,7 @@ Plans:
 | 3. PDF Ingestion & Experience Bank | v1.0 | 6/6 | Complete | 2026-03-11 |
 | 4. AI Tailoring | v1.0 | 7/7 | Complete | 2026-03-12 |
 | 5. Analysis & Feedback | v1.0 | 6/6 | Complete | 2026-03-16 |
-| 6. Auth & Database Foundation | v2.0 | 0/4 | Planning complete | - |
+| 6. Auth & Database Foundation | v2.0 | 2/4 | In progress | - |
 | 7. UI Shell & Theme System | v2.0 | 0/? | Not started | - |
 | 8. Resume Management | v2.0 | 0/? | Not started | - |
 | 9. Application Tracker | v2.0 | 0/? | Not started | - |

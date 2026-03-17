@@ -3,29 +3,29 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Product Experience
 current_phase: Phase 6 — Auth & Database Foundation
-current_plan: —
-status: unknown
-stopped_at: Plan 06-01 complete. Starting Wave 2 (06-02)
-last_updated: "2026-03-17T22:50:00.682Z"
+current_plan: "06-03"
+status: in-progress
+stopped_at: Plan 06-02 complete. Ready for 06-03 (Wave 3)
+last_updated: "2026-03-17T22:57:00Z"
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 4
-  completed_plans: 1
+  completed_plans: 2
 ---
 
 # Project State: ResumeForge
 
-**Last updated:** 2026-03-16
+**Last updated:** 2026-03-17
 **Current phase:** Phase 6 — Auth & Database Foundation
-**Current plan:** —
-**Overall status:** Ready to plan Phase 6
+**Current plan:** 06-03
+**Overall status:** Executing Phase 6 (2/4 plans complete)
 
 ## Phase Status
 
 | Phase | Name | Status | Progress |
 |-------|------|--------|----------|
-| 6 | Auth & Database Foundation | Ready to plan | 0/? |
+| 6 | Auth & Database Foundation | In progress | 2/4 |
 | 7 | UI Shell & Theme System | Not started | 0/? |
 | 8 | Resume Management | Not started | 0/? |
 | 9 | Application Tracker | Not started | 0/? |
@@ -41,8 +41,8 @@ progress:
 
 ## What Is Next
 
-- Plan Phase 6: Auth & Database Foundation
-- Key decisions: better-auth integration, Drizzle Kit migrations, Zustand persist versioning
+- Execute Plan 06-03: Auth UI pages (sign in, sign up, verify email)
+- Execute Plan 06-04: API route protection and user scoping
 
 ## Decisions Made
 
@@ -52,6 +52,8 @@ progress:
 | 5 new packages only | 2026-03-16 | better-auth, bcryptjs, next-themes, date-fns, fuzzball |
 | Premium design dark+light | 2026-03-16 | Competitive differentiator; WCAG compliant |
 | Kanban for applications | 2026-03-16 | 6 fixed columns, dnd-kit (already installed) |
+| Proxy uses getSessionCookie not auth | 2026-03-17 | Avoids better-sqlite3 in Edge Runtime |
+| Resend graceful missing API key | 2026-03-17 | Logs warning + URL for local dev without email config |
 
 ## Accumulated Context (from v1)
 
@@ -68,8 +70,8 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Plan 06-01 complete. Starting Wave 2 (06-02)
-- **Resume with:** `/gsd:plan-phase 6`
+- **Stopped at:** Plan 06-02 complete. Ready for 06-03 (auth UI pages)
+- **Resume with:** `/gsd:execute-phase 06-03`
 
 ---
 *State initialized: 2026-03-09*

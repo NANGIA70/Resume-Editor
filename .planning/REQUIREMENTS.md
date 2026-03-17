@@ -36,11 +36,11 @@
 
 ### Authentication
 
-- [ ] **AUTH-01**: User can sign up with email and password
-- [ ] **AUTH-02**: User can sign in with Google OAuth
-- [ ] **AUTH-03**: User session persists across browser refresh
+- [x] **AUTH-01**: User can sign up with email and password
+- [x] **AUTH-02**: User can sign in with Google OAuth
+- [x] **AUTH-03**: User session persists across browser refresh
 - [ ] **AUTH-04**: Unauthenticated users are redirected to login from protected routes
-- [ ] **AUTH-05**: User can log out
+- [x] **AUTH-05**: User can log out
 
 ### UI Shell & Theme
 
