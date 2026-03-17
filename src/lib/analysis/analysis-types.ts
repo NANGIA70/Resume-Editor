@@ -46,6 +46,8 @@ export interface SectionScore {
   sectionId: string;
   /** The section's type (experience, education, etc.) */
   sectionType: string;
+  /** The section's display title (e.g., "Work Experience", "Research Experience") */
+  sectionTitle?: string;
   /** Computed score for this section (0-100) */
   score: number;
   /** Maximum possible score (always 100) */

@@ -211,6 +211,7 @@ export function scoreExperienceSection(
     return {
       sectionId: section.id,
       sectionType: 'experience',
+      sectionTitle: section.title,
       score: 0,
       maxScore: 100,
       issues: [{
@@ -446,6 +447,7 @@ export function scoreExperienceSection(
   return {
     sectionId: section.id,
     sectionType: 'experience',
+    sectionTitle: section.title,
     score,
     maxScore: 100,
     issues: sortIssues(issues),
@@ -479,6 +481,7 @@ export function scoreSkillsSection(
     return {
       sectionId: section.id,
       sectionType: 'skills',
+      sectionTitle: section.title,
       score: 0,
       maxScore: 100,
       issues: [{
@@ -491,13 +494,11 @@ export function scoreSkillsSection(
     };
   }
 
-  // Collect all skills
+  // Collect all skills (skills sections use entry.skills array, not bullets)
   const allSkills: string[] = [];
   for (const entry of entries) {
-    allSkills.push(...entry.skills);
-    // Also consider bullet text as skills (some store skills in bullets)
-    for (const bullet of getVisibleBullets(entry)) {
-      if (bullet.text.trim()) allSkills.push(bullet.text.trim());
+    for (const skill of entry.skills) {
+      if (skill.trim()) allSkills.push(skill.trim());
     }
   }
 
@@ -596,6 +597,7 @@ export function scoreSkillsSection(
   return {
     sectionId: section.id,
     sectionType: 'skills',
+    sectionTitle: section.title,
     score,
     maxScore: 100,
     issues: sortIssues(issues),
@@ -624,6 +626,7 @@ export function scoreEducationSection(
     return {
       sectionId: section.id,
       sectionType: 'education',
+      sectionTitle: section.title,
       score: 0,
       maxScore: 100,
       issues: [{
@@ -781,6 +784,7 @@ export function scoreEducationSection(
   return {
     sectionId: section.id,
     sectionType: 'education',
+    sectionTitle: section.title,
     score,
     maxScore: 100,
     issues: sortIssues(issues),
@@ -810,6 +814,7 @@ export function scoreSummary(
     return {
       sectionId: 'summary',
       sectionType: 'summary',
+      sectionTitle: 'Summary',
       score: 0,
       maxScore: 100,
       issues: [{
@@ -899,6 +904,7 @@ export function scoreSummary(
   return {
     sectionId: 'summary',
     sectionType: 'summary',
+    sectionTitle: 'Summary',
     score,
     maxScore: 100,
     issues: sortIssues(issues),
@@ -942,6 +948,7 @@ export function scoreGenericSection(section: ResumeSection): SectionScore {
     return {
       sectionId: section.id,
       sectionType: section.type,
+      sectionTitle: section.title,
       score: 0,
       maxScore: 100,
       issues: [{
@@ -1128,6 +1135,7 @@ export function scoreGenericSection(section: ResumeSection): SectionScore {
   return {
     sectionId: section.id,
     sectionType: section.type,
+    sectionTitle: section.title,
     score,
     maxScore: 100,
     issues: sortIssues(issues),

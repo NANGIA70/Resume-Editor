@@ -34,6 +34,7 @@ export function AnimatedCounter({
 }: AnimatedCounterProps) {
   const [displayed, setDisplayed] = useState(value);
   const prevValueRef = useRef(value);
+  const displayedRef = useRef(value);
   const animationFrameRef = useRef<number | null>(null);
   const isFirstRender = useRef(true);
 
@@ -45,10 +46,13 @@ export function AnimatedCounter({
         const eased = easeOutCubic(progress);
         const current = Math.round(from + (to - from) * eased);
 
+        displayedRef.current = current;
         setDisplayed(current);
 
         if (progress < 1) {
           animationFrameRef.current = requestAnimationFrame(tick);
+        } else {
+          animationFrameRef.current = null;
         }
       };
       animationFrameRef.current = requestAnimationFrame(tick);
@@ -71,7 +75,7 @@ export function AnimatedCounter({
         cancelAnimationFrame(animationFrameRef.current);
       }
 
-      const from = displayed;
+      const from = displayedRef.current;
       prevValueRef.current = value;
       animate(from, value, performance.now());
     }
@@ -81,7 +85,7 @@ export function AnimatedCounter({
         cancelAnimationFrame(animationFrameRef.current);
       }
     };
-  }, [value, animate, displayed]);
+  }, [value, animate]);
 
   return (
     <span data-testid="animated-counter" className={className}>

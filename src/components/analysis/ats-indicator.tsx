@@ -57,18 +57,20 @@ export function ATSIndicator({ sectionId, issues }: ATSIndicatorProps) {
 
   return (
     <div data-testid="ats-indicator" className="inline-flex flex-col">
-      <button
-        type="button"
+      <span
+        role="button"
+        tabIndex={0}
         title={issueCountLabel}
-        onClick={() => setIsOpen(!isOpen)}
-        className="inline-flex items-center justify-center p-1 rounded-full hover:bg-gray-100 transition-colors"
+        onClick={(e) => { e.stopPropagation(); setIsOpen(!isOpen); }}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); setIsOpen(!isOpen); } }}
+        className="inline-flex items-center justify-center p-1 rounded-full hover:bg-gray-100 transition-colors cursor-pointer"
         aria-label={issueCountLabel}
         aria-expanded={isOpen}
       >
         <span
           className={cn('inline-block h-2 w-2 rounded-full', SEVERITY_DOT_COLOR[worstSeverity])}
         />
-      </button>
+      </span>
       {isOpen && <ATSDetailPanel issues={issues} isOpen={isOpen} />}
     </div>
   );

@@ -111,7 +111,7 @@ export function SectionFeedbackPanel({ scores }: SectionFeedbackPanelProps) {
             >
               <div className="flex-1 min-w-0">
                 <SectionScoreBar
-                  label={sectionLabel(score.sectionType)}
+                  label={score.sectionTitle || sectionLabel(score.sectionType)}
                   score={score.score}
                   maxScore={score.maxScore}
                 />

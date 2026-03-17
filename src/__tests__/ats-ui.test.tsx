@@ -199,7 +199,7 @@ describe('ATSIndicator', () => {
       makeIssue({ severity: 'info', sectionId: 'sec1' }),
     ];
     render(<ATSIndicator sectionId="sec1" issues={issues} />);
-    const button = screen.getByTestId('ats-indicator').querySelector('button');
+    const button = screen.getByTestId('ats-indicator').querySelector('[role="button"]');
     expect(button).toHaveAttribute('title', '3 ATS issues');
   });
 
@@ -208,7 +208,7 @@ describe('ATSIndicator', () => {
       makeIssue({ severity: 'critical', sectionId: 'sec1' }),
     ];
     render(<ATSIndicator sectionId="sec1" issues={issues} />);
-    const button = screen.getByTestId('ats-indicator').querySelector('button');
+    const button = screen.getByTestId('ats-indicator').querySelector('[role="button"]');
     expect(button).toHaveAttribute('title', '1 ATS issue');
   });
 
@@ -222,7 +222,7 @@ describe('ATSIndicator', () => {
     expect(screen.queryByTestId('ats-detail-panel')).toBeNull();
 
     // Click to open
-    const button = screen.getByTestId('ats-indicator').querySelector('button')!;
+    const button = screen.getByTestId('ats-indicator').querySelector('[role="button"]')!;
     fireEvent.click(button);
     expect(screen.getByTestId('ats-detail-panel')).toBeInTheDocument();
 
