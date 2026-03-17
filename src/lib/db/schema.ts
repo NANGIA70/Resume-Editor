@@ -1,10 +1,71 @@
 /**
  * Drizzle ORM schema for the SQLite database.
  *
- * Defines tables for the experience bank and job descriptions.
+ * Defines tables for:
+ * - Better Auth: user, session, account, verification
+ * - Experience bank and job descriptions (with userId columns)
+ * - User settings (encrypted API key storage)
  */
 import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core';
 import type { JDAnalysis } from '@/types/job-description';
+
+// ---------------------------------------------------------------------------
+// Better Auth tables (following default schema)
+// ---------------------------------------------------------------------------
+
+export const user = sqliteTable('user', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  email: text('email').notNull().unique(),
+  emailVerified: integer('email_verified', { mode: 'boolean' }).notNull(),
+  image: text('image'),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
+});
+
+export const session = sqliteTable('session', {
+  id: text('id').primaryKey(),
+  expiresAt: integer('expires_at', { mode: 'timestamp' }).notNull(),
+  token: text('token').notNull().unique(),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
+  ipAddress: text('ip_address'),
+  userAgent: text('user_agent'),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id),
+});
+
+export const account = sqliteTable('account', {
+  id: text('id').primaryKey(),
+  accountId: text('account_id').notNull(),
+  providerId: text('provider_id').notNull(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id),
+  accessToken: text('access_token'),
+  refreshToken: text('refresh_token'),
+  idToken: text('id_token'),
+  accessTokenExpiresAt: integer('access_token_expires_at', { mode: 'timestamp' }),
+  refreshTokenExpiresAt: integer('refresh_token_expires_at', { mode: 'timestamp' }),
+  scope: text('scope'),
+  password: text('password'),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
+});
+
+export const verification = sqliteTable('verification', {
+  id: text('id').primaryKey(),
+  identifier: text('identifier').notNull(),
+  value: text('value').notNull(),
+  expiresAt: integer('expires_at', { mode: 'timestamp' }).notNull(),
+  createdAt: integer('created_at', { mode: 'timestamp' }),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }),
+});
+
+// ---------------------------------------------------------------------------
+// Application tables
+// ---------------------------------------------------------------------------
 
 export const experienceBank = sqliteTable('experience_bank', {
   id: text('id').primaryKey(),
@@ -25,6 +86,7 @@ export const experienceBank = sqliteTable('experience_bank', {
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),
   archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
+  userId: text('user_id'),
 });
 
 export const jobDescriptions = sqliteTable('job_descriptions', {
@@ -39,4 +101,16 @@ export const jobDescriptions = sqliteTable('job_descriptions', {
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),
   archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
+  userId: text('user_id'),
+});
+
+// ---------------------------------------------------------------------------
+// User settings
+// ---------------------------------------------------------------------------
+
+export const userSettings = sqliteTable('user_settings', {
+  userId: text('user_id').primaryKey(),
+  encryptedApiKey: text('encrypted_api_key'),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
 });
