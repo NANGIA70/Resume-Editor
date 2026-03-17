@@ -142,47 +142,47 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ANLZ-03 | 5 | Analysis & Feedback | Complete |
 | ANLZ-04 | 5 | Analysis & Feedback | Complete |
 
-### v2 (Pending)
+### v2 (Active)
 
 | Requirement | Phase | Phase Name | Status |
 |-------------|-------|------------|--------|
-| AUTH-01 | — | — | Pending |
-| AUTH-02 | — | — | Pending |
-| AUTH-03 | — | — | Pending |
-| AUTH-04 | — | — | Pending |
-| AUTH-05 | — | — | Pending |
-| SHELL-01 | — | — | Pending |
-| SHELL-02 | — | — | Pending |
-| SHELL-03 | — | — | Pending |
-| SHELL-04 | — | — | Pending |
-| RESM-01 | — | — | Pending |
-| RESM-02 | — | — | Pending |
-| RESM-03 | — | — | Pending |
-| RESM-04 | — | — | Pending |
-| INPT-04 | — | — | Pending |
-| APPL-01 | — | — | Pending |
-| APPL-02 | — | — | Pending |
-| APPL-03 | — | — | Pending |
-| APPL-04 | — | — | Pending |
-| DASH-01 | — | — | Pending |
-| DASH-02 | — | — | Pending |
-| DASH-03 | — | — | Pending |
-| SETT-01 | — | — | Pending |
-| SETT-02 | — | — | Pending |
-| SETT-03 | — | — | Pending |
-| SETT-04 | — | — | Pending |
-| EXPB-01 | — | — | Pending |
-| EXPB-02 | — | — | Pending |
-| AITL-01 | — | — | Pending |
-| AITL-02 | — | — | Pending |
-| AITL-03 | — | — | Pending |
+| AUTH-01 | 6 | Auth & Database Foundation | Pending |
+| AUTH-02 | 6 | Auth & Database Foundation | Pending |
+| AUTH-03 | 6 | Auth & Database Foundation | Pending |
+| AUTH-04 | 6 | Auth & Database Foundation | Pending |
+| AUTH-05 | 6 | Auth & Database Foundation | Pending |
+| SHELL-01 | 7 | UI Shell & Theme System | Pending |
+| SHELL-02 | 7 | UI Shell & Theme System | Pending |
+| SHELL-03 | 7 | UI Shell & Theme System | Pending |
+| SHELL-04 | 7 | UI Shell & Theme System | Pending |
+| RESM-01 | 8 | Resume Management | Pending |
+| RESM-02 | 8 | Resume Management | Pending |
+| RESM-03 | 8 | Resume Management | Pending |
+| RESM-04 | 8 | Resume Management | Pending |
+| INPT-04 | 8 | Resume Management | Pending |
+| APPL-01 | 9 | Application Tracker | Pending |
+| APPL-02 | 9 | Application Tracker | Pending |
+| APPL-03 | 9 | Application Tracker | Pending |
+| APPL-04 | 9 | Application Tracker | Pending |
+| DASH-01 | 10 | Dashboard & Settings | Pending |
+| DASH-02 | 10 | Dashboard & Settings | Pending |
+| DASH-03 | 10 | Dashboard & Settings | Pending |
+| SETT-01 | 10 | Dashboard & Settings | Pending |
+| SETT-02 | 10 | Dashboard & Settings | Pending |
+| SETT-03 | 10 | Dashboard & Settings | Pending |
+| SETT-04 | 10 | Dashboard & Settings | Pending |
+| EXPB-01 | 11 | Experience Bank Dedup & AI Enhancement | Pending |
+| EXPB-02 | 11 | Experience Bank Dedup & AI Enhancement | Pending |
+| AITL-01 | 11 | Experience Bank Dedup & AI Enhancement | Pending |
+| AITL-02 | 11 | Experience Bank Dedup & AI Enhancement | Pending |
+| AITL-03 | 11 | Experience Bank Dedup & AI Enhancement | Pending |
 
 **Coverage:**
 - v1 requirements: 15 total (all complete)
-- v2 requirements: 27 total
-- Mapped to phases: 0 (pending roadmap creation)
-- Unmapped: 27
+- v2 requirements: 30 total
+- Mapped to phases: 30/30 (100%)
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-03-09*
-*Last updated: 2026-03-16 after v2.0 milestone requirements definition*
+*Last updated: 2026-03-16 after v2.0 roadmap creation*

@@ -1,226 +1,161 @@
 # Roadmap: ResumeForge
 
 **Created:** 2026-03-09
-**Granularity:** Standard (5 phases, 3-5 plans each)
+**Granularity:** Standard
 **Core Value:** Given a resume and a job description, produce a meaningfully better-targeted resume through intelligent restructuring, rewriting, and content selection based on the user's full professional inventory.
 
-## Phase Overview
+## Milestones
 
-| Phase | Name | Requirements | Delivers |
-|-------|------|--------------|----------|
-| 1 | Document Model & LaTeX Pipeline | Complete    | 2026-03-09 |
-| 2 | Visual Editor | Complete    | 2026-03-09 |
-| 3 | PDF Ingestion & Experience Bank | Complete    | 2026-03-11 |
-| 4 | AI Tailoring | Complete    | 2026-03-12 |
-| 5 | Analysis & Feedback | Complete    | 2026-03-16 |
+- :white_check_mark: **v1.0 Core Resume Tailoring** - Phases 1-5 (shipped 2026-03-16)
+- :construction: **v2.0 Full Product Experience** - Phases 6-11 (in progress)
 
-**Total v1 requirements:** 15
-**Mapped:** 15 (100%)
+## Phases
 
----
+<details>
+<summary>v1.0 Core Resume Tailoring (Phases 1-5) - SHIPPED 2026-03-16</summary>
 
-## Phase 1: Document Model & LaTeX Pipeline
+- [x] **Phase 1: Document Model & LaTeX Pipeline** - Foundation data model and PDF generation
+- [x] **Phase 2: Visual Editor** - Form-based editing with live PDF preview
+- [x] **Phase 3: PDF Ingestion & Experience Bank** - Upload parsing and professional inventory
+- [x] **Phase 4: AI Tailoring** - 4-intensity AI rewriting with experience bank integration
+- [x] **Phase 5: Analysis & Feedback** - ATS scoring, section feedback, explanation panels
 
-**Goal:** Establish the foundational data model and PDF generation pipeline that every subsequent phase builds upon.
+**Stats:** 5 phases, 28 plans, 15 requirements, 714+ tests
 
-**Requirements:**
-- **EDIT-02**: LaTeX-based PDF generation produces professional, ATS-friendly output
-- **EDIT-03**: User can choose from 3-5 ATS-friendly resume templates
+</details>
 
-**Rationale:** The `ResumeDocument` model is the dependency root -- PDF parsing, AI rewriting, LaTeX generation, and both editors all depend on it. The template-slot architecture must be designed from the start to prevent the critical pitfall of LLM-generated LaTeX syntax errors. Building LaTeX compilation first means every subsequent phase can produce visible PDF output.
+### v2.0 Full Product Experience (Phases 6-11)
 
-**Success Criteria:**
-1. User can fill in resume content via a basic form and download a professional PDF
-2. User can select between at least 3 distinct ATS-friendly templates and see different PDF output for each
-3. Generated PDFs contain selectable text (not images) and pass ATS parseability validation
-4. LaTeX compilation completes within 5 seconds for a standard 1-page resume
+**Milestone Goal:** Transform ResumeForge from a single-resume tool into a complete job application platform with authentication, multi-resume management, application tracking, and a premium redesigned UI.
 
-**Key Risks:**
-- LaTeX compilation latency and Docker image size (mitigate with curated TeX Live subset)
-- Template design complexity (mitigate with established ATS-friendly LaTeX resume classes)
+- [ ] **Phase 6: Auth & Database Foundation** - User accounts, session management, userId-scoped data access, schema migration
+- [ ] **Phase 7: UI Shell & Theme System** - Landing page, sidebar navigation, dark/light mode, color token migration
+- [ ] **Phase 8: Resume Management** - Multi-resume card grid, CRUD, editor migration, DOCX upload, resume tabs
+- [ ] **Phase 9: Application Tracker** - Kanban board with 6 columns, drag-and-drop, application CRUD
+- [ ] **Phase 10: Dashboard & Settings** - Stats cards, pipeline summary, quick actions, profile/API key/theme/defaults settings
+- [ ] **Phase 11: Experience Bank Dedup & AI Enhancement** - Fuzzy dedup with merge UI, deep analysis mode, cover letter generation
 
-**Depends on:** Nothing (foundation phase)
-**Unlocks:** Phase 2 (editor), Phase 3 (parsing target model), Phase 4 (AI output format)
+## Phase Details
 
-**Plans:** 4/4 plans complete
+### Phase 6: Auth & Database Foundation
+**Goal**: Users can securely create accounts and log in, and all existing data becomes user-scoped with a migration-safe database schema
+**Depends on**: Phase 5 (v1 complete)
+**Requirements**: AUTH-01, AUTH-02, AUTH-03, AUTH-04, AUTH-05
+**Success Criteria** (what must be TRUE):
+  1. User can create an account with email and password, then log in and see their data
+  2. User can sign in with Google OAuth and land on the authenticated app
+  3. User session persists across browser refresh without requiring re-login
+  4. Unauthenticated visitors are redirected to login when accessing any protected route
+  5. User can log out and cannot access protected routes until logging in again
+**Plans**: TBD
 
-Plans:
-- [x] 01-01-PLAN.md -- Project scaffold, ResumeDocument data model, Zod schema, test infrastructure (completed 2026-03-09)
-- [x] 01-02-PLAN.md -- LaTeX escaping and 3 ATS-friendly templates (Classic, Modern, Minimal) with TDD (completed 2026-03-09)
-- [x] 01-03-PLAN.md -- LaTeX compiler service, /api/compile route, ATS parseability validation (completed 2026-03-09)
-- [x] 01-04-PLAN.md -- Basic form UI, template selector, PDF download flow, end-to-end verification (built 2026-03-09, checkpoint pending)
+### Phase 7: UI Shell & Theme System
+**Goal**: The application has a polished public-facing landing page and all authenticated pages share a consistent sidebar layout with full dark/light mode support
+**Depends on**: Phase 6 (auth determines public vs. authenticated route groups)
+**Requirements**: SHELL-01, SHELL-02, SHELL-03, SHELL-04
+**Success Criteria** (what must be TRUE):
+  1. Unauthenticated visitor sees a landing page with value proposition, before/after example, and a clear sign-up CTA
+  2. Authenticated user sees a sidebar with navigation to Dashboard, Resumes, Applications, Experience Bank, and Settings
+  3. User can toggle between dark and light mode, and the choice persists across sessions
+  4. All existing v1 components and all new v2 pages render correctly in both dark and light mode (no hardcoded colors breaking contrast)
+**Plans**: TBD
 
----
+### Phase 8: Resume Management
+**Goal**: Users can manage multiple base resumes as a card collection, upload DOCX files, and switch between open resumes via tabs in the editor
+**Depends on**: Phase 6 (userId-scoped resume storage), Phase 7 (sidebar navigation, theme system for new components)
+**Requirements**: RESM-01, RESM-02, RESM-03, RESM-04, INPT-04
+**Success Criteria** (what must be TRUE):
+  1. User can view all their resumes as a card grid showing name, last modified date, and ATS score badge
+  2. User can create a new resume by uploading a PDF, uploading a DOCX, uploading a LaTeX file, or starting from a template
+  3. User can duplicate, rename, and delete a resume from the card grid without leaving the page
+  4. User can open multiple resumes and switch between them via tabs in the editor without losing unsaved changes
+  5. Editor loads a specific resume by URL and auto-saves changes to the database (not localStorage)
+**Plans**: TBD
 
-## Phase 2: Visual Editor
+### Phase 9: Application Tracker
+**Goal**: Users can track job applications through a visual kanban board from initial save through final outcome
+**Depends on**: Phase 8 (applications link to resumes), Phase 6 (applications link to JDs already in DB from v1)
+**Requirements**: APPL-01, APPL-02, APPL-03, APPL-04
+**Success Criteria** (what must be TRUE):
+  1. User can create an application by linking a resume and a job description, with the application appearing in the Saved column
+  2. User can view all applications as a kanban board with 6 columns: Saved, Applied, Phone Screen, Onsite, Offer, Rejected
+  3. User can drag an application card between columns and the status change persists after page refresh
+  4. Each application card displays company name, role title, match score badge, and last activity timestamp
+**Plans**: TBD
 
-**Goal:** Provide a user-friendly editing experience that hides LaTeX complexity behind a visual interface with live preview.
+### Phase 10: Dashboard & Settings
+**Goal**: Users have a central hub showing their job search progress at a glance and can configure all personal preferences
+**Depends on**: Phase 8 (resume data for stats), Phase 9 (application data for pipeline)
+**Requirements**: DASH-01, DASH-02, DASH-03, SETT-01, SETT-02, SETT-03, SETT-04
+**Success Criteria** (what must be TRUE):
+  1. Dashboard displays stats cards for total resumes, active applications, and average match score with real data
+  2. Dashboard shows application pipeline summary with counts per stage matching the kanban board
+  3. User can click quick action buttons on the dashboard to create a new resume or new application
+  4. User can view and edit their profile name and email on the settings page
+  5. User can manage their Claude API key with encrypted server-side storage and masked display in the UI
+**Plans**: TBD
 
-**Requirements:**
-- **EDIT-01**: User can edit resume content through a visual editor (LaTeX hidden behind the scenes)
+### Phase 11: Experience Bank Dedup & AI Enhancement
+**Goal**: The experience bank intelligently detects and merges duplicate entries, and users can access advanced AI features including multi-persona deep analysis and cover letter generation
+**Depends on**: Phase 8 (multiple parsed resumes populate the experience bank with potential duplicates), Phase 10 (settings for API key management)
+**Requirements**: EXPB-01, EXPB-02, AITL-01, AITL-02, AITL-03
+**Success Criteria** (what must be TRUE):
+  1. System surfaces near-duplicate experience entries when a user has parsed multiple resumes, with a count badge in the experience bank navigation
+  2. User can review duplicate pairs in a side-by-side comparison and merge them into a single canonical entry
+  3. User can toggle "Deep Analysis" mode before tailoring, which runs multi-persona review (recruiter, hiring manager, ATS, domain expert) and produces richer suggestions
+  4. User can generate a cover letter from their resume, experience bank, and target JD, formatted in their personal table template
+**Plans**: TBD
 
-**Rationale:** The visual editor is the primary editing path for the majority of users (non-technical). It must be built on top of the Phase 1 document model and compiler so that edits flow through to PDF output. This phase makes ResumeForge usable as a standalone resume editor even before AI features land.
+## Progress
 
-**Success Criteria:**
-1. User can edit all resume sections (contact, summary, experience, education, skills, certifications) through form-based UI without seeing LaTeX
-2. Changes in the visual editor update the PDF preview within 2 seconds
-3. User can add, remove, and reorder sections and bullet points via drag-and-drop or explicit controls
-4. The editor preserves all content through save/reload cycles without data loss
+**Execution Order:** Phases execute in numeric order: 6 -> 7 -> 8 -> 9 -> 10 -> 11
 
-**Key Risks:**
-- Visual editor to LaTeX round-trip fidelity (mitigate by using the document model as source of truth, never parsing LaTeX back)
-
-**Depends on:** Phase 1 (document model, LaTeX pipeline, templates)
-**Unlocks:** Phase 3 (parsed resume populates editor), Phase 4 (AI suggestions displayed in editor)
-
-**Plans:** 5/5 plans complete
-
-Plans:
-- [x] 02-01-PLAN.md -- shadcn/ui setup + split-pane EditorLayout with resizable panels (completed 2026-03-09)
-- [x] 02-02-PLAN.md -- Live PDF preview with iframe, debounced compilation, AbortController (completed 2026-03-09)
-- [x] 02-03-PLAN.md -- Section-type-specific form components, shadcn UI replacement (completed 2026-03-09)
-- [x] 02-04-PLAN.md -- Drag-and-drop reordering with @dnd-kit (completed 2026-03-09)
-- [ ] 02-05-PLAN.md -- Undo/redo with zundo, polish, responsive mobile fallback
-
----
-
-## Phase 3: PDF Ingestion & Experience Bank
-
-**Goal:** Enable users to import existing resumes and build a comprehensive professional inventory that powers intelligent AI tailoring.
-
-**Requirements:**
-- **INPT-01**: User can upload a resume as PDF and have it parsed into structured data
-- **INPT-03**: User can create and manage a full experience bank (projects, jobs, skills, certifications, education)
-
-**Rationale:** PDF upload is the user's natural entry point -- they already have a resume. The experience bank is the core differentiator: the AI can only suggest content swaps if it knows the user's full professional inventory. These are tightly coupled because parsed resume content seeds the experience bank, giving users an immediate populated bank rather than requiring manual entry of everything.
-
-**Success Criteria:**
-1. User can upload a PDF resume and see it parsed into the visual editor with sections correctly identified
-2. User can review and correct any parsing errors before accepting the parsed result
-3. User can create, edit, and delete experience bank entries across all categories (projects, jobs, skills, certifications, education)
-4. Parsed resume content auto-populates the experience bank with entries the user can review and keep or discard
-5. Experience bank entries persist across sessions and are available for AI tailoring in Phase 4
-
-**Key Risks:**
-- PDF text extraction accuracy varies across resume formats (mitigate with test corpus, graceful fallbacks, user review step)
-- Image-based PDFs return no text (mitigate with early detection and clear user messaging)
-
-**Depends on:** Phase 1 (document model as parse target), Phase 2 (editor to display parsed content)
-**Unlocks:** Phase 4 (experience bank feeds AI content selection)
-
-**Plans:** 6/6 plans complete
-
-Plans:
-- [x] 03-01-PLAN.md -- Database setup + experience bank model (SQLite + Drizzle ORM, types, repository, CRUD API routes) (completed 2026-03-09)
-- [x] 03-02-PLAN.md -- PDF text extraction + Claude parsing (pdf-parse extractor, Anthropic SDK, structured output, /api/parse) (completed 2026-03-09)
-- [x] 03-03-PLAN.md -- Upload UI + parse review flow (react-dropzone, progress indicator, review banner, accept/discard) (completed 2026-03-10)
-- [x] 03-04-PLAN.md -- LaTeX-first infrastructure (rawLatex field, dual compile path, .tex/.zip extractors, 47 tests) (completed 2026-03-10)
-- [x] 03-05-PLAN.md -- Choice-based onboarding UI (3-option getting started, configurable dropzone, persisted state, 15 tests) (completed 2026-03-10)
-- [x] 03-06-PLAN.md -- Experience bank UI + seeding from parsed resume (completed 2026-03-11, checkpoint pending)
-
----
-
-## Phase 4: AI Tailoring
-
-**Goal:** Deliver the core value proposition -- AI-powered resume tailoring with multiple intensity levels, experience bank integration, and granular user control over every suggestion.
-
-**Requirements:**
-- **INPT-02**: User can paste or type a target job description
-- **TAIL-01**: User can receive AI-powered content rewriting of their resume via Claude API
-- **TAIL-02**: User can see a match score showing how well their resume aligns with the JD
-- **TAIL-03**: User can choose from four intensity levels: keyword alignment, minor tweaks, balanced restructure, complete restart
-- **TAIL-04**: AI suggests content swaps from the experience bank based on JD relevance
-- **TAIL-05**: User can see inline change annotations and accept/reject each suggestion individually
-
-**Rationale:** This phase is the heart of ResumeForge and depends on all prior phases: the document model (Phase 1) defines the AI's output format, the editor (Phase 2) displays suggestions, and the experience bank (Phase 3) provides the content inventory for intelligent selection. Each intensity level requires its own prompt template. The diff/annotation engine must ship with the initial AI feature to establish user trust -- users need to see and control every change.
-
-**Success Criteria:**
-1. User can paste a job description and receive a tailored version of their resume within 30 seconds
-2. User can select each of the four intensity levels and see meaningfully different output for the same resume/JD pair
-3. User can see a numeric match score that changes based on tailoring intensity and accepted suggestions
-4. User can view inline annotations showing what changed and accept or reject each suggestion individually
-5. At balanced and restart intensity levels, the AI suggests content swaps from the experience bank with clear attribution to the source entry
-
-**Key Risks:**
-- AI hallucination of fabricated experience (mitigate with anti-hallucination prompts, source attribution, diff-based review)
-- Indistinguishable intensity levels (mitigate with separate prompt templates per level)
-- Claude API cost explosion (mitigate with Sonnet for simple tasks, context pre-filtering, prompt caching)
-
-**Depends on:** Phase 1 (output format), Phase 2 (suggestion display), Phase 3 (experience bank, JD input)
-**Unlocks:** Phase 5 (analysis and feedback layer)
-
-**Plans:** 7/7 plans complete
-
-Plans:
-- [x] 04-01-PLAN.md -- JD storage + analysis pipeline (SQLite schema, repository CRUD, Claude Haiku analysis, 6 API endpoints, 52 tests) (completed 2026-03-11)
-- [x] 04-02-PLAN.md -- Tailoring prompt templates + API (4 intensity-level prompts with anti-hallucination, tailoring service, validator, /api/tailor endpoint, 77 tests) (completed 2026-03-12)
-- [x] 04-03-PLAN.md -- Keyword pre-filter + match score (topK=15, weighted score 0-100, abbreviation matching, 49 tests) (completed 2026-03-12)
-- [x] 04-04-PLAN.md -- Diff/annotation engine + suggestion state (jsdiff word/line diff, suggestion applier, tailoring Zustand store, 44 tests) (completed 2026-03-12)
-- [x] 04-05-PLAN.md -- JD input UI + tailoring flow UI (/jd page, keyword editor, intensity selector, saved JD list, 17 tests) (completed 2026-03-12)
-- [x] 04-06-PLAN.md -- Match score UI + inline diff UI (score badge, breakdown panel, inline diff bullets, swap cards, tailoring toolbar, LaTeX diff, 30 tests) (completed 2026-03-12)
-- [x] 04-07-PLAN.md -- Integration tests + human checkpoint (20 integration tests, 585 total tests pass, checkpoint pending) (completed 2026-03-12)
-
----
-
-## Phase 5: Analysis & Feedback
-
-**Goal:** Provide actionable, explainable feedback that helps users understand and improve their resume's effectiveness beyond raw AI suggestions.
-
-**Requirements:**
-- **ANLZ-01**: User receives ATS compatibility checks on their resume
-- **ANLZ-02**: User receives section-by-section feedback (summary, experience, skills, education)
-- **ANLZ-03**: Each AI suggestion includes an explanation of why the change was recommended
-- **ANLZ-04**: ATS score updates in real-time as the user edits
-
-**Rationale:** Analysis features transform ResumeForge from a black-box AI tool into an educational coaching experience. ATS checks address user anxiety about automated filtering. Section-by-section feedback gives targeted improvement guidance. Explanation annotations build trust by making the AI's reasoning transparent. Real-time score updates create a satisfying feedback loop that encourages iterative improvement. These features layer on top of the complete tailoring pipeline from Phase 4.
-
-**Success Criteria:**
-1. User can see ATS compatibility warnings (missing sections, formatting issues, keyword gaps) with specific fix suggestions
-2. User receives distinct feedback for each resume section with actionable improvement recommendations
-3. Every AI suggestion displays a human-readable explanation of why the change was recommended
-4. The ATS score visibly updates within 3 seconds of the user making an edit, without requiring a manual refresh
-
-**Key Risks:**
-- Real-time scoring latency (mitigate with client-side heuristic scoring for instant feedback, server-side AI scoring on debounced updates)
-- Explanation quality (mitigate with structured output schemas that require Claude to provide reasoning)
-
-**Depends on:** Phase 4 (AI tailoring pipeline, match scoring, annotation infrastructure)
-**Unlocks:** v1 release readiness
-
-**Plans:** 6/6 plans complete
-
-Plans:
-- [x] 05-01-PLAN.md -- ATS heuristic scoring engine (16 checks, 3 severity levels, shared analysis types, 41 TDD tests) (completed 2026-03-16)
-- [x] 05-02-PLAN.md -- Section-level analysis engine (dual-mode scoring, concrete fix suggestions, 33 TDD tests) (completed 2026-03-16)
-- [x] 05-03-PLAN.md -- ATS check UI components (AnimatedCounter, ATSScoreBadge, ATSIndicator, ATSDetailPanel, 22 TDD tests) (completed 2026-03-16)
-- [x] 05-04-PLAN.md -- Section feedback UI (SectionScoreBar, SectionFeedbackPanel, progressive disclosure, 16 TDD tests) (completed 2026-03-16)
-- [x] 05-05-PLAN.md -- Explanation panel + truncation fix (ExplanationPanel, ConfidenceBadge, InlineDiffBullet update, 14 TDD tests) (completed 2026-03-16)
-- [x] 05-06-PLAN.md -- Integration + verification (analysis store, useAnalysis hook, editor integration, AnimatedCounter upgrade, 15 integration tests, 714 total tests) (completed 2026-03-16)
-
----
+| Phase | Milestone | Plans Complete | Status | Completed |
+|-------|-----------|----------------|--------|-----------|
+| 1. Document Model & LaTeX Pipeline | v1.0 | 4/4 | Complete | 2026-03-09 |
+| 2. Visual Editor | v1.0 | 5/5 | Complete | 2026-03-09 |
+| 3. PDF Ingestion & Experience Bank | v1.0 | 6/6 | Complete | 2026-03-11 |
+| 4. AI Tailoring | v1.0 | 7/7 | Complete | 2026-03-12 |
+| 5. Analysis & Feedback | v1.0 | 6/6 | Complete | 2026-03-16 |
+| 6. Auth & Database Foundation | v2.0 | 0/? | Not started | - |
+| 7. UI Shell & Theme System | v2.0 | 0/? | Not started | - |
+| 8. Resume Management | v2.0 | 0/? | Not started | - |
+| 9. Application Tracker | v2.0 | 0/? | Not started | - |
+| 10. Dashboard & Settings | v2.0 | 0/? | Not started | - |
+| 11. Experience Bank Dedup & AI Enhancement | v2.0 | 0/? | Not started | - |
 
 ## Dependency Graph
 
 ```
-Phase 1: Document Model & LaTeX Pipeline
+v1.0 (Phases 1-5) [Complete]
     |
     v
-Phase 2: Visual Editor
+Phase 6: Auth & Database Foundation
     |
     v
-Phase 3: PDF Ingestion & Experience Bank
+Phase 7: UI Shell & Theme System
     |
     v
-Phase 4: AI Tailoring
+Phase 8: Resume Management -------+
+    |                              |
+    v                              v
+Phase 9: Application Tracker      |
+    |                              |
+    +------------------------------+
     |
     v
-Phase 5: Analysis & Feedback
+Phase 10: Dashboard & Settings
     |
     v
-  [v1 Release]
+Phase 11: Experience Bank Dedup & AI Enhancement
+    |
+    v
+  [v2.0 Release]
 ```
 
 ## Requirement Traceability Matrix
+
+### v1 (Complete)
 
 | Requirement | Description | Phase |
 |-------------|-------------|-------|
@@ -240,8 +175,46 @@ Phase 5: Analysis & Feedback
 | ANLZ-03 | Explanation annotations | 5 |
 | ANLZ-04 | Real-time ATS score updates | 5 |
 
-**Coverage: 15/15 (100%)**
+**v1 Coverage: 15/15 (100%)**
+
+### v2 (Active)
+
+| Requirement | Description | Phase |
+|-------------|-------------|-------|
+| AUTH-01 | Sign up with email/password | 6 |
+| AUTH-02 | Sign in with Google OAuth | 6 |
+| AUTH-03 | Session persistence across refresh | 6 |
+| AUTH-04 | Redirect unauthenticated to login | 6 |
+| AUTH-05 | Log out | 6 |
+| SHELL-01 | Landing page with CTA | 7 |
+| SHELL-02 | Sidebar navigation | 7 |
+| SHELL-03 | Dark/light mode with system detection | 7 |
+| SHELL-04 | Theme toggle in navigation | 7 |
+| RESM-01 | Resume card grid (Resume Bank) | 8 |
+| RESM-02 | Create new resume (upload or template) | 8 |
+| RESM-03 | Duplicate, edit, delete resume | 8 |
+| RESM-04 | Resume tabs in editor | 8 |
+| INPT-04 | DOCX upload and parsing | 8 |
+| APPL-01 | Create application linked to resume + JD | 9 |
+| APPL-02 | Kanban board view | 9 |
+| APPL-03 | Drag between kanban columns | 9 |
+| APPL-04 | Application card display | 9 |
+| DASH-01 | Dashboard stats cards | 10 |
+| DASH-02 | Application pipeline summary | 10 |
+| DASH-03 | Dashboard quick actions | 10 |
+| SETT-01 | Profile management | 10 |
+| SETT-02 | API key management (encrypted) | 10 |
+| SETT-03 | Theme preference persistence | 10 |
+| SETT-04 | Default template and intensity | 10 |
+| EXPB-01 | Detect near-duplicate entries | 11 |
+| EXPB-02 | Review and merge duplicates | 11 |
+| AITL-01 | Toggle Deep Analysis mode | 11 |
+| AITL-02 | Multi-persona deep analysis review | 11 |
+| AITL-03 | Cover letter generation | 11 |
+
+**v2 Coverage: 30/30 (100%)**
 
 ---
 *Roadmap created: 2026-03-09*
+*v2.0 roadmap added: 2026-03-16*
 *Derived from: REQUIREMENTS.md, research/SUMMARY.md*
