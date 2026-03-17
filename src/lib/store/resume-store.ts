@@ -466,7 +466,16 @@ export const useResumeStore = create<ResumeStore>()(
     ),
     {
       name: 'resume-forge-storage',
+      version: 1,
       partialize: (state) => ({ document: state.document, onboardingComplete: state.onboardingComplete }),
+      migrate: (persistedState: unknown, version: number) => {
+        const state = persistedState as Record<string, unknown>;
+        if (version === 0) {
+          // Pre-versioning users: shape is already correct, return as-is
+          return state;
+        }
+        return state;
+      },
       // reviewMode and previousDocument are intentionally excluded from persistence
     }
   )
