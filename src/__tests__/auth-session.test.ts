@@ -1,9 +1,17 @@
 /**
  * Auth session tests.
  *
- * Tests requireAuth() helper and proxy route protection logic.
- * Uses mocked auth.api.getSession for unit testing since Better Auth
- * integration testing requires full server setup.
+ * Tests:
+ * 1. requireAuth() returns 401 when no session
+ * 2. requireAuth() returns session when valid
+ * 3. requireAuth() calls getSession with correct headers
+ * 4. proxy() allows public paths without session
+ * 5. proxy() redirects unauthenticated requests to /auth
+ * 6. proxy() passes through API requests
+ * 7. proxy() allows authenticated requests
+ * 8. catch-all route exports GET and POST handlers
+ *
+ * Uses mocked auth.api.getSession for unit testing.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest, NextResponse } from 'next/server';
@@ -29,7 +37,26 @@ vi.mock('@/lib/auth', () => ({
 }));
 
 // ---------------------------------------------------------------------------
-// Test 1 & 2 & 3 & 4: requireAuth and proxy
+// Mock better-auth/cookies for proxy tests
+// ---------------------------------------------------------------------------
+const mockGetSessionCookie = vi.fn();
+vi.mock('better-auth/cookies', () => ({
+  getSessionCookie: (...args: unknown[]) => mockGetSessionCookie(...args),
+}));
+
+// ---------------------------------------------------------------------------
+// Mock better-auth/next-js for route handler tests
+// ---------------------------------------------------------------------------
+vi.mock('better-auth/next-js', () => ({
+  toNextJsHandler: (authInstance: unknown) => ({
+    GET: async (req: Request) => new Response('auth-get', { status: 200 }),
+    POST: async (req: Request) => new Response('auth-post', { status: 200 }),
+  }),
+  nextCookies: () => ({}),
+}));
+
+// ---------------------------------------------------------------------------
+// requireAuth tests
 // ---------------------------------------------------------------------------
 
 describe('requireAuth()', () => {
@@ -45,7 +72,6 @@ describe('requireAuth()', () => {
 
     expect(result.session).toBeNull();
     expect(result.error).not.toBeNull();
-    // Verify the error is a 401 response
     expect(result.error).toBeInstanceOf(NextResponse);
     if (result.error) {
       expect(result.error.status).toBe(401);
@@ -81,21 +107,79 @@ describe('requireAuth()', () => {
   });
 });
 
+// ---------------------------------------------------------------------------
+// proxy tests
+// ---------------------------------------------------------------------------
+
 describe('proxy()', () => {
-  it('allows requests to public paths without session', () => {
-    // Dynamic import to avoid module resolution issues
-    // proxy.ts uses getSessionCookie from better-auth/cookies
-    // We test the logic by importing the function
+  function makeRequest(pathname: string): NextRequest {
+    return new NextRequest(new URL(pathname, 'http://localhost:3000'));
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('allows requests to / without session', async () => {
+    mockGetSessionCookie.mockReturnValue(null);
+    const { proxy } = await import('@/proxy');
+
+    const response = proxy(makeRequest('/'));
+    // NextResponse.next() has no redirect
+    expect(response.headers.get('location')).toBeNull();
+  });
+
+  it('allows requests to /auth without session', async () => {
+    mockGetSessionCookie.mockReturnValue(null);
+    const { proxy } = await import('@/proxy');
+
+    const response = proxy(makeRequest('/auth'));
+    expect(response.headers.get('location')).toBeNull();
+  });
+
+  it('allows requests to /auth/verify without session', async () => {
+    mockGetSessionCookie.mockReturnValue(null);
+    const { proxy } = await import('@/proxy');
+
+    const response = proxy(makeRequest('/auth/verify'));
+    expect(response.headers.get('location')).toBeNull();
+  });
+
+  it('passes through API requests without session', async () => {
+    mockGetSessionCookie.mockReturnValue(null);
+    const { proxy } = await import('@/proxy');
+
+    const response = proxy(makeRequest('/api/auth/session'));
+    expect(response.headers.get('location')).toBeNull();
+  });
+
+  it('redirects unauthenticated requests to protected paths', async () => {
+    mockGetSessionCookie.mockReturnValue(null);
+    const { proxy } = await import('@/proxy');
+
+    const response = proxy(makeRequest('/dashboard'));
+    const location = response.headers.get('location');
+    expect(location).toBeTruthy();
+    expect(location).toContain('/auth');
+    expect(location).toContain('redirect=%2Fdashboard');
+  });
+
+  it('allows authenticated requests to protected paths', async () => {
+    mockGetSessionCookie.mockReturnValue('session-token-value');
+    const { proxy } = await import('@/proxy');
+
+    const response = proxy(makeRequest('/dashboard'));
+    expect(response.headers.get('location')).toBeNull();
   });
 });
 
+// ---------------------------------------------------------------------------
+// catch-all route handler tests
+// ---------------------------------------------------------------------------
+
 describe('catch-all route handler', () => {
-  it('exports GET and POST handlers from /api/auth/[...all]/route.ts', async () => {
-    // Verify the route module exports the expected handlers
-    // This is a structural test - the file must exist and export GET/POST
-    const routeModule = await import(
-      '@/app/api/auth/[...all]/route'
-    );
+  it('exports GET and POST handlers', async () => {
+    const routeModule = await import('@/app/api/auth/[...all]/route');
     expect(routeModule.GET).toBeDefined();
     expect(routeModule.POST).toBeDefined();
     expect(typeof routeModule.GET).toBe('function');
