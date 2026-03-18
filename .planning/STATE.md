@@ -2,31 +2,31 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Product Experience
-current_phase: Phase 6 — Auth & Database Foundation
-current_plan: 06-04 (checkpoint)
-status: unknown
-stopped_at: Phase 7 context gathered
-last_updated: "2026-03-18T20:36:08.387Z"
+current_phase: Phase 7 — UI Shell & Theme System
+current_plan: 07-02
+status: executing
+stopped_at: Completed 07-01-PLAN.md
+last_updated: "2026-03-18T21:31:44Z"
 progress:
   total_phases: 6
-  completed_phases: 1
-  total_plans: 4
-  completed_plans: 4
+  completed_phases: 2
+  total_plans: 5
+  completed_plans: 5
 ---
 
 # Project State: ResumeForge
 
 **Last updated:** 2026-03-18
-**Current phase:** Phase 6 — Auth & Database Foundation
-**Current plan:** 06-04 (checkpoint)
-**Overall status:** Executing Phase 6 (3/4 plans complete, 06-04 at human-verify checkpoint)
+**Current phase:** Phase 7 — UI Shell & Theme System
+**Current plan:** 07-02
+**Overall status:** Executing Phase 7 (1/? plans complete)
 
 ## Phase Status
 
 | Phase | Name | Status | Progress |
 |-------|------|--------|----------|
-| 6 | Auth & Database Foundation | In progress | 3/4 |
-| 7 | UI Shell & Theme System | Not started | 0/? |
+| 6 | Auth & Database Foundation | Complete | 4/4 |
+| 7 | UI Shell & Theme System | In progress | 1/? |
 | 8 | Resume Management | Not started | 0/? |
 | 9 | Application Tracker | Not started | 0/? |
 | 10 | Dashboard & Settings | Not started | 0/? |
@@ -41,12 +41,13 @@ progress:
 - Plan 06-01: Schema with auth tables, userId columns, Drizzle Kit migrations, API key encryption
 - Plan 06-02: Better Auth server, client hooks, requireAuth helper, proxy middleware
 - Plan 06-03: userId-scoped repositories, requireAuth on all 9 API routes, backfill function
-- Plan 06-04 Task 1: Auth UI with Login/Sign Up tabs, Google OAuth, verify page (awaiting human verification)
+- Plan 06-04: Auth UI with Login/Sign Up tabs, Google OAuth, verify page
+- Plan 07-01: Theme infrastructure (next-themes, ThemeProvider, ThemeToggle), route groups (app)/(auth), shadcn sidebar, CSS specificity fix
 
 ## What Is Next
 
-- Human verification of auth flow (06-04 Task 2 checkpoint)
-- After approval, Phase 6 complete -- begin Phase 7 (UI Shell & Theme System)
+- Plan 07-02: Landing page and sidebar implementation
+- Plan 07-03: Color token migration (177 hardcoded color references)
 
 ## Decisions Made
 
@@ -61,6 +62,8 @@ progress:
 | userId as first param in repos | 2026-03-18 | Makes forgetting it a compile error, defense in depth |
 | findById checks id AND userId | 2026-03-18 | Prevents cross-user access by guessing entry IDs |
 | Vague auth error messages | 2026-03-18 | Never reveal if email exists or which credential was wrong |
+| Suspense boundary for auth page | 2026-03-18 | Next.js 16 requires Suspense for useSearchParams in static pages |
+| / exact-match public in proxy | 2026-03-18 | startsWith('//') prevents wildcard match for all paths |
 
 ## Accumulated Context (from v1)
 
@@ -79,6 +82,7 @@ progress:
 | 06-02 | 5min | 2 | 8 |
 | 06-03 | 8min | 2 | 22 |
 | 06-04 | 2min | 1/2 | 5 |
+| 07-01 | 12min | 2 | 34 |
 
 ## Blockers
 
@@ -86,8 +90,8 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Phase 7 context gathered
-- **Resume with:** `/gsd:execute-phase 06-04` (continuation from checkpoint)
+- **Stopped at:** Completed 07-01-PLAN.md
+- **Resume with:** `/gsd:execute-phase 07-02`
 
 ---
 *State initialized: 2026-03-09*

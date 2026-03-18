@@ -46,7 +46,7 @@
 
 - [ ] **SHELL-01**: Landing page with value proposition, before/after example, and CTA
 - [ ] **SHELL-02**: Sidebar navigation with Dashboard, Resumes, Applications, Experience Bank, Settings
-- [ ] **SHELL-03**: Dark and light mode with system theme detection
+- [x] **SHELL-03**: Dark and light mode with system theme detection
 - [ ] **SHELL-04**: Theme toggle accessible from navigation
 
 ### Resume Management
