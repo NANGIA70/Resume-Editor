@@ -71,13 +71,15 @@ Plans:
 
 ### Phase 07.1: Design Polish — Landing Page, Logo, Theme Quality (INSERTED)
 
-**Goal:** [Urgent work - to be planned]
-**Requirements**: TBD
+**Goal:** Elevate the landing page, logo, and editor to premium design quality with distinctive typography, bold aesthetics, atmospheric depth, and polished light/dark mode across all pages
+**Requirements**: POLISH-LOGO, POLISH-LANDING, POLISH-EDITOR, POLISH-SIDEBAR
 **Depends on:** Phase 7
-**Plans:** 0 plans
+**Plans:** 3 plans
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 07.1 to break down)
+- [ ] 07.1-01-PLAN.md — Shared LogoMark component (resume+anvil SVG, used in sidebar and landing page)
+- [ ] 07.1-02-PLAN.md — Landing page redesign with distinctive typography, bold aesthetic, staggered animations (checkpoint)
+- [ ] 07.1-03-PLAN.md — Editor sidebar resize conflict fix and dark mode verification
 
 ### Phase 8: Resume Management
 **Goal**: Users can manage multiple base resumes as a card collection, upload DOCX files, and switch between open resumes via tabs in the editor
@@ -154,6 +156,7 @@ Plans:
 | 5. Analysis & Feedback | v1.0 | 6/6 | Complete | 2026-03-16 |
 | 6. Auth & Database Foundation | v2.0 | 3/4 | Checkpoint | - |
 | 7. UI Shell & Theme System | v2.0 | 0/3 | Planned | - |
+| 07.1 Design Polish | v2.0 | 0/3 | Planned | - |
 | 8. Resume Management | v2.0 | 0/? | Not started | - |
 | 9. Application Tracker | v2.0 | 0/? | Not started | - |
 | 10. Dashboard & Settings | v2.0 | 0/? | Not started | - |
@@ -169,6 +172,9 @@ Phase 6: Auth & Database Foundation
     |
     v
 Phase 7: UI Shell & Theme System
+    |
+    v
+Phase 07.1: Design Polish (INSERTED)
     |
     v
 Phase 8: Resume Management -------+
@@ -225,6 +231,10 @@ Phase 11: Experience Bank Dedup & AI Enhancement
 | SHELL-02 | Sidebar navigation | 7 |
 | SHELL-03 | Dark/light mode with system detection | 7 |
 | SHELL-04 | Theme toggle in navigation | 7 |
+| POLISH-LOGO | Distinctive resume+anvil logo | 07.1 |
+| POLISH-LANDING | Premium landing page redesign | 07.1 |
+| POLISH-EDITOR | Editor dark mode and layout quality | 07.1 |
+| POLISH-SIDEBAR | Sidebar resize conflict with editor | 07.1 |
 | RESM-01 | Resume card grid (Resume Bank) | 8 |
 | RESM-02 | Create new resume (upload or template) | 8 |
 | RESM-03 | Duplicate, edit, delete resume | 8 |
@@ -247,9 +257,10 @@ Phase 11: Experience Bank Dedup & AI Enhancement
 | AITL-02 | Multi-persona deep analysis review | 11 |
 | AITL-03 | Cover letter generation | 11 |
 
-**v2 Coverage: 30/30 (100%)**
+**v2 Coverage: 34/34 (100%)**
 
 ---
 *Roadmap created: 2026-03-09*
 *v2.0 roadmap added: 2026-03-16*
+*Phase 07.1 planned: 2026-03-18*
 *Derived from: REQUIREMENTS.md, research/SUMMARY.md*
