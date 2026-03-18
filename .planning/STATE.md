@@ -3,30 +3,30 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Product Experience
 current_phase: Phase 7 — UI Shell & Theme System
-current_plan: 07-02
+current_plan: 07-04
 status: executing
-stopped_at: Completed 07-01-PLAN.md
-last_updated: "2026-03-18T21:31:44Z"
+stopped_at: Completed 07-03-PLAN.md
+last_updated: "2026-03-18T21:51:59Z"
 progress:
   total_phases: 6
   completed_phases: 2
-  total_plans: 5
-  completed_plans: 5
+  total_plans: 7
+  completed_plans: 7
 ---
 
 # Project State: ResumeForge
 
 **Last updated:** 2026-03-18
 **Current phase:** Phase 7 — UI Shell & Theme System
-**Current plan:** 07-02
-**Overall status:** Executing Phase 7 (1/? plans complete)
+**Current plan:** 07-04
+**Overall status:** Executing Phase 7 (3/3 plans complete)
 
 ## Phase Status
 
 | Phase | Name | Status | Progress |
 |-------|------|--------|----------|
 | 6 | Auth & Database Foundation | Complete | 4/4 |
-| 7 | UI Shell & Theme System | In progress | 1/? |
+| 7 | UI Shell & Theme System | In progress | 3/3 |
 | 8 | Resume Management | Not started | 0/? |
 | 9 | Application Tracker | Not started | 0/? |
 | 10 | Dashboard & Settings | Not started | 0/? |
@@ -43,11 +43,11 @@ progress:
 - Plan 06-03: userId-scoped repositories, requireAuth on all 9 API routes, backfill function
 - Plan 06-04: Auth UI with Login/Sign Up tabs, Google OAuth, verify page
 - Plan 07-01: Theme infrastructure (next-themes, ThemeProvider, ThemeToggle), route groups (app)/(auth), shadcn sidebar, CSS specificity fix
+- Plan 07-03: Color token migration -- 39 files migrated from hardcoded Tailwind colors to semantic tokens with dark: variant overrides
 
 ## What Is Next
 
-- Plan 07-02: Landing page and sidebar implementation
-- Plan 07-03: Color token migration (177 hardcoded color references)
+- Phase 8: Resume Management (multi-resume support)
 
 ## Decisions Made
 
@@ -64,13 +64,15 @@ progress:
 | Vague auth error messages | 2026-03-18 | Never reveal if email exists or which credential was wrong |
 | Suspense boundary for auth page | 2026-03-18 | Next.js 16 requires Suspense for useSearchParams in static pages |
 | / exact-match public in proxy | 2026-03-18 | startsWith('//') prevents wildcard match for all paths |
+| Info severity dot uses bg-primary | 2026-03-18 | Semantic token adapts to theme instead of hardcoded blue |
+| LaTeX diff view uses zinc not gray | 2026-03-18 | Always-dark code block shouldn't follow theme system |
 
 ## Accumulated Context (from v1)
 
 - Next.js + React + Tailwind + shadcn/ui stack
 - SQLite + Drizzle ORM for persistence
 - Zustand for client state (persist middleware — no version number yet)
-- 177 hardcoded color references across 37 files need token migration
+- All hardcoded color references migrated to semantic tokens (SHELL-03 complete)
 - Single-resume assumption in 3 Zustand stores, all API routes, 714+ tests
 - DndContext conflict risk: editor vs kanban (route isolation resolves)
 
@@ -83,6 +85,7 @@ progress:
 | 06-03 | 8min | 2 | 22 |
 | 06-04 | 2min | 1/2 | 5 |
 | 07-01 | 12min | 2 | 34 |
+| 07-03 | 17min | 2 | 40 |
 
 ## Blockers
 
@@ -90,8 +93,8 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 07-01-PLAN.md
-- **Resume with:** `/gsd:execute-phase 07-02`
+- **Stopped at:** Completed 07-03-PLAN.md
+- **Resume with:** Next phase (08)
 
 ---
 *State initialized: 2026-03-09*
