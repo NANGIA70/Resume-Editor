@@ -14,7 +14,6 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { Button } from '@/components/ui/button';
 
 /* ========================================================================== */
 /*  Before/After Resume Visual                                                 */
@@ -25,18 +24,18 @@ function ResumeBeforeAfter() {
   return (
     <div className="relative mx-auto grid max-w-5xl gap-8 md:grid-cols-2">
       {/* Ambient glow behind the cards */}
-      <div
-        className="pointer-events-none absolute -inset-16 -z-10 opacity-30 blur-[80px]"
-        style={{
-          background:
-            'radial-gradient(ellipse 70% 50% at 50% 50%, oklch(0.546 0.245 262.881 / 0.4), transparent)',
-        }}
-      />
+      <div className="pointer-events-none absolute -inset-16 -z-10 opacity-20 blur-[80px] dark:opacity-30 bg-[radial-gradient(ellipse_70%_50%_at_50%_50%,var(--brand-glow),transparent)]" />
 
       {/* ---------- BEFORE ---------- */}
       <div className="group relative overflow-hidden rounded-2xl border border-border/40 bg-card/30 backdrop-blur-xl transition-all duration-500 hover:border-border/60">
         {/* Subtle noise texture */}
-        <div className="pointer-events-none absolute inset-0 opacity-[0.015] dark:opacity-[0.03]" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 256 256\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noise\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.9\' numOctaves=\'4\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noise)\'/%3E%3C/svg%3E")' }} />
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.015] dark:opacity-[0.03]"
+          style={{
+            backgroundImage:
+              'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 256 256\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noise\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.9\' numOctaves=\'4\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noise)\'/%3E%3C/svg%3E")',
+          }}
+        />
 
         <div className="relative p-6 sm:p-8">
           {/* Badge */}
@@ -113,30 +112,14 @@ function ResumeBeforeAfter() {
       </div>
 
       {/* ---------- AFTER ---------- */}
-      <div
-        className="group relative overflow-hidden rounded-2xl border backdrop-blur-xl transition-all duration-500 hover:shadow-lg hover:shadow-[oklch(0.546_0.245_262.881_/_0.08)]"
-        style={{
-          borderColor: 'oklch(0.546 0.245 262.881 / 0.25)',
-          background:
-            'linear-gradient(135deg, oklch(0.546 0.245 262.881 / 0.03), oklch(0.488 0.243 264.376 / 0.02))',
-        }}
-      >
+      <div className="group relative overflow-hidden rounded-2xl border border-brand/25 bg-brand-subtle backdrop-blur-xl transition-all duration-500 hover:shadow-lg hover:shadow-brand-glow">
         {/* Accent glow top-right */}
-        <div
-          className="pointer-events-none absolute -top-20 -right-20 h-40 w-40 rounded-full opacity-20 blur-3xl"
-          style={{ background: 'oklch(0.546 0.245 262.881 / 0.5)' }}
-        />
+        <div className="pointer-events-none absolute -top-20 -right-20 h-40 w-40 rounded-full bg-brand/10 opacity-60 blur-3xl dark:bg-brand/20 dark:opacity-40" />
 
         <div className="relative p-6 sm:p-8">
           {/* Badge */}
           <div className="mb-5 flex items-center justify-between">
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider"
-              style={{
-                background: 'oklch(0.546 0.245 262.881 / 0.12)',
-                color: 'oklch(0.75 0.12 255)',
-              }}
-            >
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-muted px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider text-brand-text">
               <Check className="h-3 w-3" /> After
             </span>
             <span className="text-[11px] font-medium text-muted-foreground/50">
@@ -147,7 +130,7 @@ function ResumeBeforeAfter() {
           {/* Resume content */}
           <div className="space-y-4 font-mono text-[11px] leading-relaxed sm:text-xs">
             {/* Name */}
-            <div className="border-b pb-3" style={{ borderColor: 'oklch(0.546 0.245 262.881 / 0.15)' }}>
+            <div className="border-b border-brand/15 pb-3">
               <div className="text-sm font-semibold text-foreground/90">
                 Alex Johnson
               </div>
@@ -158,10 +141,7 @@ function ResumeBeforeAfter() {
 
             {/* Experience section */}
             <div>
-              <div
-                className="mb-2 text-[10px] font-semibold uppercase tracking-widest"
-                style={{ color: 'oklch(0.65 0.15 258)' }}
-              >
+              <div className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-brand-text">
                 Experience
               </div>
               <div className="space-y-2.5">
@@ -172,16 +152,10 @@ function ResumeBeforeAfter() {
                 </div>
                 <ul className="space-y-1.5 text-muted-foreground/70">
                   <li className="flex gap-2">
-                    <span
-                      className="mt-1.5 h-1 w-1 shrink-0 rounded-full"
-                      style={{ background: 'oklch(0.546 0.245 262.881)' }}
-                    />
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-brand" />
                     <span>
                       Led migration of{' '}
-                      <mark
-                        className="rounded-sm bg-transparent px-0.5 font-medium text-foreground/90"
-                        style={{ background: 'oklch(0.546 0.245 262.881 / 0.15)' }}
-                      >
+                      <mark className="rounded-sm bg-brand-muted px-0.5 font-medium text-foreground/90">
                         React
                       </mark>{' '}
                       monolith to micro-frontends, reducing bundle size by{' '}
@@ -189,34 +163,22 @@ function ResumeBeforeAfter() {
                     </span>
                   </li>
                   <li className="flex gap-2">
-                    <span
-                      className="mt-1.5 h-1 w-1 shrink-0 rounded-full"
-                      style={{ background: 'oklch(0.546 0.245 262.881)' }}
-                    />
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-brand" />
                     <span>
                       Improved{' '}
-                      <mark
-                        className="rounded-sm bg-transparent px-0.5 font-medium text-foreground/90"
-                        style={{ background: 'oklch(0.546 0.245 262.881 / 0.15)' }}
-                      >
+                      <mark className="rounded-sm bg-brand-muted px-0.5 font-medium text-foreground/90">
                         Core Web Vitals
                       </mark>{' '}
                       LCP from 4.2s to 1.1s across 3M+ monthly users
                     </span>
                   </li>
                   <li className="flex gap-2">
-                    <span
-                      className="mt-1.5 h-1 w-1 shrink-0 rounded-full"
-                      style={{ background: 'oklch(0.546 0.245 262.881)' }}
-                    />
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-brand" />
                     <span>
                       Mentored{' '}
                       <span className="font-medium text-foreground/80">4 engineers</span>
                       ; established{' '}
-                      <mark
-                        className="rounded-sm bg-transparent px-0.5 font-medium text-foreground/90"
-                        style={{ background: 'oklch(0.488 0.243 264.376 / 0.15)' }}
-                      >
+                      <mark className="rounded-sm bg-brand-muted px-0.5 font-medium text-foreground/90">
                         code review
                       </mark>{' '}
                       standards adopted org-wide
@@ -228,10 +190,7 @@ function ResumeBeforeAfter() {
 
             {/* Skills section */}
             <div>
-              <div
-                className="mb-2 text-[10px] font-semibold uppercase tracking-widest"
-                style={{ color: 'oklch(0.65 0.15 258)' }}
-              >
+              <div className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-brand-text">
                 Skills
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -239,11 +198,7 @@ function ResumeBeforeAfter() {
                   (skill) => (
                     <span
                       key={skill}
-                      className="rounded-md px-1.5 py-0.5 text-[10px] font-medium"
-                      style={{
-                        background: 'oklch(0.546 0.245 262.881 / 0.08)',
-                        color: 'oklch(0.75 0.12 255)',
-                      }}
+                      className="rounded-md bg-brand-muted px-1.5 py-0.5 text-[10px] font-medium text-brand-text"
                     >
                       {skill}
                     </span>
@@ -254,14 +209,8 @@ function ResumeBeforeAfter() {
           </div>
 
           {/* Footer score */}
-          <div className="mt-6 flex items-center gap-2.5 border-t pt-4" style={{ borderColor: 'oklch(0.546 0.245 262.881 / 0.15)' }}>
-            <div
-              className="flex h-6 items-center gap-1 rounded-md px-2 text-[10px] font-semibold"
-              style={{
-                background: 'oklch(0.546 0.245 262.881 / 0.15)',
-                color: 'oklch(0.75 0.12 255)',
-              }}
-            >
+          <div className="mt-6 flex items-center gap-2.5 border-t border-brand/15 pt-4">
+            <div className="flex h-6 items-center gap-1 rounded-md bg-success-muted px-2 text-[10px] font-semibold text-success-text">
               <Zap className="h-3 w-3" /> 94% match
             </div>
             <span className="text-[10px] text-muted-foreground/60">
@@ -284,28 +233,24 @@ const features = [
     title: 'AI Tailoring',
     description:
       'Paste a job description and watch your resume transform. AI rewrites bullets to match the role while preserving your authentic voice.',
-    gradient: 'from-blue-500/10 to-violet-500/10',
   },
   {
     icon: BookOpen,
     title: 'Experience Bank',
     description:
       'Store every bullet, achievement, and metric across your career. Pull the perfect ones into any resume with one click.',
-    gradient: 'from-violet-500/10 to-purple-500/10',
   },
   {
     icon: BarChart3,
     title: 'ATS Scoring',
     description:
       'Real-time scoring shows exactly how well your resume matches each role. Optimize before you hit apply.',
-    gradient: 'from-indigo-500/10 to-blue-500/10',
   },
   {
     icon: Briefcase,
     title: 'Application Tracker',
     description:
       'Kanban pipeline tracks every application from saved to offer. Your entire job search, organized in one place.',
-    gradient: 'from-purple-500/10 to-indigo-500/10',
   },
 ];
 
@@ -323,23 +268,21 @@ function LogoMark({ className }: { className?: string }) {
     >
       <path
         d="M12 2L2 7l10 5 10-5-10-5z"
-        style={{ fill: 'oklch(0.546 0.245 262.881)' }}
+        className="fill-brand"
       />
       <path
         d="M2 17l10 5 10-5"
-        stroke="currentColor"
+        className="stroke-brand/60"
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
-        style={{ stroke: 'oklch(0.623 0.214 259.815)' }}
       />
       <path
         d="M2 12l10 5 10-5"
-        stroke="currentColor"
+        className="stroke-brand/80"
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
-        style={{ stroke: 'oklch(0.488 0.243 264.376)' }}
       />
     </svg>
   );
@@ -386,28 +329,19 @@ export default function LandingPage() {
               Features
             </a>
             <ThemeToggle className="h-8 w-8" />
-            <Button
-              variant="ghost"
-              size="sm"
-              render={<Link href="/auth" />}
-              className="text-[13px] text-muted-foreground"
+            <Link
+              href="/auth"
+              className="inline-flex items-center justify-center rounded-lg px-2.5 py-1.5 text-[13px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               Sign In
-            </Button>
-            <Button
-              size="sm"
-              render={<Link href="/auth" />}
-              className="relative text-[13px] font-medium text-white dark:text-white"
-              style={{
-                background:
-                  'linear-gradient(135deg, oklch(0.546 0.245 262.881), oklch(0.488 0.243 264.376))',
-                boxShadow:
-                  '0 1px 2px oklch(0.488 0.243 264.376 / 0.3), inset 0 1px 0 oklch(0.7 0.15 260 / 0.2)',
-              }}
+            </Link>
+            <Link
+              href="/auth"
+              className="inline-flex items-center justify-center gap-1 rounded-lg bg-brand px-3 py-1.5 text-[13px] font-medium text-brand-foreground shadow-sm transition-all hover:opacity-90 active:translate-y-px"
             >
               Get Started
-              <ArrowRight className="ml-1 h-3.5 w-3.5" />
-            </Button>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
         </nav>
       </header>
@@ -417,28 +351,14 @@ export default function LandingPage() {
       {/* ================================================================== */}
       <section className="relative overflow-hidden">
         {/* Top radial glow */}
-        <div
-          className="pointer-events-none absolute top-0 left-1/2 -z-10 h-[700px] w-[1000px] -translate-x-1/2 opacity-15 blur-[100px] dark:opacity-25"
-          style={{
-            background:
-              'radial-gradient(ellipse at center, oklch(0.546 0.245 262.881 / 0.6), transparent 70%)',
-          }}
-        />
+        <div className="pointer-events-none absolute top-0 left-1/2 -z-10 h-[700px] w-[1000px] -translate-x-1/2 opacity-10 blur-[100px] dark:opacity-25 bg-[radial-gradient(ellipse_at_center,var(--brand-glow),transparent_70%)]" />
 
         <div className="mx-auto max-w-6xl px-4 pt-20 pb-16 sm:px-6 sm:pt-32 sm:pb-24">
           {/* Pill badge */}
           <div className="mb-8 flex justify-center">
-            <span
-              className="inline-flex items-center gap-2 rounded-full border border-border/50 bg-card/50 px-3.5 py-1.5 text-[12px] font-medium text-muted-foreground backdrop-blur-sm transition-colors hover:border-border/80"
-            >
-              <span
-                className="flex h-4 w-4 items-center justify-center rounded-full"
-                style={{ background: 'oklch(0.546 0.245 262.881 / 0.15)' }}
-              >
-                <Sparkles
-                  className="h-2.5 w-2.5"
-                  style={{ color: 'oklch(0.65 0.18 260)' }}
-                />
+            <span className="inline-flex items-center gap-2 rounded-full border border-border/50 bg-card/50 px-3.5 py-1.5 text-[12px] font-medium text-muted-foreground backdrop-blur-sm transition-colors hover:border-border/80">
+              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-brand-muted">
+                <Sparkles className="h-2.5 w-2.5 text-brand-text" />
               </span>
               AI-powered resume tailoring
             </span>
@@ -447,13 +367,7 @@ export default function LandingPage() {
           {/* Headline */}
           <h1 className="mx-auto max-w-3xl text-center text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl md:text-[3.5rem]">
             Stop sending{' '}
-            <span
-              className="bg-clip-text text-transparent"
-              style={{
-                backgroundImage:
-                  'linear-gradient(135deg, oklch(0.75 0.12 255), oklch(0.546 0.245 262.881), oklch(0.488 0.243 264.376))',
-              }}
-            >
+            <span className="bg-gradient-to-r from-chart-1 via-brand to-chart-4 bg-clip-text text-transparent">
               the same resume
             </span>
             <br />
@@ -468,28 +382,19 @@ export default function LandingPage() {
 
           {/* Hero CTAs */}
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Button
-              size="lg"
-              render={<Link href="/auth" />}
-              className="group relative h-10 px-5 text-[13px] font-medium text-white dark:text-white"
-              style={{
-                background:
-                  'linear-gradient(135deg, oklch(0.546 0.245 262.881), oklch(0.488 0.243 264.376))',
-                boxShadow:
-                  '0 1px 3px oklch(0.488 0.243 264.376 / 0.3), 0 4px 12px oklch(0.488 0.243 264.376 / 0.15), inset 0 1px 0 oklch(0.7 0.15 260 / 0.2)',
-              }}
+            <Link
+              href="/auth"
+              className="group inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-brand px-5 text-[13px] font-medium text-brand-foreground shadow-md shadow-brand/20 transition-all hover:shadow-lg hover:shadow-brand/30 hover:opacity-90 active:translate-y-px"
             >
               Start Tailoring
-              <ArrowRight className="ml-1.5 h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-            </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              className="h-10 px-5 text-[13px]"
-              render={<a href="#features" />}
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+            <a
+              href="#features"
+              className="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-background px-5 text-[13px] transition-colors hover:bg-muted hover:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50"
             >
               See How It Works
-            </Button>
+            </a>
           </div>
 
           {/* Before / After visual */}
@@ -513,10 +418,7 @@ export default function LandingPage() {
               key={stat.label}
               className="flex items-center gap-2.5 text-[13px] text-muted-foreground"
             >
-              <stat.icon
-                className="h-4 w-4"
-                style={{ color: 'oklch(0.546 0.245 262.881 / 0.6)' }}
-              />
+              <stat.icon className="h-4 w-4 text-brand/60" />
               <span className="font-semibold text-foreground/80">{stat.value}</span>
               <span>{stat.label}</span>
             </div>
@@ -529,13 +431,7 @@ export default function LandingPage() {
       {/* ================================================================== */}
       <section id="features" className="relative">
         {/* Subtle gradient backdrop */}
-        <div
-          className="pointer-events-none absolute inset-0 -z-10 opacity-30 dark:opacity-50"
-          style={{
-            background:
-              'radial-gradient(ellipse 80% 60% at 50% 0%, oklch(0.546 0.245 262.881 / 0.04), transparent)',
-          }}
-        />
+        <div className="pointer-events-none absolute inset-0 -z-10 opacity-30 dark:opacity-50 bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,var(--brand-subtle),transparent)]" />
 
         <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-32">
           <div className="mx-auto mb-14 max-w-lg text-center">
@@ -555,22 +451,12 @@ export default function LandingPage() {
                 className="group relative overflow-hidden rounded-xl border border-border/40 bg-card/30 p-6 backdrop-blur-sm transition-all duration-300 hover:border-border/70 hover:bg-card/50 sm:p-8"
               >
                 {/* Gradient background on hover */}
-                <div
-                  className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${feature.gradient} opacity-0 transition-opacity duration-300 group-hover:opacity-100`}
-                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-brand-subtle to-brand-subtle/50 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
                 <div className="relative">
                   {/* Icon */}
-                  <div
-                    className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg transition-colors duration-300"
-                    style={{
-                      background: 'oklch(0.546 0.245 262.881 / 0.1)',
-                    }}
-                  >
-                    <feature.icon
-                      className="h-5 w-5 transition-colors duration-300"
-                      style={{ color: 'oklch(0.65 0.18 260)' }}
-                    />
+                  <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand-muted transition-colors duration-300">
+                    <feature.icon className="h-5 w-5 text-brand-text transition-colors duration-300" />
                   </div>
 
                   <h3 className="text-[15px] font-semibold tracking-tight">
@@ -624,12 +510,9 @@ export default function LandingPage() {
               <div key={item.step} className="relative">
                 {/* Connector line */}
                 {i < 2 && (
-                  <div className="pointer-events-none absolute top-8 left-[calc(100%+1rem)] hidden h-px w-[calc(100%-2rem)] sm:block" style={{ background: 'linear-gradient(to right, oklch(0.546 0.245 262.881 / 0.3), oklch(0.546 0.245 262.881 / 0.05))' }} />
+                  <div className="pointer-events-none absolute top-8 left-[calc(100%+1rem)] hidden h-px w-[calc(100%-2rem)] bg-gradient-to-r from-brand/30 to-brand/5 sm:block" />
                 )}
-                <div
-                  className="mb-4 text-3xl font-bold tracking-tighter"
-                  style={{ color: 'oklch(0.546 0.245 262.881 / 0.2)' }}
-                >
+                <div className="mb-4 text-3xl font-bold tracking-tighter text-brand/20">
                   {item.step}
                 </div>
                 <h3 className="text-[15px] font-semibold tracking-tight">
@@ -650,13 +533,7 @@ export default function LandingPage() {
       <section className="border-t border-border/30">
         <div className="relative mx-auto max-w-6xl px-4 py-24 text-center sm:px-6 sm:py-32">
           {/* Background glow */}
-          <div
-            className="pointer-events-none absolute inset-0 -z-10 opacity-10 blur-[100px] dark:opacity-20"
-            style={{
-              background:
-                'radial-gradient(ellipse 50% 70% at 50% 50%, oklch(0.488 0.243 264.376 / 0.6), transparent)',
-            }}
-          />
+          <div className="pointer-events-none absolute inset-0 -z-10 opacity-10 blur-[100px] dark:opacity-20 bg-[radial-gradient(ellipse_50%_70%_at_50%_50%,var(--brand-glow),transparent)]" />
 
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
             Ready to stand out?
@@ -666,20 +543,13 @@ export default function LandingPage() {
             Free to start, no credit card required.
           </p>
           <div className="mt-8">
-            <Button
-              size="lg"
-              render={<Link href="/auth" />}
-              className="group relative h-10 px-6 text-[13px] font-medium text-white dark:text-white"
-              style={{
-                background:
-                  'linear-gradient(135deg, oklch(0.546 0.245 262.881), oklch(0.488 0.243 264.376))',
-                boxShadow:
-                  '0 1px 3px oklch(0.488 0.243 264.376 / 0.3), 0 4px 12px oklch(0.488 0.243 264.376 / 0.15), inset 0 1px 0 oklch(0.7 0.15 260 / 0.2)',
-              }}
+            <Link
+              href="/auth"
+              className="group inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-brand px-6 text-[13px] font-medium text-brand-foreground shadow-md shadow-brand/20 transition-all hover:shadow-lg hover:shadow-brand/30 hover:opacity-90 active:translate-y-px"
             >
               Get Started Free
-              <ArrowRight className="ml-1.5 h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-            </Button>
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </Link>
           </div>
         </div>
       </section>
