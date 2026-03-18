@@ -5,10 +5,10 @@
  * 1. requireAuth() returns 401 when no session
  * 2. requireAuth() returns session when valid
  * 3. requireAuth() calls getSession with correct headers
- * 4. proxy() allows public paths without session
- * 5. proxy() redirects unauthenticated requests to /auth
- * 6. proxy() passes through API requests
- * 7. proxy() allows authenticated requests
+ * 4. middleware() redirects unauthenticated / to /auth
+ * 5. middleware() allows public paths (/auth) without session
+ * 6. middleware() passes through API requests
+ * 7. middleware() allows authenticated requests
  * 8. catch-all route exports GET and POST handlers
  *
  * Uses mocked auth.api.getSession for unit testing.
@@ -111,7 +111,7 @@ describe('requireAuth()', () => {
 // proxy tests
 // ---------------------------------------------------------------------------
 
-describe('proxy()', () => {
+describe('middleware()', () => {
   function makeRequest(pathname: string): NextRequest {
     return new NextRequest(new URL(pathname, 'http://localhost:3000'));
   }
@@ -120,44 +120,45 @@ describe('proxy()', () => {
     vi.clearAllMocks();
   });
 
-  it('allows requests to / without session', async () => {
+  it('redirects unauthenticated requests to / (editor behind auth)', async () => {
     mockGetSessionCookie.mockReturnValue(null);
-    const { proxy } = await import('@/proxy');
+    const { middleware } = await import('@/middleware');
 
-    const response = proxy(makeRequest('/'));
-    // NextResponse.next() has no redirect
-    expect(response.headers.get('location')).toBeNull();
+    const response = middleware(makeRequest('/'));
+    const location = response.headers.get('location');
+    expect(location).toBeTruthy();
+    expect(location).toContain('/auth');
   });
 
   it('allows requests to /auth without session', async () => {
     mockGetSessionCookie.mockReturnValue(null);
-    const { proxy } = await import('@/proxy');
+    const { middleware } = await import('@/middleware');
 
-    const response = proxy(makeRequest('/auth'));
+    const response = middleware(makeRequest('/auth'));
     expect(response.headers.get('location')).toBeNull();
   });
 
   it('allows requests to /auth/verify without session', async () => {
     mockGetSessionCookie.mockReturnValue(null);
-    const { proxy } = await import('@/proxy');
+    const { middleware } = await import('@/middleware');
 
-    const response = proxy(makeRequest('/auth/verify'));
+    const response = middleware(makeRequest('/auth/verify'));
     expect(response.headers.get('location')).toBeNull();
   });
 
   it('passes through API requests without session', async () => {
     mockGetSessionCookie.mockReturnValue(null);
-    const { proxy } = await import('@/proxy');
+    const { middleware } = await import('@/middleware');
 
-    const response = proxy(makeRequest('/api/auth/session'));
+    const response = middleware(makeRequest('/api/auth/session'));
     expect(response.headers.get('location')).toBeNull();
   });
 
   it('redirects unauthenticated requests to protected paths', async () => {
     mockGetSessionCookie.mockReturnValue(null);
-    const { proxy } = await import('@/proxy');
+    const { middleware } = await import('@/middleware');
 
-    const response = proxy(makeRequest('/dashboard'));
+    const response = middleware(makeRequest('/dashboard'));
     const location = response.headers.get('location');
     expect(location).toBeTruthy();
     expect(location).toContain('/auth');
@@ -166,9 +167,9 @@ describe('proxy()', () => {
 
   it('allows authenticated requests to protected paths', async () => {
     mockGetSessionCookie.mockReturnValue('session-token-value');
-    const { proxy } = await import('@/proxy');
+    const { middleware } = await import('@/middleware');
 
-    const response = proxy(makeRequest('/dashboard'));
+    const response = middleware(makeRequest('/dashboard'));
     expect(response.headers.get('location')).toBeNull();
   });
 });

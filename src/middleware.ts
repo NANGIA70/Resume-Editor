@@ -12,7 +12,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { getSessionCookie } from 'better-auth/cookies';
 
 /** Paths that do not require authentication. */
-const PUBLIC_PATHS = ['/', '/auth'];
+const PUBLIC_PATHS = ['/auth'];
 
 /** Check if a path is public (exact match or starts with a public prefix + /). */
 function isPublicPath(pathname: string): boolean {
@@ -22,14 +22,14 @@ function isPublicPath(pathname: string): boolean {
 }
 
 /**
- * Proxy middleware for route protection.
+ * Next.js middleware for route protection.
  *
- * - Public paths (/, /auth, /auth/*) pass through.
+ * - Public paths (/auth, /auth/*) pass through.
  * - API paths (/api/*) pass through (API routes handle their own auth).
  * - Static assets (_next/, favicon.ico) pass through via config matcher.
  * - Everything else: redirected to /auth?redirect={pathname} if no session cookie.
  */
-export function proxy(request: NextRequest): NextResponse {
+export function middleware(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
 
   // API routes handle their own auth via requireAuth()
