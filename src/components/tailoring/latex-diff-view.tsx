@@ -27,7 +27,7 @@ export function LatexDiffView({ originalLatex, modifiedLatex }: LatexDiffViewPro
 
   return (
     <div
-      className="rounded-lg border bg-gray-950 text-xs font-mono overflow-auto max-h-96"
+      className="rounded-lg border border-border bg-zinc-950 text-xs font-mono overflow-auto max-h-96"
       data-testid="latex-diff-view"
     >
       <div className="p-3">
@@ -44,12 +44,12 @@ export function LatexDiffView({ originalLatex, modifiedLatex }: LatexDiffViewPro
               data-diff-type={line.type}
             >
               <span
-                className="w-8 shrink-0 select-none text-right pr-2 text-gray-500"
+                className="w-8 shrink-0 select-none text-right pr-2 text-muted-foreground"
                 data-testid="line-number"
               >
                 {lineNumber}
               </span>
-              <span className="px-1 shrink-0 select-none text-gray-500">
+              <span className="px-1 shrink-0 select-none text-muted-foreground">
                 {line.type === 'removed' ? '-' : line.type === 'added' ? '+' : ' '}
               </span>
               <span
@@ -57,7 +57,7 @@ export function LatexDiffView({ originalLatex, modifiedLatex }: LatexDiffViewPro
                   'whitespace-pre-wrap break-all',
                   line.type === 'removed' && 'text-red-300',
                   line.type === 'added' && 'text-emerald-300',
-                  line.type === 'unchanged' && 'text-gray-300'
+                  line.type === 'unchanged' && 'text-zinc-300'
                 )}
               >
                 {line.text}

@@ -73,7 +73,7 @@ export function TailoredBullet({
   }
 
   return (
-    <div className="flex items-start gap-2 rounded-md border border-blue-100 bg-blue-50/30 p-2">
+    <div className="flex items-start gap-2 rounded-md border border-primary/15 bg-primary/5 p-2">
       <div className="flex-1 min-w-0">
         <InlineDiffBullet suggestion={suggestion} decision={decision} />
       </div>

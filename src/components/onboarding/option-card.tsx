@@ -36,7 +36,7 @@ export function OptionCard({
       type="button"
       onClick={onClick}
       data-testid={testId}
-      className="group flex w-full flex-col items-center gap-4 rounded-xl border border-gray-200 bg-white p-6 text-center transition-all hover:border-blue-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+      className="group flex w-full flex-col items-center gap-4 rounded-xl border border-border bg-card p-6 text-center transition-all hover:border-primary/30 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
     >
       {/* Badge */}
       {badge && (
@@ -44,8 +44,8 @@ export function OptionCard({
           data-testid={testId ? `${testId}-badge` : undefined}
           className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
             badgeVariant === 'secondary'
-              ? 'bg-gray-100 text-gray-700'
-              : 'bg-blue-100 text-blue-700'
+              ? 'bg-muted text-foreground'
+              : 'bg-primary/15 text-primary'
           }`}
         >
           {badge}
@@ -53,15 +53,15 @@ export function OptionCard({
       )}
 
       {/* Icon */}
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition-colors group-hover:bg-blue-50 group-hover:text-blue-600">
+      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">
         {icon}
       </div>
 
       {/* Title */}
-      <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+      <h3 className="text-lg font-semibold text-foreground">{title}</h3>
 
       {/* Description */}
-      <p className="text-sm leading-relaxed text-gray-500">{description}</p>
+      <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
 
       {/* Optional children (e.g., a dropzone) */}
       {children}

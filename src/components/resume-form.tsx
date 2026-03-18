@@ -24,12 +24,12 @@ const sectionTypes: ResumeSectionType[] = [
 ];
 
 const inputClass =
-  'w-full rounded border border-gray-300 px-3 py-2 text-sm text-gray-900 bg-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500';
-const labelClass = 'block text-sm font-medium text-gray-700 mb-1';
+  'w-full rounded border border-border px-3 py-2 text-sm text-foreground bg-background focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
+const labelClass = 'block text-sm font-medium text-foreground mb-1';
 const btnSecondary =
-  'rounded bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-200 transition-colors';
+  'rounded bg-muted px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted/80 transition-colors';
 const btnDanger =
-  'rounded bg-red-50 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-100 transition-colors';
+  'rounded bg-red-50 dark:bg-red-900/20 px-3 py-1.5 text-xs font-medium text-destructive hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors';
 
 export function ResumeForm() {
   const {
@@ -51,8 +51,8 @@ export function ResumeForm() {
   return (
     <div className="space-y-8">
       {/* Personal Information */}
-      <fieldset className="rounded-lg border border-gray-200 p-4">
-        <legend className="px-2 text-lg font-semibold text-gray-900">
+      <fieldset className="rounded-lg border border-border p-4">
+        <legend className="px-2 text-lg font-semibold text-foreground">
           Personal Information
         </legend>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -132,8 +132,8 @@ export function ResumeForm() {
       </fieldset>
 
       {/* Summary */}
-      <fieldset className="rounded-lg border border-gray-200 p-4">
-        <legend className="px-2 text-lg font-semibold text-gray-900">
+      <fieldset className="rounded-lg border border-border p-4">
+        <legend className="px-2 text-lg font-semibold text-foreground">
           Summary
         </legend>
         <textarea
@@ -149,18 +149,18 @@ export function ResumeForm() {
       {sections.map((section) => (
         <fieldset
           key={section.id}
-          className="rounded-lg border border-gray-200 p-4"
+          className="rounded-lg border border-border p-4"
         >
-          <legend className="flex items-center gap-2 px-2 text-lg font-semibold text-gray-900">
+          <legend className="flex items-center gap-2 px-2 text-lg font-semibold text-foreground">
             <input
               type="text"
-              className="border-b border-transparent bg-transparent font-semibold text-gray-900 focus:border-blue-500 focus:outline-none"
+              className="border-b border-transparent bg-transparent font-semibold text-foreground focus:border-primary focus:outline-none"
               value={section.title}
               onChange={(e) =>
                 updateSection(section.id, { title: e.target.value })
               }
             />
-            <span className="rounded bg-gray-100 px-2 py-0.5 text-xs font-normal text-gray-500">
+            <span className="rounded bg-muted px-2 py-0.5 text-xs font-normal text-muted-foreground">
               {section.type}
             </span>
           </legend>
@@ -169,7 +169,7 @@ export function ResumeForm() {
             {section.entries.map((entry) => (
               <div
                 key={entry.id}
-                className="rounded border border-gray-100 bg-gray-50 p-3"
+                className="rounded border border-border bg-muted p-3"
               >
                 {section.type === 'skills' ? (
                   /* Skills section: just category name + comma-separated skills */
@@ -369,7 +369,7 @@ export function ResumeForm() {
         </select>
         <button
           type="button"
-          className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
+          className="rounded bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
           onClick={() => {
             const select = window.document.getElementById(
               'add-section-type'

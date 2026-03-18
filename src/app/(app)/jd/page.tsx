@@ -166,19 +166,19 @@ export default function JDPage() {
   const activeJds = jds.filter((jd) => !jd.archived);
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+    <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+      <header className="border-b border-border bg-card">
         <div className="flex items-center gap-3 px-4 py-3">
           <Link
             href="/editor"
-            className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-900 transition-colors dark:text-gray-400 dark:hover:text-gray-100"
+            className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
             data-testid="back-to-editor"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Editor
           </Link>
-          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">
+          <h1 className="text-xl font-bold text-foreground">
             Job Description
           </h1>
         </div>
@@ -191,7 +191,7 @@ export default function JDPage() {
           <div className="space-y-6 lg:col-span-2">
             {/* JD Input Form */}
             <section>
-              <h2 className="mb-3 text-lg font-semibold text-gray-900 dark:text-gray-100">
+              <h2 className="mb-3 text-lg font-semibold text-foreground">
                 Paste Job Description
               </h2>
               <JDInputForm
@@ -204,7 +204,7 @@ export default function JDPage() {
             {/* Keywords (shown after analysis) */}
             {currentJd && keywords.length > 0 && (
               <section id="keywords-section">
-                <h2 className="mb-3 text-lg font-semibold text-gray-900 dark:text-gray-100">
+                <h2 className="mb-3 text-lg font-semibold text-foreground">
                   Extracted Keywords
                 </h2>
                 <p className="mb-2 text-xs text-muted-foreground">
@@ -220,7 +220,7 @@ export default function JDPage() {
             {/* Intensity Selector (shown after analysis) */}
             {currentJd && currentJd.analysis && (
               <section>
-                <h2 className="mb-3 text-lg font-semibold text-gray-900 dark:text-gray-100">
+                <h2 className="mb-3 text-lg font-semibold text-foreground">
                   Tailoring Intensity
                 </h2>
                 <p className="mb-2 text-xs text-muted-foreground">
@@ -252,7 +252,7 @@ export default function JDPage() {
 
           {/* Right column: Saved JDs */}
           <div>
-            <h2 className="mb-3 text-lg font-semibold text-gray-900 dark:text-gray-100">
+            <h2 className="mb-3 text-lg font-semibold text-foreground">
               Saved Descriptions
             </h2>
             {isLoading ? (

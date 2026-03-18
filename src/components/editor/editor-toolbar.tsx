@@ -54,7 +54,7 @@ export function EditorToolbar() {
 
   return (
     <div
-      className="flex items-center gap-1 border-b bg-white px-3 py-1.5"
+      className="flex items-center gap-1 border-b bg-card px-3 py-1.5"
       data-testid="editor-toolbar"
     >
       <TooltipProvider>

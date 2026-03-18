@@ -174,13 +174,13 @@ export function BankSeedDialog({ document, open, onClose }: BankSeedDialogProps)
       <div className="fixed inset-0 bg-black/10 backdrop-blur-sm" onClick={onClose} />
 
       {/* Dialog */}
-      <div className="relative z-50 w-full max-w-lg max-h-[80vh] overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-gray-200 mx-4 flex flex-col">
+      <div className="relative z-50 w-full max-w-lg max-h-[80vh] overflow-hidden rounded-xl bg-card shadow-lg ring-1 ring-border mx-4 flex flex-col">
         {/* Header */}
         <div className="px-5 pt-5 pb-3">
-          <h2 className="text-lg font-semibold text-gray-900" data-testid="seed-dialog-title">
+          <h2 className="text-lg font-semibold text-foreground" data-testid="seed-dialog-title">
             Import to Experience Bank?
           </h2>
-          <p className="text-sm text-gray-500 mt-1" data-testid="seed-dialog-description">
+          <p className="text-sm text-muted-foreground mt-1" data-testid="seed-dialog-description">
             We found {seedable.length} {seedable.length === 1 ? 'entry' : 'entries'} in your resume.
             Would you like to save them to your experience bank?
             The bank stores your full professional inventory for AI-powered resume tailoring.
@@ -188,7 +188,7 @@ export function BankSeedDialog({ document, open, onClose }: BankSeedDialogProps)
         </div>
 
         {/* Select all toggle */}
-        <div className="flex items-center gap-2 px-5 py-2 border-t border-b border-gray-100">
+        <div className="flex items-center gap-2 px-5 py-2 border-t border-b border-border">
           <Checkbox
             checked={allSelected}
             onCheckedChange={toggleSelectAll}
@@ -196,13 +196,13 @@ export function BankSeedDialog({ document, open, onClose }: BankSeedDialogProps)
           />
           <button
             type="button"
-            className="text-sm font-medium text-gray-700"
+            className="text-sm font-medium text-foreground"
             onClick={toggleSelectAll}
             data-testid="select-all-btn"
           >
             {allSelected ? 'Deselect All' : 'Select All'}
           </button>
-          <span className="text-xs text-gray-400 ml-auto">
+          <span className="text-xs text-muted-foreground/70 ml-auto">
             {selected.size} of {seedable.length} selected
           </span>
         </div>
@@ -218,7 +218,7 @@ export function BankSeedDialog({ document, open, onClose }: BankSeedDialogProps)
                 {entries.map((entry) => (
                   <label
                     key={entry.key}
-                    className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-gray-50 cursor-pointer"
+                    className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted cursor-pointer"
                     data-testid={`seed-entry-${entry.key}`}
                   >
                     <Checkbox
@@ -227,11 +227,11 @@ export function BankSeedDialog({ document, open, onClose }: BankSeedDialogProps)
                       data-testid={`seed-checkbox-${entry.key}`}
                     />
                     <div className="flex-1 min-w-0">
-                      <span className="text-sm font-medium text-gray-900 truncate block">
+                      <span className="text-sm font-medium text-foreground truncate block">
                         {entry.title}
                       </span>
                       {entry.organization && (
-                        <span className="text-xs text-gray-500">{entry.organization}</span>
+                        <span className="text-xs text-muted-foreground">{entry.organization}</span>
                       )}
                     </div>
                     <Badge variant="secondary" className="text-[10px] shrink-0">
@@ -246,7 +246,7 @@ export function BankSeedDialog({ document, open, onClose }: BankSeedDialogProps)
 
         {/* Error */}
         {error && (
-          <div className="px-5 py-2 text-sm text-red-600" data-testid="seed-error">
+          <div className="px-5 py-2 text-sm text-destructive" data-testid="seed-error">
             {error}
           </div>
         )}
@@ -259,7 +259,7 @@ export function BankSeedDialog({ document, open, onClose }: BankSeedDialogProps)
         )}
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-2 px-5 py-3 border-t border-gray-200 bg-gray-50 rounded-b-xl">
+        <div className="flex items-center justify-end gap-2 px-5 py-3 border-t border-border bg-muted rounded-b-xl">
           <Button
             variant="outline"
             onClick={onClose}

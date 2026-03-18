@@ -21,7 +21,7 @@ import { SummaryForm } from './summary-form';
 // (DndContext generates auto-incrementing IDs that differ between server and client)
 const SectionList = dynamic(() => import('./section-list').then(m => ({ default: m.SectionList })), {
   ssr: false,
-  loading: () => <div className="animate-pulse h-40 rounded bg-gray-100" />,
+  loading: () => <div className="animate-pulse h-40 rounded bg-muted" />,
 });
 
 export function EditorPanel() {

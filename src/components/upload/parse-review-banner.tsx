@@ -21,14 +21,14 @@ export function ParseReviewBanner() {
 
   return (
     <div
-      className="flex items-center justify-between border-b border-blue-200 bg-blue-50 px-4 py-2.5"
+      className="flex items-center justify-between border-b border-primary/30 bg-primary/10 px-4 py-2.5"
       data-testid="parse-review-banner"
     >
       <div className="flex-1">
-        <p className="text-sm font-medium text-blue-900">
+        <p className="text-sm font-medium text-primary">
           Resume parsed successfully!
         </p>
-        <p className="text-xs text-blue-700">
+        <p className="text-xs text-primary/80">
           Review the result below and make any corrections, then accept or
           discard.
         </p>

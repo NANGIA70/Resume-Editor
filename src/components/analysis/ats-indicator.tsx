@@ -32,7 +32,7 @@ const SEVERITY_PRIORITY: Record<ATSSeverity, number> = {
 const SEVERITY_DOT_COLOR: Record<ATSSeverity, string> = {
   critical: 'bg-red-500',
   warning: 'bg-amber-500',
-  info: 'bg-blue-500',
+  info: 'bg-primary',
 };
 
 /** Get the worst (highest priority) severity from a list of issues */
@@ -63,7 +63,7 @@ export function ATSIndicator({ sectionId, issues }: ATSIndicatorProps) {
         title={issueCountLabel}
         onClick={(e) => { e.stopPropagation(); setIsOpen(!isOpen); }}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); setIsOpen(!isOpen); } }}
-        className="inline-flex items-center justify-center p-1 rounded-full hover:bg-gray-100 transition-colors cursor-pointer"
+        className="inline-flex items-center justify-center p-1 rounded-full hover:bg-muted transition-colors cursor-pointer"
         aria-label={issueCountLabel}
         aria-expanded={isOpen}
       >

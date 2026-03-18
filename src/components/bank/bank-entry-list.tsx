@@ -19,7 +19,7 @@ export function BankEntryList({ entries, onEdit, onArchive }: BankEntryListProps
   if (entries.length === 0) {
     return (
       <div
-        className="flex flex-col items-center justify-center py-12 text-center text-gray-500"
+        className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground"
         data-testid="bank-empty-state"
       >
         <p className="text-sm">

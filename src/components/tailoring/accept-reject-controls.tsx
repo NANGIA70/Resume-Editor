@@ -32,8 +32,8 @@ export function AcceptRejectControls({
         className={cn(
           'inline-flex h-7 w-7 items-center justify-center rounded-md text-sm transition-colors',
           decision === 'accepted'
-            ? 'bg-emerald-100 text-emerald-700 ring-1 ring-emerald-300'
-            : 'hover:bg-gray-100 text-gray-500'
+            ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 ring-1 ring-emerald-300 dark:ring-emerald-800'
+            : 'hover:bg-muted text-muted-foreground'
         )}
         onClick={() => onAccept(suggestionId)}
         aria-label="Accept suggestion"
@@ -47,8 +47,8 @@ export function AcceptRejectControls({
         className={cn(
           'inline-flex h-7 w-7 items-center justify-center rounded-md text-sm transition-colors',
           decision === 'rejected'
-            ? 'bg-red-100 text-red-700 ring-1 ring-red-300'
-            : 'hover:bg-gray-100 text-gray-500'
+            ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 ring-1 ring-red-300 dark:ring-red-800'
+            : 'hover:bg-muted text-muted-foreground'
         )}
         onClick={() => onReject(suggestionId)}
         aria-label="Reject suggestion"

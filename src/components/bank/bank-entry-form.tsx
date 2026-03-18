@@ -145,7 +145,7 @@ export function BankEntryForm({ entry, onSave, onCancel }: BankEntryFormProps) {
           aria-invalid={!!titleError}
         />
         {titleError && (
-          <p className="text-xs text-red-600" data-testid="title-error">
+          <p className="text-xs text-destructive" data-testid="title-error">
             {titleError}
           </p>
         )}

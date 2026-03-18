@@ -57,7 +57,7 @@ export function BankEntryCard({ entry, onEdit, onArchive }: BankEntryCardProps) 
 
   return (
     <div
-      className="rounded-lg border border-gray-200 bg-white transition-shadow hover:shadow-sm"
+      className="rounded-lg border border-border bg-card transition-shadow hover:shadow-sm"
       data-testid={`bank-entry-card-${entry.id}`}
     >
       {/* Collapsed header */}
@@ -68,14 +68,14 @@ export function BankEntryCard({ entry, onEdit, onArchive }: BankEntryCardProps) 
       >
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <h3 className="font-medium text-gray-900 truncate" data-testid="entry-title">
+            <h3 className="font-medium text-foreground truncate" data-testid="entry-title">
               {entry.title}
             </h3>
             <Badge variant="outline" className="shrink-0 text-[10px]">
               {entry.category}
             </Badge>
           </div>
-          <div className="flex items-center gap-2 text-sm text-gray-500 mt-0.5">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground mt-0.5">
             {entry.organization && (
               <span data-testid="entry-organization">{entry.organization}</span>
             )}
@@ -125,7 +125,7 @@ export function BankEntryCard({ entry, onEdit, onArchive }: BankEntryCardProps) 
               }}
               data-testid={`archive-btn-${entry.id}`}
             >
-              <Trash2 className="h-3.5 w-3.5 text-gray-400" />
+              <Trash2 className="h-3.5 w-3.5 text-muted-foreground/70" />
             </Button>
           ) : (
             <Button
@@ -142,40 +142,40 @@ export function BankEntryCard({ entry, onEdit, onArchive }: BankEntryCardProps) 
             </Button>
           )}
           {expanded ? (
-            <ChevronUp className="h-4 w-4 text-gray-400" />
+            <ChevronUp className="h-4 w-4 text-muted-foreground/70" />
           ) : (
-            <ChevronDown className="h-4 w-4 text-gray-400" />
+            <ChevronDown className="h-4 w-4 text-muted-foreground/70" />
           )}
         </div>
       </div>
 
       {/* Expanded details */}
       {expanded && (
-        <div className="border-t border-gray-100 px-4 py-3 space-y-2" data-testid={`bank-entry-details-${entry.id}`}>
+        <div className="border-t border-border px-4 py-3 space-y-2" data-testid={`bank-entry-details-${entry.id}`}>
           {entry.location && (
-            <div className="text-sm text-gray-600">
+            <div className="text-sm text-muted-foreground">
               <span className="font-medium">Location:</span> {entry.location}
             </div>
           )}
           {entry.url && (
-            <div className="text-sm text-gray-600">
+            <div className="text-sm text-muted-foreground">
               <span className="font-medium">URL:</span>{' '}
-              <a href={entry.url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+              <a href={entry.url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                 {entry.url}
               </a>
             </div>
           )}
           {entry.description && (
-            <div className="text-sm text-gray-700">
+            <div className="text-sm text-foreground">
               <span className="font-medium">Description:</span> {entry.description}
             </div>
           )}
           {entry.bullets.length > 0 && (
             <div>
-              <span className="text-sm font-medium text-gray-700">Bullets:</span>
+              <span className="text-sm font-medium text-foreground">Bullets:</span>
               <ul className="list-disc list-inside mt-1 space-y-1" data-testid="entry-bullets">
                 {entry.bullets.map((bullet) => (
-                  <li key={bullet.id} className="text-sm text-gray-600">
+                  <li key={bullet.id} className="text-sm text-muted-foreground">
                     {bullet.text}
                   </li>
                 ))}

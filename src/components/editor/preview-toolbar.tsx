@@ -35,13 +35,13 @@ export function PreviewToolbar({
 
   return (
     <div
-      className="flex h-10 items-center justify-between border-b bg-white px-3"
+      className="flex h-10 items-center justify-between border-b bg-card px-3"
       data-testid="preview-toolbar"
     >
       <div className="flex items-center gap-2 text-sm">
         {isCompiling ? (
           <>
-            <Loader2 className="size-4 animate-spin text-blue-600" />
+            <Loader2 className="size-4 animate-spin text-primary" />
             <span className="text-muted-foreground">Compiling...</span>
           </>
         ) : error ? (

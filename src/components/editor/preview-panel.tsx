@@ -35,7 +35,7 @@ export function PreviewPanel() {
         pdfUrl={pdfUrl}
         fileName={fileName}
       />
-      <div className="flex-1 overflow-auto bg-gray-100">
+      <div className="flex-1 overflow-auto bg-muted">
         {error ? (
           <div className="flex h-full items-center justify-center p-4">
             <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-center">
@@ -51,10 +51,10 @@ export function PreviewPanel() {
           />
         ) : (
           <div className="flex h-full items-center justify-center">
-            <div className="text-center text-gray-500">
+            <div className="text-center text-muted-foreground">
               {isCompiling ? (
                 <>
-                  <div className="mx-auto mb-2 h-8 w-8 animate-spin rounded-full border-2 border-gray-300 border-t-blue-600" />
+                  <div className="mx-auto mb-2 h-8 w-8 animate-spin rounded-full border-2 border-border border-t-primary" />
                   <p className="text-sm">Compiling preview...</p>
                 </>
               ) : (

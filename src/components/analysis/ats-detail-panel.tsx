@@ -28,24 +28,24 @@ const SEVERITY_CONFIG: Record<
 > = {
   critical: {
     label: 'Critical',
-    bg: 'bg-red-50',
-    border: 'border-red-200',
+    bg: 'bg-red-50 dark:bg-red-900/20',
+    border: 'border-red-200 dark:border-red-800',
     dot: 'bg-red-500',
-    text: 'text-red-800',
+    text: 'text-red-800 dark:text-red-400',
   },
   warning: {
     label: 'Warning',
-    bg: 'bg-amber-50',
-    border: 'border-amber-200',
+    bg: 'bg-amber-50 dark:bg-amber-900/20',
+    border: 'border-amber-200 dark:border-amber-800',
     dot: 'bg-amber-500',
-    text: 'text-amber-800',
+    text: 'text-amber-800 dark:text-amber-400',
   },
   info: {
     label: 'Info',
-    bg: 'bg-blue-50',
-    border: 'border-blue-200',
-    dot: 'bg-blue-500',
-    text: 'text-blue-800',
+    bg: 'bg-primary/10',
+    border: 'border-primary/30',
+    dot: 'bg-primary',
+    text: 'text-primary',
   },
 };
 
@@ -63,7 +63,7 @@ export function ATSDetailPanel({ issues, isOpen }: ATSDetailPanelProps) {
   return (
     <div
       data-testid="ats-detail-panel"
-      className="mt-2 space-y-2 rounded-lg border border-gray-200 bg-white p-3 text-sm shadow-sm"
+      className="mt-2 space-y-2 rounded-lg border border-border bg-card p-3 text-sm shadow-sm"
     >
       {SEVERITY_ORDER.map((severity) => {
         const groupIssues = grouped.get(severity);
@@ -80,8 +80,8 @@ export function ATSDetailPanel({ issues, isOpen }: ATSDetailPanelProps) {
             <ul className="space-y-1.5">
               {groupIssues.map((issue, idx) => (
                 <li key={`${issue.id}-${issue.bulletId ?? issue.entryId ?? ''}-${idx}`} className="text-xs">
-                  <p className="font-medium text-gray-900">{issue.message}</p>
-                  <p className="text-gray-600">{issue.detail}</p>
+                  <p className="font-medium text-foreground">{issue.message}</p>
+                  <p className="text-muted-foreground">{issue.detail}</p>
                 </li>
               ))}
             </ul>

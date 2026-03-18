@@ -47,14 +47,14 @@ export function ExplanationPanel({ suggestion }: ExplanationPanelProps) {
         <div className="flex items-start gap-2">
           <ConfidenceBadge confidence={suggestion.confidence} />
           {suggestion.rationale && (
-            <span className="line-clamp-2 text-xs text-gray-500">
+            <span className="line-clamp-2 text-xs text-muted-foreground">
               {suggestion.rationale}
             </span>
           )}
         </div>
         <button
           type="button"
-          className="text-[11px] font-medium text-blue-600 hover:text-blue-800 transition-colors"
+          className="text-[11px] font-medium text-primary hover:text-primary/80 transition-colors"
           onClick={() => setIsExpanded(true)}
           aria-label="Why this change?"
         >
@@ -67,38 +67,38 @@ export function ExplanationPanel({ suggestion }: ExplanationPanelProps) {
   // Expanded view
   return (
     <div data-testid="explanation-panel" className="mt-1">
-      <div className="rounded-md bg-gray-50 p-3 space-y-3 text-xs">
+      <div className="rounded-md bg-muted p-3 space-y-3 text-xs">
         {/* Full rationale */}
         <div>
-          <div className="font-semibold uppercase text-gray-600 mb-1">WHY THIS CHANGE</div>
-          <p className="text-gray-700 leading-relaxed">{suggestion.rationale}</p>
+          <div className="font-semibold uppercase text-muted-foreground mb-1">WHY THIS CHANGE</div>
+          <p className="text-foreground leading-relaxed">{suggestion.rationale}</p>
         </div>
 
         {/* Keywords */}
         <div>
-          <div className="font-semibold uppercase text-gray-600 mb-1">JD REQUIREMENTS ADDRESSED</div>
+          <div className="font-semibold uppercase text-muted-foreground mb-1">JD REQUIREMENTS ADDRESSED</div>
           {keywords.length > 0 ? (
             <div className="flex flex-wrap gap-1">
               {keywords.map((kw) => (
                 <span
                   key={kw}
-                  className="inline-flex items-center rounded-full bg-blue-100 text-blue-700 px-2 py-0.5 text-[11px] font-medium"
+                  className="inline-flex items-center rounded-full bg-primary/15 text-primary px-2 py-0.5 text-[11px] font-medium"
                 >
                   {kw}
                 </span>
               ))}
             </div>
           ) : (
-            <p className="text-gray-400 italic">No specific keywords</p>
+            <p className="text-muted-foreground/70 italic">No specific keywords</p>
           )}
         </div>
 
         {/* Confidence */}
         <div>
-          <div className="font-semibold uppercase text-gray-600 mb-1">CONFIDENCE</div>
+          <div className="font-semibold uppercase text-muted-foreground mb-1">CONFIDENCE</div>
           <div className="flex items-center gap-2">
             <ConfidenceBadge confidence={suggestion.confidence} />
-            <span className="text-gray-600">
+            <span className="text-muted-foreground">
               {confidenceExplanations[suggestion.confidence]}
             </span>
           </div>
@@ -107,7 +107,7 @@ export function ExplanationPanel({ suggestion }: ExplanationPanelProps) {
         {/* Collapse button */}
         <button
           type="button"
-          className="text-[11px] font-medium text-blue-600 hover:text-blue-800 transition-colors"
+          className="text-[11px] font-medium text-primary hover:text-primary/80 transition-colors"
           onClick={() => setIsExpanded(false)}
           aria-label="Collapse"
         >

@@ -39,15 +39,15 @@ export function SectionScoreBar({
     <div data-testid="section-score-bar" className="w-full">
       {/* Top row: label on left, score on right */}
       <div className="flex items-center justify-between mb-1">
-        <span className="text-sm font-medium text-gray-700">{label}</span>
-        <span className="text-sm font-semibold text-gray-900">
+        <span className="text-sm font-medium text-foreground">{label}</span>
+        <span className="text-sm font-semibold text-foreground">
           <AnimatedCounter value={score} />
-          <span className="text-gray-500 font-normal">/{maxScore}</span>
+          <span className="text-muted-foreground font-normal">/{maxScore}</span>
         </span>
       </div>
 
       {/* Bottom row: progress bar */}
-      <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+      <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
         <div
           data-testid="score-bar-fill"
           className={cn('h-full rounded-full', getBarColor(score))}

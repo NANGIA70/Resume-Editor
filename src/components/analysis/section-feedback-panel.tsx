@@ -37,9 +37,9 @@ const SEVERITY_CONFIG: Record<
   ATSSeverity,
   { dot: string; text: string }
 > = {
-  critical: { dot: 'bg-red-500', text: 'text-red-700' },
-  warning: { dot: 'bg-amber-500', text: 'text-amber-700' },
-  info: { dot: 'bg-blue-500', text: 'text-blue-700' },
+  critical: { dot: 'bg-red-500', text: 'text-red-700 dark:text-red-400' },
+  warning: { dot: 'bg-amber-500', text: 'text-amber-700 dark:text-amber-400' },
+  info: { dot: 'bg-primary', text: 'text-primary' },
 };
 
 /** Format section type to human-readable label */
@@ -99,13 +99,13 @@ export function SectionFeedbackPanel({ scores }: SectionFeedbackPanelProps) {
         return (
           <div
             key={score.sectionId}
-            className="rounded-lg border border-gray-200 bg-white shadow-sm"
+            className="rounded-lg border border-border bg-card shadow-sm"
           >
             {/* Section header -- clickable to collapse/expand */}
             <button
               type="button"
               data-testid={`section-feedback-header-${score.sectionId}`}
-              className="flex w-full items-center justify-between p-3 text-left hover:bg-gray-50 transition-colors rounded-t-lg"
+              className="flex w-full items-center justify-between p-3 text-left hover:bg-muted transition-colors rounded-t-lg"
               onClick={() => toggleCollapse(score.sectionId)}
               aria-expanded={!isCollapsed}
             >
@@ -122,8 +122,8 @@ export function SectionFeedbackPanel({ scores }: SectionFeedbackPanelProps) {
                   className={cn(
                     'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
                     score.mode === 'general'
-                      ? 'bg-gray-100 text-gray-700'
-                      : 'bg-indigo-100 text-indigo-700'
+                      ? 'bg-muted text-foreground'
+                      : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400'
                   )}
                 >
                   {modeLabel(score.mode)}
@@ -131,7 +131,7 @@ export function SectionFeedbackPanel({ scores }: SectionFeedbackPanelProps) {
                 {/* Collapse indicator */}
                 <svg
                   className={cn(
-                    'h-4 w-4 text-gray-400 transition-transform',
+                    'h-4 w-4 text-muted-foreground/70 transition-transform',
                     isCollapsed && '-rotate-90'
                   )}
                   fill="none"
@@ -166,7 +166,7 @@ export function SectionFeedbackPanel({ scores }: SectionFeedbackPanelProps) {
                     {hasMore && !isExpanded && (
                       <button
                         type="button"
-                        className="mt-2 text-xs font-medium text-blue-600 hover:text-blue-800 transition-colors"
+                        className="mt-2 text-xs font-medium text-primary hover:text-primary/80 transition-colors"
                         onClick={(e) => {
                           e.stopPropagation();
                           toggleExpand(score.sectionId);
@@ -179,7 +179,7 @@ export function SectionFeedbackPanel({ scores }: SectionFeedbackPanelProps) {
                     {hasMore && isExpanded && (
                       <button
                         type="button"
-                        className="mt-2 text-xs font-medium text-blue-600 hover:text-blue-800 transition-colors"
+                        className="mt-2 text-xs font-medium text-primary hover:text-primary/80 transition-colors"
                         onClick={(e) => {
                           e.stopPropagation();
                           toggleExpand(score.sectionId);
@@ -214,14 +214,14 @@ function IssueItem({ issue }: { issue: SectionIssue }) {
         <div className="min-w-0">
           {/* Category tag + message */}
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium bg-gray-100 text-gray-600">
+            <span className="inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium bg-muted text-muted-foreground">
               {issue.category}
             </span>
             <span className={cn('text-sm', config.text)}>{issue.message}</span>
           </div>
           {/* Suggestion */}
           {issue.suggestion && (
-            <p className="mt-0.5 text-xs italic text-gray-500">
+            <p className="mt-0.5 text-xs italic text-muted-foreground">
               Try: {issue.suggestion}
             </p>
           )}

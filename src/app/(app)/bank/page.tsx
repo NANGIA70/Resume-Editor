@@ -11,18 +11,18 @@ import { BankPage } from '@/components/bank/bank-page';
 
 export default function BankRoute() {
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="border-b border-gray-200 bg-white">
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-border bg-card">
         <div className="flex items-center gap-3 px-4 py-3">
           <Link
             href="/editor"
-            className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-900 transition-colors"
+            className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
             data-testid="back-to-editor"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Editor
           </Link>
-          <h1 className="text-xl font-bold text-gray-900">Experience Bank</h1>
+          <h1 className="text-xl font-bold text-foreground">Experience Bank</h1>
         </div>
       </header>
       <main className="mx-auto max-w-4xl px-4 py-6">

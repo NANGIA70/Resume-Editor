@@ -80,8 +80,8 @@ export function IntensitySelector({
               className={cn(
                 'flex flex-col gap-2 rounded-xl border-2 p-4 text-left transition-all hover:shadow-md',
                 isSelected
-                  ? 'border-blue-600 bg-blue-50 shadow-sm dark:border-blue-400 dark:bg-blue-950/30'
-                  : 'border-gray-200 bg-white hover:border-gray-300 dark:border-gray-700 dark:bg-gray-900'
+                  ? 'border-primary bg-primary/10 shadow-sm dark:border-primary/60'
+                  : 'border-border bg-card hover:border-border dark:hover:border-border'
               )}
               data-testid={`intensity-${option.level}`}
             >
@@ -90,7 +90,7 @@ export function IntensitySelector({
                 <span
                   className={cn(
                     'text-sm font-semibold',
-                    isSelected ? 'text-blue-700 dark:text-blue-300' : 'text-gray-900 dark:text-gray-100'
+                    isSelected ? 'text-primary' : 'text-foreground'
                   )}
                 >
                   {option.title}
@@ -107,7 +107,7 @@ export function IntensitySelector({
                     key={i}
                     className={cn(
                       'h-1.5 w-5 rounded-full transition-colors',
-                      i < option.dots ? option.color : 'bg-gray-200 dark:bg-gray-700'
+                      i < option.dots ? option.color : 'bg-muted'
                     )}
                   />
                 ))}

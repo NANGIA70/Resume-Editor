@@ -46,7 +46,7 @@ export function EditorLayout() {
 
       {/* Mobile: tabbed view (<768px) */}
       <div className="flex h-[calc(100vh-57px)] flex-col md:hidden">
-        <div className="flex border-b bg-white" data-testid="mobile-tab-bar">
+        <div className="flex border-b bg-card" data-testid="mobile-tab-bar">
           <Button
             variant={mobileView === 'editor' ? 'default' : 'ghost'}
             className="flex-1 rounded-none"

@@ -141,7 +141,7 @@ export function ResumeDropzone({ onComplete, accept }: ResumeDropzoneProps) {
   if (parseStep && parseStep !== 'complete') {
     return (
       <div
-        className="rounded-xl border border-gray-200 bg-white p-6"
+        className="rounded-xl border border-border bg-card p-6"
         data-testid="resume-dropzone"
       >
         <ParseProgress step={parseStep} error={error ?? undefined} fileType={currentFileType} />
@@ -163,10 +163,10 @@ export function ResumeDropzone({ onComplete, accept }: ResumeDropzoneProps) {
         {...getRootProps()}
         className={`cursor-pointer rounded-xl border-2 border-dashed p-8 text-center transition-colors ${
           isDragActive
-            ? 'border-blue-500 bg-blue-50'
+            ? 'border-primary bg-primary/10'
             : fileError
-              ? 'border-red-300 bg-red-50'
-              : 'border-gray-300 bg-white hover:border-gray-400 hover:bg-gray-50'
+              ? 'border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-900/20'
+              : 'border-border bg-background hover:border-border hover:bg-muted'
         }`}
       >
         <input {...getInputProps()} data-testid="dropzone-input" />
@@ -174,26 +174,26 @@ export function ResumeDropzone({ onComplete, accept }: ResumeDropzoneProps) {
         <div className="flex flex-col items-center gap-3">
           <div
             className={`rounded-full p-3 ${
-              isDragActive ? 'bg-blue-100' : 'bg-gray-100'
+              isDragActive ? 'bg-primary/15' : 'bg-muted'
             }`}
           >
             <Upload
               className={`h-6 w-6 ${
-                isDragActive ? 'text-blue-600' : 'text-gray-500'
+                isDragActive ? 'text-primary' : 'text-muted-foreground'
               }`}
             />
           </div>
 
           {isDragActive ? (
-            <p className="text-sm font-medium text-blue-700">
+            <p className="text-sm font-medium text-primary">
               Drop to upload
             </p>
           ) : (
             <>
-              <p className="text-sm font-medium text-gray-700">
+              <p className="text-sm font-medium text-foreground">
                 Drag and drop your resume here or click to browse
               </p>
-              <p className="text-xs text-gray-500" data-testid="supports-label">
+              <p className="text-xs text-muted-foreground" data-testid="supports-label">
                 Supports: {buildSupportsLabel(effectiveAccept)}
               </p>
             </>
@@ -204,7 +204,7 @@ export function ResumeDropzone({ onComplete, accept }: ResumeDropzoneProps) {
       {/* File rejection error */}
       {fileError && (
         <p
-          className="mt-2 text-center text-sm text-red-600"
+          className="mt-2 text-center text-sm text-destructive"
           data-testid="file-error"
         >
           {fileError}

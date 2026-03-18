@@ -48,14 +48,14 @@ export function TailoringToolbar() {
   if (isTailoring) {
     return (
       <div
-        className="flex items-center gap-2 border-b bg-blue-50 px-3 py-1.5"
+        className="flex items-center gap-2 border-b bg-primary/10 px-3 py-1.5"
         data-testid="tailoring-toolbar-loading"
       >
-        <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
-        <span className="text-xs font-medium text-blue-700">
+        <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary/30 border-t-primary" />
+        <span className="text-xs font-medium text-primary">
           Tailoring in progress...
         </span>
-        <span className="inline-flex items-center rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-medium text-blue-600">
+        <span className="inline-flex items-center rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-medium text-primary">
           {intensityLabels[intensity] ?? intensity}
         </span>
       </div>
@@ -66,10 +66,10 @@ export function TailoringToolbar() {
   if (tailoringError) {
     return (
       <div
-        className="flex items-center gap-2 border-b bg-red-50 px-3 py-1.5"
+        className="flex items-center gap-2 border-b bg-red-50 dark:bg-red-900/20 px-3 py-1.5"
         data-testid="tailoring-toolbar-error"
       >
-        <span className="text-xs font-medium text-red-700">
+        <span className="text-xs font-medium text-red-700 dark:text-red-400">
           Tailoring failed: {tailoringError}
         </span>
         <Button
@@ -146,13 +146,13 @@ export function TailoringToolbar() {
         size="sm"
         onClick={() => clearTailoring()}
         aria-label="Done Reviewing"
-        className="text-xs text-gray-500 hover:text-red-600"
+        className="text-xs text-muted-foreground hover:text-destructive"
       >
         Done Reviewing
       </Button>
 
       <div className="ml-auto">
-        <span className="inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-gray-600">
+        <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
           {intensityLabels[intensity] ?? intensity}
         </span>
       </div>

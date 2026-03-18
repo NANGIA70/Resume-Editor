@@ -32,7 +32,7 @@ export function InlineDiffBullet({ suggestion, decision }: InlineDiffBulletProps
   // Accepted: show final text only
   if (decision === 'accepted') {
     return (
-      <div data-testid="diff-bullet" className="text-sm text-gray-900">
+      <div data-testid="diff-bullet" className="text-sm text-foreground">
         {suggestion.suggestedText}
       </div>
     );
@@ -41,7 +41,7 @@ export function InlineDiffBullet({ suggestion, decision }: InlineDiffBulletProps
   // Rejected: show original text with dimmed style
   if (decision === 'rejected') {
     return (
-      <div data-testid="diff-bullet" className="text-sm text-gray-400 opacity-60">
+      <div data-testid="diff-bullet" className="text-sm text-muted-foreground/70 opacity-60">
         {suggestion.originalText}
       </div>
     );
@@ -57,7 +57,7 @@ export function InlineDiffBullet({ suggestion, decision }: InlineDiffBulletProps
               <span
                 key={i}
                 data-diff-type="removed"
-                className="bg-red-100 text-red-800 line-through decoration-red-400"
+                className="bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-400 line-through decoration-red-400"
               >
                 {change.text}
               </span>
@@ -68,7 +68,7 @@ export function InlineDiffBullet({ suggestion, decision }: InlineDiffBulletProps
               <span
                 key={i}
                 data-diff-type="added"
-                className="bg-emerald-100 text-emerald-800"
+                className="bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-400"
               >
                 {change.text}
               </span>

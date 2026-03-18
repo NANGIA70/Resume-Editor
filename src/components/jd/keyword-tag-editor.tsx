@@ -117,7 +117,7 @@ export function KeywordTagEditor({
               onChange={(e) => setEditValue(e.target.value)}
               onKeyDown={handleEditKeyDown}
               onBlur={commitEdit}
-              className="rounded-md border border-blue-400 bg-white px-2 py-0.5 text-sm outline-none ring-1 ring-blue-400"
+              className="rounded-md border border-primary/40 bg-background px-2 py-0.5 text-sm outline-none ring-1 ring-primary/40"
               style={{ width: `${Math.max(editValue.length, 3) + 2}ch` }}
               data-testid={`keyword-edit-${index}`}
             />

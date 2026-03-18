@@ -101,7 +101,7 @@ export function JDInputForm({ onCreated, initialValues }: JDInputFormProps) {
         <button
           type="button"
           onClick={() => setShowOptional(true)}
-          className="text-xs text-blue-600 hover:underline dark:text-blue-400"
+          className="text-xs text-primary hover:underline"
         >
           + Add company, role title, or URL
         </button>
@@ -145,7 +145,7 @@ export function JDInputForm({ onCreated, initialValues }: JDInputFormProps) {
 
       {/* Error display */}
       {error && (
-        <p className="text-sm text-red-600 dark:text-red-400" role="alert">
+        <p className="text-sm text-destructive" role="alert">
           {error}
         </p>
       )}

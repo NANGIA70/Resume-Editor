@@ -31,14 +31,14 @@ export function SavedJDList({
   if (jds.length === 0) {
     return (
       <div
-        className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-200 px-6 py-10 text-center dark:border-gray-700"
+        className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border px-6 py-10 text-center"
         data-testid="saved-jd-empty"
       >
-        <FileText className="mb-3 h-10 w-10 text-gray-300 dark:text-gray-600" />
-        <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+        <FileText className="mb-3 h-10 w-10 text-muted-foreground/50" />
+        <p className="text-sm font-medium text-muted-foreground">
           No saved job descriptions yet
         </p>
-        <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">
+        <p className="mt-1 text-xs text-muted-foreground/70">
           Save a JD above to see it here
         </p>
       </div>
@@ -50,7 +50,7 @@ export function SavedJDList({
       {jds.map((jd) => (
         <div
           key={jd.id}
-          className="group flex items-center justify-between rounded-lg border border-gray-200 bg-white px-4 py-3 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800"
+          className="group flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:bg-muted"
         >
           <button
             type="button"
@@ -58,7 +58,7 @@ export function SavedJDList({
             className="flex min-w-0 flex-1 flex-col gap-0.5 text-left"
             data-testid={`load-jd-${jd.id}`}
           >
-            <span className="truncate text-sm font-medium text-gray-900 dark:text-gray-100">
+            <span className="truncate text-sm font-medium text-foreground">
               {jd.label}
             </span>
             <span className="flex items-center gap-2 text-xs text-muted-foreground">

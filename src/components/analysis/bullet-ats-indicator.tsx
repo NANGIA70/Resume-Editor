@@ -25,9 +25,9 @@ const SEVERITY_PRIORITY: Record<ATSSeverity, number> = {
 };
 
 const SEVERITY_COLORS: Record<ATSSeverity, { dot: string; bg: string; border: string; text: string }> = {
-  critical: { dot: 'bg-red-500', bg: 'bg-red-50', border: 'border-red-200', text: 'text-red-800' },
-  warning: { dot: 'bg-amber-500', bg: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-800' },
-  info: { dot: 'bg-blue-500', bg: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-800' },
+  critical: { dot: 'bg-red-500', bg: 'bg-red-50 dark:bg-red-900/20', border: 'border-red-200 dark:border-red-800', text: 'text-red-800 dark:text-red-400' },
+  warning: { dot: 'bg-amber-500', bg: 'bg-amber-50 dark:bg-amber-900/20', border: 'border-amber-200 dark:border-amber-800', text: 'text-amber-800 dark:text-amber-400' },
+  info: { dot: 'bg-primary', bg: 'bg-primary/10', border: 'border-primary/30', text: 'text-primary' },
 };
 
 export function BulletATSIndicator({ sectionId, entryId, bulletId }: BulletATSIndicatorProps) {
@@ -62,7 +62,7 @@ export function BulletATSIndicator({ sectionId, entryId, bulletId }: BulletATSIn
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
-          'mt-2 h-3 w-3 rounded-full cursor-pointer ring-2 ring-white hover:ring-gray-300 transition-all',
+          'mt-2 h-3 w-3 rounded-full cursor-pointer ring-2 ring-background hover:ring-border transition-all',
           colors.dot
         )}
         title={`${bulletIssues.length} issue${bulletIssues.length > 1 ? 's' : ''} — click to see details`}
@@ -82,7 +82,7 @@ export function BulletATSIndicator({ sectionId, entryId, bulletId }: BulletATSIn
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="text-gray-400 hover:text-gray-600"
+              className="text-muted-foreground/70 hover:text-foreground"
             >
               ×
             </button>
@@ -90,9 +90,9 @@ export function BulletATSIndicator({ sectionId, entryId, bulletId }: BulletATSIn
           <ul className="space-y-1">
             {bulletIssues.map((issue: ATSIssue, idx: number) => (
               <li key={`${issue.id}-${idx}`}>
-                <p className="font-medium text-gray-900">{issue.message}</p>
+                <p className="font-medium text-foreground">{issue.message}</p>
                 {issue.detail && (
-                  <p className="text-gray-600 mt-0.5">{issue.detail}</p>
+                  <p className="text-muted-foreground mt-0.5">{issue.detail}</p>
                 )}
               </li>
             ))}

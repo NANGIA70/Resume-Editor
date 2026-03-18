@@ -56,16 +56,16 @@ export function GettingStarted() {
 
   return (
     <div
-      className="flex min-h-screen flex-col items-center justify-center bg-gray-50 px-4 py-12"
+      className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-12"
       data-testid="getting-started"
     >
       <div className="w-full max-w-4xl space-y-8">
         {/* Heading */}
         <div className="text-center">
-          <h1 className="text-3xl font-bold text-gray-900">
+          <h1 className="text-3xl font-bold text-foreground">
             Welcome to ResumeForge
           </h1>
-          <p className="mt-2 text-lg text-gray-500">
+          <p className="mt-2 text-lg text-muted-foreground">
             How would you like to get started?
           </p>
         </div>
@@ -131,7 +131,7 @@ export function GettingStarted() {
           <button
             type="button"
             onClick={() => handleOptionClick('pdf')}
-            className="text-sm text-gray-400 underline underline-offset-2 transition-colors hover:text-gray-600"
+            className="text-sm text-muted-foreground/70 underline underline-offset-2 transition-colors hover:text-foreground"
             data-testid="pdf-link"
           >
             Already have a PDF resume?

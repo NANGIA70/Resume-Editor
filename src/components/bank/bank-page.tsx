@@ -135,7 +135,7 @@ export function BankPage() {
 
       {/* Action bar */}
       <div className="flex items-center justify-between">
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-muted-foreground">
           {filteredEntries.length} {filteredEntries.length === 1 ? 'entry' : 'entries'}
         </p>
         <Button
@@ -152,7 +152,7 @@ export function BankPage() {
 
       {/* Create form */}
       {showCreateForm && (
-        <div className="rounded-lg border border-gray-200 bg-white p-4" data-testid="create-form-container">
+        <div className="rounded-lg border border-border bg-card p-4" data-testid="create-form-container">
           <h3 className="text-sm font-medium mb-3">Create New Entry</h3>
           <BankEntryForm
             onSave={handleCreate}
@@ -163,7 +163,7 @@ export function BankPage() {
 
       {/* Edit form */}
       {editingEntry && (
-        <div className="rounded-lg border border-blue-200 bg-blue-50/50 p-4" data-testid="edit-form-container">
+        <div className="rounded-lg border border-primary/30 bg-primary/5 p-4" data-testid="edit-form-container">
           <h3 className="text-sm font-medium mb-3">
             Editing: {editingEntry.title}
           </h3>
@@ -178,7 +178,7 @@ export function BankPage() {
       {/* Entry list */}
       {loading ? (
         <div className="flex justify-center py-8">
-          <div className="text-sm text-gray-500" data-testid="bank-loading">Loading entries...</div>
+          <div className="text-sm text-muted-foreground" data-testid="bank-loading">Loading entries...</div>
         </div>
       ) : (
         <BankEntryList
