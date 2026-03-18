@@ -73,7 +73,7 @@ beforeEach(() => {
 
 describe('Auth Page', () => {
   async function renderAuthPage() {
-    const { default: AuthPage } = await import('@/app/auth/page');
+    const { default: AuthPage } = await import('@/app/(auth)/auth/page');
     return render(<AuthPage />);
   }
 
@@ -128,7 +128,7 @@ describe('Auth Page', () => {
 
     expect(mockSignInSocial).toHaveBeenCalledWith({
       provider: 'google',
-      callbackURL: '/',
+      callbackURL: '/dashboard',
     });
   });
 
@@ -222,7 +222,7 @@ describe('Auth Page', () => {
 
     await renderAuthPage();
 
-    expect(mockReplace).toHaveBeenCalledWith('/');
+    expect(mockReplace).toHaveBeenCalledWith('/dashboard');
   });
 });
 
@@ -232,7 +232,7 @@ describe('Auth Page', () => {
 
 describe('Verify Page', () => {
   async function renderVerifyPage() {
-    const { default: VerifyPage } = await import('@/app/auth/verify/page');
+    const { default: VerifyPage } = await import('@/app/(auth)/auth/verify/page');
     return render(<VerifyPage />);
   }
 

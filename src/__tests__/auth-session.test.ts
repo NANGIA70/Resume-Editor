@@ -120,11 +120,19 @@ describe('proxy()', () => {
     vi.clearAllMocks();
   });
 
-  it('redirects unauthenticated requests to / (editor behind auth)', async () => {
+  it('allows unauthenticated requests to / (public landing page)', async () => {
     mockGetSessionCookie.mockReturnValue(null);
     const { proxy } = await import('@/proxy');
 
     const response = proxy(makeRequest('/'));
+    expect(response.headers.get('location')).toBeNull();
+  });
+
+  it('redirects unauthenticated requests to /editor (editor behind auth)', async () => {
+    mockGetSessionCookie.mockReturnValue(null);
+    const { proxy } = await import('@/proxy');
+
+    const response = proxy(makeRequest('/editor'));
     const location = response.headers.get('location');
     expect(location).toBeTruthy();
     expect(location).toContain('/auth');

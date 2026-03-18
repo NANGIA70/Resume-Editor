@@ -12,7 +12,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { getSessionCookie } from 'better-auth/cookies';
 
 /** Paths that do not require authentication. */
-const PUBLIC_PATHS = ['/auth'];
+const PUBLIC_PATHS = ['/', '/auth'];
 
 /** Check if a path is public (exact match or starts with a public prefix + /). */
 function isPublicPath(pathname: string): boolean {

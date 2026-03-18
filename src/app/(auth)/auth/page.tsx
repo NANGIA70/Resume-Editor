@@ -57,7 +57,7 @@ function GoogleIcon({ className }: { className?: string }) {
 export default function AuthPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectUrl = searchParams.get('redirect') || '/';
+  const redirectUrl = searchParams.get('redirect') || '/dashboard';
 
   const { data: session, isPending: sessionLoading } = useSession();
 
