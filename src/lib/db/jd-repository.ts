@@ -2,6 +2,7 @@
  * Job description data access layer.
  *
  * Provides CRUD operations for job descriptions using Drizzle ORM.
+ * All methods require userId for tenant isolation (no cross-user data leakage).
  * Implements analysis cache invalidation when content or keywords change.
  */
 import { eq, and } from 'drizzle-orm';
@@ -17,12 +18,12 @@ interface FindAllFilters {
 
 export const jdRepository = {
   /**
-   * Find all job descriptions, optionally filtered by archived status.
+   * Find all job descriptions for a user, optionally filtered by archived status.
    * By default, returns only non-archived JDs.
    */
-  async findAll(filters?: FindAllFilters): Promise<JobDescription[]> {
+  async findAll(userId: string, filters?: FindAllFilters): Promise<JobDescription[]> {
     const db = getDb();
-    const conditions = [];
+    const conditions = [eq(jobDescriptions.userId, userId)];
 
     if (filters?.archived === true) {
       conditions.push(eq(jobDescriptions.archived, true));
@@ -42,23 +43,24 @@ export const jdRepository = {
   },
 
   /**
-   * Find a single job description by ID. Returns null if not found.
+   * Find a single job description by ID, scoped to user.
+   * Returns null if not found or belongs to different user.
    */
-  async findById(id: string): Promise<JobDescription | null> {
+  async findById(userId: string, id: string): Promise<JobDescription | null> {
     const db = getDb();
     const rows = await db
       .select()
       .from(jobDescriptions)
-      .where(eq(jobDescriptions.id, id));
+      .where(and(eq(jobDescriptions.id, id), eq(jobDescriptions.userId, userId)));
 
     if (rows.length === 0) return null;
     return deserializeRow(rows[0]);
   },
 
   /**
-   * Create a new job description. Generates ID and timestamps.
+   * Create a new job description for a user. Generates ID and timestamps.
    */
-  async create(input: {
+  async create(userId: string, input: {
     label: string;
     content: string;
     companyName?: string | null;
@@ -82,6 +84,7 @@ export const jdRepository = {
       createdAt: now,
       updatedAt: now,
       archived: input.archived ?? false,
+      userId,
     };
 
     await db.insert(jobDescriptions).values(row);
@@ -90,17 +93,18 @@ export const jdRepository = {
   },
 
   /**
-   * Update an existing job description.
+   * Update an existing job description, scoped to user.
    * If content or keywords change, analysis is invalidated (set to null).
-   * Returns the updated JD or null if not found.
+   * Returns the updated JD or null if not found / not owned.
    */
   async update(
+    userId: string,
     id: string,
     updates: UpdateJobDescriptionInput
   ): Promise<JobDescription | null> {
     const db = getDb();
 
-    const existing = await this.findById(id);
+    const existing = await this.findById(userId, id);
     if (!existing) return null;
 
     const now = new Date().toISOString();
@@ -118,7 +122,7 @@ export const jdRepository = {
     }
     if (updates.keywords !== undefined) {
       updateData.keywords = updates.keywords;
-      // Do NOT invalidate analysis on keyword edits — analysis is based on JD content,
+      // Do NOT invalidate analysis on keyword edits -- analysis is based on JD content,
       // and user keyword edits are intentional overrides of the extracted keywords
     }
     if (updates.companyName !== undefined) updateData.companyName = updates.companyName;
@@ -135,16 +139,16 @@ export const jdRepository = {
       .set(updateData)
       .where(eq(jobDescriptions.id, id));
 
-    return this.findById(id);
+    return this.findById(userId, id);
   },
 
   /**
-   * Soft-delete a JD by setting archived=true.
+   * Soft-delete a JD by setting archived=true, scoped to user.
    */
-  async archive(id: string): Promise<JobDescription | null> {
+  async archive(userId: string, id: string): Promise<JobDescription | null> {
     const db = getDb();
 
-    const existing = await this.findById(id);
+    const existing = await this.findById(userId, id);
     if (!existing) return null;
 
     const now = new Date().toISOString();
@@ -154,21 +158,22 @@ export const jdRepository = {
       .set({ archived: true, updatedAt: now })
       .where(eq(jobDescriptions.id, id));
 
-    return this.findById(id);
+    return this.findById(userId, id);
   },
 
   /**
-   * Store a Claude analysis result and extracted keywords for a JD.
+   * Store a Claude analysis result and extracted keywords for a JD, scoped to user.
    * Used after AI analysis completes.
    */
   async updateAnalysis(
+    userId: string,
     id: string,
     analysis: JDAnalysis,
     keywords: string[]
   ): Promise<JobDescription | null> {
     const db = getDb();
 
-    const existing = await this.findById(id);
+    const existing = await this.findById(userId, id);
     if (!existing) return null;
 
     const now = new Date().toISOString();
@@ -182,7 +187,7 @@ export const jdRepository = {
       })
       .where(eq(jobDescriptions.id, id));
 
-    return this.findById(id);
+    return this.findById(userId, id);
   },
 };
 

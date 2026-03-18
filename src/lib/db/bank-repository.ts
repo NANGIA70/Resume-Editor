@@ -2,6 +2,7 @@
  * Experience bank data access layer.
  *
  * Provides CRUD operations for experience bank entries using Drizzle ORM.
+ * All methods require userId for tenant isolation (no cross-user data leakage).
  */
 import { eq, and, sql } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
@@ -17,12 +18,12 @@ interface FindAllFilters {
 
 export const bankRepository = {
   /**
-   * Find all experience bank entries, optionally filtered by category and archived status.
+   * Find all experience bank entries for a user, optionally filtered by category and archived status.
    * By default, returns only non-archived entries.
    */
-  async findAll(filters?: FindAllFilters): Promise<ExperienceBankEntry[]> {
+  async findAll(userId: string, filters?: FindAllFilters): Promise<ExperienceBankEntry[]> {
     const db = getDb();
-    const conditions = [];
+    const conditions = [eq(experienceBank.userId, userId)];
 
     // Default: only non-archived entries unless explicitly requesting archived
     if (filters?.archived === true) {
@@ -47,23 +48,24 @@ export const bankRepository = {
   },
 
   /**
-   * Find a single experience bank entry by ID. Returns null if not found.
+   * Find a single experience bank entry by ID, scoped to user.
+   * Returns null if not found or belongs to different user.
    */
-  async findById(id: string): Promise<ExperienceBankEntry | null> {
+  async findById(userId: string, id: string): Promise<ExperienceBankEntry | null> {
     const db = getDb();
     const rows = await db
       .select()
       .from(experienceBank)
-      .where(eq(experienceBank.id, id));
+      .where(and(eq(experienceBank.id, id), eq(experienceBank.userId, userId)));
 
     if (rows.length === 0) return null;
     return deserializeRow(rows[0]);
   },
 
   /**
-   * Create a new experience bank entry. Generates ID and timestamps.
+   * Create a new experience bank entry for a user. Generates ID and timestamps.
    */
-  async create(entry: CreateBankEntryInput): Promise<ExperienceBankEntry> {
+  async create(userId: string, entry: CreateBankEntryInput): Promise<ExperienceBankEntry> {
     const db = getDb();
     const now = new Date().toISOString();
     const id = nanoid();
@@ -89,6 +91,7 @@ export const bankRepository = {
       createdAt: now,
       updatedAt: now,
       archived: entry.archived ?? false,
+      userId,
     };
 
     await db.insert(experienceBank).values(row);
@@ -97,16 +100,18 @@ export const bankRepository = {
   },
 
   /**
-   * Update an existing experience bank entry. Returns the updated entry or null if not found.
+   * Update an existing experience bank entry, scoped to user.
+   * Returns the updated entry or null if not found / not owned.
    */
   async update(
+    userId: string,
     id: string,
     updates: UpdateBankEntryInput
   ): Promise<ExperienceBankEntry | null> {
     const db = getDb();
 
-    // Check existence first
-    const existing = await this.findById(id);
+    // Check existence AND ownership
+    const existing = await this.findById(userId, id);
     if (!existing) return null;
 
     const now = new Date().toISOString();
@@ -137,20 +142,21 @@ export const bankRepository = {
       .set(updateData)
       .where(eq(experienceBank.id, id));
 
-    return this.findById(id);
+    return this.findById(userId, id);
   },
 
   /**
-   * Soft-delete an entry by setting archived=true.
+   * Soft-delete an entry by setting archived=true, scoped to user.
    */
-  async archive(id: string): Promise<ExperienceBankEntry | null> {
-    return this.update(id, { archived: true });
+  async archive(userId: string, id: string): Promise<ExperienceBankEntry | null> {
+    return this.update(userId, id, { archived: true });
   },
 
   /**
-   * Bulk-create multiple entries atomically within a transaction.
+   * Bulk-create multiple entries atomically within a transaction, for a user.
    */
   async bulkCreate(
+    userId: string,
     entries: CreateBankEntryInput[]
   ): Promise<ExperienceBankEntry[]> {
     const db = getDb();
@@ -177,6 +183,7 @@ export const bankRepository = {
       createdAt: now,
       updatedAt: now,
       archived: entry.archived ?? false,
+      userId,
     }));
 
     // Use raw SQLite transaction for atomicity (better-sqlite3 is synchronous)
@@ -187,11 +194,11 @@ export const bankRepository = {
       INSERT INTO experience_bank (
         id, category, title, organization, location, start_date, end_date,
         url, description, bullets, skills, relevance_context, source_resume_id,
-        created_at, updated_at, archived
+        created_at, updated_at, archived, user_id
       ) VALUES (
         @id, @category, @title, @organization, @location, @startDate, @endDate,
         @url, @description, @bullets, @skills, @relevanceContext, @sourceResumeId,
-        @createdAt, @updatedAt, @archived
+        @createdAt, @updatedAt, @archived, @userId
       )
     `);
 

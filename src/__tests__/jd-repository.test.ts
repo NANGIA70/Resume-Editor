@@ -4,6 +4,7 @@
  * Tests CRUD operations, cache invalidation, and Zod validation
  * against an in-memory SQLite database.
  * Each test gets a fresh database for isolation.
+ * All repository methods now require userId as first parameter.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { initDb, closeDb, getRawDb } from '@/lib/db/index';
@@ -15,22 +16,7 @@ import {
 } from '@/lib/db/jd-schema';
 import type { JDAnalysis } from '@/types/job-description';
 
-// SQL to create the job_descriptions table (matches Drizzle schema)
-const CREATE_TABLE_SQL = `
-  CREATE TABLE IF NOT EXISTS job_descriptions (
-    id TEXT PRIMARY KEY,
-    label TEXT NOT NULL,
-    content TEXT NOT NULL,
-    keywords TEXT,
-    analysis TEXT,
-    company_name TEXT,
-    role_title TEXT,
-    url TEXT,
-    created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL,
-    archived INTEGER NOT NULL DEFAULT 0
-  )
-`;
+const TEST_USER = 'test-user-1';
 
 /** Helper to create a valid JD input */
 function makeJdInput(overrides?: Record<string, unknown>) {
@@ -70,8 +56,6 @@ const mockAnalysis: JDAnalysis = {
 describe('jdRepository', () => {
   beforeEach(() => {
     initDb(':memory:');
-    const rawDb = getRawDb();
-    rawDb!.exec(CREATE_TABLE_SQL);
   });
 
   afterEach(() => {
@@ -81,7 +65,7 @@ describe('jdRepository', () => {
   describe('create', () => {
     it('inserts a JD and returns it with id, timestamps, null analysis/keywords', async () => {
       const input = makeJdInput();
-      const result = await jdRepository.create(input);
+      const result = await jdRepository.create(TEST_USER, input);
 
       expect(result.id).toBeDefined();
       expect(result.id.length).toBeGreaterThan(0);
@@ -98,13 +82,13 @@ describe('jdRepository', () => {
     });
 
     it('generates unique IDs for different JDs', async () => {
-      const jd1 = await jdRepository.create(makeJdInput({ label: 'JD 1' }));
-      const jd2 = await jdRepository.create(makeJdInput({ label: 'JD 2' }));
+      const jd1 = await jdRepository.create(TEST_USER, makeJdInput({ label: 'JD 1' }));
+      const jd2 = await jdRepository.create(TEST_USER, makeJdInput({ label: 'JD 2' }));
       expect(jd1.id).not.toBe(jd2.id);
     });
 
     it('handles optional fields being omitted', async () => {
-      const result = await jdRepository.create({
+      const result = await jdRepository.create(TEST_USER, {
         label: 'Minimal JD',
         content: 'A job description with enough content to be valid.',
       });
@@ -117,11 +101,11 @@ describe('jdRepository', () => {
 
   describe('findAll', () => {
     it('returns all non-archived JDs by default', async () => {
-      await jdRepository.create(makeJdInput({ label: 'JD 1' }));
-      await jdRepository.create(makeJdInput({ label: 'JD 2' }));
-      await jdRepository.create(makeJdInput({ label: 'Archived JD', archived: true }));
+      await jdRepository.create(TEST_USER, makeJdInput({ label: 'JD 1' }));
+      await jdRepository.create(TEST_USER, makeJdInput({ label: 'JD 2' }));
+      await jdRepository.create(TEST_USER, makeJdInput({ label: 'Archived JD', archived: true }));
 
-      const results = await jdRepository.findAll();
+      const results = await jdRepository.findAll(TEST_USER);
 
       expect(results).toHaveLength(2);
       expect(results.map((r) => r.label)).toContain('JD 1');
@@ -130,10 +114,10 @@ describe('jdRepository', () => {
     });
 
     it('returns only archived JDs when archived=true', async () => {
-      await jdRepository.create(makeJdInput({ label: 'Active' }));
-      await jdRepository.create(makeJdInput({ label: 'Archived', archived: true }));
+      await jdRepository.create(TEST_USER, makeJdInput({ label: 'Active' }));
+      await jdRepository.create(TEST_USER, makeJdInput({ label: 'Archived', archived: true }));
 
-      const results = await jdRepository.findAll({ archived: true });
+      const results = await jdRepository.findAll(TEST_USER, { archived: true });
 
       expect(results).toHaveLength(1);
       expect(results[0].label).toBe('Archived');
@@ -142,8 +126,8 @@ describe('jdRepository', () => {
 
   describe('findById', () => {
     it('returns a single JD by id', async () => {
-      const created = await jdRepository.create(makeJdInput());
-      const found = await jdRepository.findById(created.id);
+      const created = await jdRepository.create(TEST_USER, makeJdInput());
+      const found = await jdRepository.findById(TEST_USER, created.id);
 
       expect(found).not.toBeNull();
       expect(found!.id).toBe(created.id);
@@ -151,17 +135,17 @@ describe('jdRepository', () => {
     });
 
     it('returns null if not found', async () => {
-      const found = await jdRepository.findById('nonexistent-id');
+      const found = await jdRepository.findById(TEST_USER, 'nonexistent-id');
       expect(found).toBeNull();
     });
   });
 
   describe('update', () => {
     it('modifies fields and updates updatedAt timestamp', async () => {
-      const created = await jdRepository.create(makeJdInput());
+      const created = await jdRepository.create(TEST_USER, makeJdInput());
       await new Promise((resolve) => setTimeout(resolve, 10));
 
-      const updated = await jdRepository.update(created.id, {
+      const updated = await jdRepository.update(TEST_USER, created.id, {
         label: 'Updated Label',
         companyName: 'New Company',
       });
@@ -173,13 +157,13 @@ describe('jdRepository', () => {
     });
 
     it('returns null for non-existent id', async () => {
-      const result = await jdRepository.update('nonexistent', { label: 'Test' });
+      const result = await jdRepository.update(TEST_USER, 'nonexistent', { label: 'Test' });
       expect(result).toBeNull();
     });
 
     it('preserves unchanged fields', async () => {
-      const created = await jdRepository.create(makeJdInput());
-      const updated = await jdRepository.update(created.id, {
+      const created = await jdRepository.create(TEST_USER, makeJdInput());
+      const updated = await jdRepository.update(TEST_USER, created.id, {
         label: 'New Label',
       });
 
@@ -189,45 +173,46 @@ describe('jdRepository', () => {
     });
 
     it('invalidates analysis when content changes', async () => {
-      const created = await jdRepository.create(makeJdInput());
+      const created = await jdRepository.create(TEST_USER, makeJdInput());
 
       // Store analysis first
-      await jdRepository.updateAnalysis(created.id, mockAnalysis, ['TypeScript', 'React']);
-      const withAnalysis = await jdRepository.findById(created.id);
+      await jdRepository.updateAnalysis(TEST_USER, created.id, mockAnalysis, ['TypeScript', 'React']);
+      const withAnalysis = await jdRepository.findById(TEST_USER, created.id);
       expect(withAnalysis!.analysis).not.toBeNull();
 
       // Update content -> should invalidate analysis
-      const updated = await jdRepository.update(created.id, {
+      const updated = await jdRepository.update(TEST_USER, created.id, {
         content: 'Completely different job description with new requirements for Python and Django.',
       });
 
       expect(updated!.analysis).toBeNull();
     });
 
-    it('invalidates analysis when keywords change', async () => {
-      const created = await jdRepository.create(makeJdInput());
+    it('does NOT invalidate analysis when keywords change (user keyword edits are intentional overrides)', async () => {
+      const created = await jdRepository.create(TEST_USER, makeJdInput());
 
       // Store analysis first
-      await jdRepository.updateAnalysis(created.id, mockAnalysis, ['TypeScript', 'React']);
-      const withAnalysis = await jdRepository.findById(created.id);
+      await jdRepository.updateAnalysis(TEST_USER, created.id, mockAnalysis, ['TypeScript', 'React']);
+      const withAnalysis = await jdRepository.findById(TEST_USER, created.id);
       expect(withAnalysis!.analysis).not.toBeNull();
 
-      // Update keywords -> should invalidate analysis
-      const updated = await jdRepository.update(created.id, {
+      // Update keywords -> should NOT invalidate analysis (user keyword edits are overrides)
+      const updated = await jdRepository.update(TEST_USER, created.id, {
         keywords: ['Python', 'Django', 'PostgreSQL'],
       });
 
-      expect(updated!.analysis).toBeNull();
+      expect(updated!.analysis).not.toBeNull();
+      expect(updated!.keywords).toEqual(['Python', 'Django', 'PostgreSQL']);
     });
 
     it('does NOT invalidate analysis when only label changes', async () => {
-      const created = await jdRepository.create(makeJdInput());
+      const created = await jdRepository.create(TEST_USER, makeJdInput());
 
       // Store analysis first
-      await jdRepository.updateAnalysis(created.id, mockAnalysis, ['TypeScript', 'React']);
+      await jdRepository.updateAnalysis(TEST_USER, created.id, mockAnalysis, ['TypeScript', 'React']);
 
       // Update only label -> should NOT invalidate analysis
-      const updated = await jdRepository.update(created.id, {
+      const updated = await jdRepository.update(TEST_USER, created.id, {
         label: 'Renamed JD',
       });
 
@@ -238,34 +223,34 @@ describe('jdRepository', () => {
 
   describe('archive', () => {
     it('sets archived=true without hard deleting', async () => {
-      const created = await jdRepository.create(makeJdInput());
-      const archived = await jdRepository.archive(created.id);
+      const created = await jdRepository.create(TEST_USER, makeJdInput());
+      const archived = await jdRepository.archive(TEST_USER, created.id);
 
       expect(archived).not.toBeNull();
       expect(archived!.archived).toBe(true);
 
       // Should still exist
-      const found = await jdRepository.findById(created.id);
+      const found = await jdRepository.findById(TEST_USER, created.id);
       expect(found).not.toBeNull();
       expect(found!.archived).toBe(true);
 
       // Should not appear in default findAll
-      const all = await jdRepository.findAll();
+      const all = await jdRepository.findAll(TEST_USER);
       expect(all.find((e) => e.id === created.id)).toBeUndefined();
     });
 
     it('returns null for non-existent id', async () => {
-      const result = await jdRepository.archive('nonexistent');
+      const result = await jdRepository.archive(TEST_USER, 'nonexistent');
       expect(result).toBeNull();
     });
   });
 
   describe('updateAnalysis', () => {
     it('stores analysis and keywords', async () => {
-      const created = await jdRepository.create(makeJdInput());
+      const created = await jdRepository.create(TEST_USER, makeJdInput());
 
       const keywords = ['TypeScript', 'React', 'Node.js', 'AWS'];
-      const result = await jdRepository.updateAnalysis(created.id, mockAnalysis, keywords);
+      const result = await jdRepository.updateAnalysis(TEST_USER, created.id, mockAnalysis, keywords);
 
       expect(result).not.toBeNull();
       expect(result!.analysis).not.toBeNull();
@@ -275,16 +260,16 @@ describe('jdRepository', () => {
     });
 
     it('returns null for non-existent id', async () => {
-      const result = await jdRepository.updateAnalysis('nonexistent', mockAnalysis, []);
+      const result = await jdRepository.updateAnalysis(TEST_USER, 'nonexistent', mockAnalysis, []);
       expect(result).toBeNull();
     });
 
     it('analysis and keywords survive round-trip (JSON serialization)', async () => {
-      const created = await jdRepository.create(makeJdInput());
+      const created = await jdRepository.create(TEST_USER, makeJdInput());
       const keywords = ['TypeScript', 'distributed systems'];
 
-      await jdRepository.updateAnalysis(created.id, mockAnalysis, keywords);
-      const found = await jdRepository.findById(created.id);
+      await jdRepository.updateAnalysis(TEST_USER, created.id, mockAnalysis, keywords);
+      const found = await jdRepository.findById(TEST_USER, created.id);
 
       expect(found!.analysis).toEqual(mockAnalysis);
       expect(found!.keywords).toEqual(keywords);
