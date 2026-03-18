@@ -69,6 +69,16 @@ Plans:
 - [ ] 07-02-PLAN.md — Landing page, sidebar navigation, empty-state pages (checkpoint)
 - [ ] 07-03-PLAN.md — Color token migration across 36 component files
 
+### Phase 07.1: Design Polish — Landing Page, Logo, Theme Quality (INSERTED)
+
+**Goal:** [Urgent work - to be planned]
+**Requirements**: TBD
+**Depends on:** Phase 7
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 07.1 to break down)
+
 ### Phase 8: Resume Management
 **Goal**: Users can manage multiple base resumes as a card collection, upload DOCX files, and switch between open resumes via tabs in the editor
 **Depends on**: Phase 6 (userId-scoped resume storage), Phase 7 (sidebar navigation, theme system for new components)

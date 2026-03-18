@@ -67,6 +67,10 @@ progress:
 | Info severity dot uses bg-primary | 2026-03-18 | Semantic token adapts to theme instead of hardcoded blue |
 | LaTeX diff view uses zinc not gray | 2026-03-18 | Always-dark code block shouldn't follow theme system |
 
+## Roadmap Evolution
+
+- Phase 07.1 inserted after Phase 7: Design Polish — Landing Page, Logo, Theme Quality (URGENT)
+
 ## Accumulated Context (from v1)
 
 - Next.js + React + Tailwind + shadcn/ui stack
