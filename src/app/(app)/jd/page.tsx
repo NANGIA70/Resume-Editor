@@ -15,7 +15,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { JDInputForm } from '@/components/jd/jd-input-form';
 import { KeywordTagEditor } from '@/components/jd/keyword-tag-editor';
@@ -170,14 +170,6 @@ export default function JDPage() {
       {/* Header */}
       <header className="border-b border-border bg-card">
         <div className="flex items-center gap-3 px-4 py-3">
-          <Link
-            href="/editor"
-            className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
-            data-testid="back-to-editor"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Editor
-          </Link>
           <h1 className="text-xl font-bold text-foreground">
             Job Description
           </h1>

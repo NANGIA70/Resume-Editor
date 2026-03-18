@@ -177,18 +177,18 @@ export default function Home() {
   }
 
   return (
-    <div className="flex h-screen flex-col bg-gray-50">
+    <div className="flex h-screen flex-col bg-background">
       {/* Header */}
-      <header className="flex-shrink-0 border-b border-gray-200 bg-white">
+      <header className="flex-shrink-0 border-b border-border bg-card">
         <div className="flex items-center justify-between px-4 py-3">
-          <h1 className="text-xl font-bold text-gray-900">ResumeForge</h1>
+          <h1 className="text-xl font-bold text-foreground">Resume Editor</h1>
           <div className="flex items-center gap-3">
             {error && (
-              <span className="text-xs text-red-600">{error}</span>
+              <span className="text-xs text-red-600 dark:text-red-400">{error}</span>
             )}
             <Link
               href="/jd"
-              className="flex items-center gap-1.5 rounded-lg border border-blue-300 bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700 hover:bg-blue-100 transition-colors"
+              className="flex items-center gap-1.5 rounded-lg border border-brand/30 bg-brand/10 px-4 py-2 text-sm font-medium text-brand-text hover:bg-brand/15 transition-colors"
               data-testid="tailor-resume-link"
             >
               <FileText className="h-4 w-4" />
@@ -196,7 +196,7 @@ export default function Home() {
             </Link>
             <Link
               href="/bank"
-              className="flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+              className="flex items-center gap-1.5 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
               data-testid="experience-bank-link"
             >
               <BookOpen className="h-4 w-4" />
@@ -205,7 +205,7 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setOnboardingComplete(false)}
-              className="flex items-center gap-1.5 rounded-lg border-2 border-dashed border-gray-400 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700 transition-colors"
+              className="flex items-center gap-1.5 rounded-lg border-2 border-dashed border-muted-foreground/40 bg-background px-4 py-2 text-sm font-medium text-foreground hover:border-brand/60 hover:bg-brand/10 hover:text-brand-text transition-colors"
               data-testid="import-resume-btn"
               title="Switch resume or import a new one (.tex, .zip, or PDF)"
             >
@@ -215,7 +215,7 @@ export default function Home() {
             <button
               type="button"
               onClick={resetToSample}
-              className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+              className="rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
             >
               Reset to Sample
             </button>
@@ -223,7 +223,7 @@ export default function Home() {
               type="button"
               onClick={handleDownload}
               disabled={loading}
-              className="rounded-lg bg-blue-600 px-6 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
+              className="rounded-lg bg-brand px-6 py-2 text-sm font-medium text-brand-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
             >
               {loading ? 'Generating...' : 'Download PDF'}
             </button>

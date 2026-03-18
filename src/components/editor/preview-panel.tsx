@@ -38,9 +38,9 @@ export function PreviewPanel() {
       <div className="flex-1 overflow-auto bg-muted">
         {error ? (
           <div className="flex h-full items-center justify-center p-4">
-            <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-center">
-              <p className="text-sm font-medium text-red-700">Compilation Error</p>
-              <p className="mt-1 text-xs text-red-600">{error}</p>
+            <div className="rounded-lg border border-red-200 bg-red-50 dark:border-red-800/50 dark:bg-red-950/30 p-4 text-center">
+              <p className="text-sm font-medium text-red-700 dark:text-red-400">Compilation Error</p>
+              <p className="mt-1 text-xs text-red-600 dark:text-red-300">{error}</p>
             </div>
           </div>
         ) : pdfUrl ? (
