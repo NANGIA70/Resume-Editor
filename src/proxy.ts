@@ -29,7 +29,7 @@ function isPublicPath(pathname: string): boolean {
  * - Static assets (_next/, favicon.ico) pass through via config matcher.
  * - Everything else: redirected to /auth?redirect={pathname} if no session cookie.
  */
-export function middleware(request: NextRequest): NextResponse {
+export function proxy(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
 
   // API routes handle their own auth via requireAuth()
