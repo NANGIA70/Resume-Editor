@@ -28,7 +28,7 @@ export const bankRepository = {
     // Default: only non-archived entries unless explicitly requesting archived
     if (filters?.archived === true) {
       conditions.push(eq(experienceBank.archived, true));
-    } else if (filters?.archived !== true) {
+    } else {
       conditions.push(eq(experienceBank.archived, false));
     }
 

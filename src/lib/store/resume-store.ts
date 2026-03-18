@@ -300,7 +300,7 @@ export const useResumeStore = create<ResumeStore>()(
             });
 
             // Sync edit to rawLatex if present (so PDF preview reflects manual edits)
-            const rawLatex = (updatedDoc as Record<string, unknown>).rawLatex;
+            const rawLatex = (updatedDoc as unknown as Record<string, unknown>).rawLatex;
             if (typeof rawLatex === 'string' && oldText && oldText !== text) {
               let latex = rawLatex;
               let replaced = false;
@@ -369,7 +369,7 @@ export const useResumeStore = create<ResumeStore>()(
               }
 
               if (replaced) {
-                (updatedDoc as Record<string, unknown>).rawLatex = latex;
+                (updatedDoc as unknown as Record<string, unknown>).rawLatex = latex;
               }
             }
 

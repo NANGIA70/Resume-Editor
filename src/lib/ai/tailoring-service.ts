@@ -141,7 +141,7 @@ export async function tailorResume(request: TailoringRequest): Promise<Tailoring
       }
     }
 
-    let result: TailoringResult;
+    let result!: TailoringResult;
     try {
       result = JSON.parse(jsonText) as TailoringResult;
     } catch (parseErr) {

@@ -16,7 +16,7 @@ export function TemplateSelector() {
   const setTemplateId = useResumeStore((s) => s.setTemplateId);
 
   // Hide template selector when user has their own LaTeX (rawLatex)
-  const hasRawLatex = !!(document as Record<string, unknown>).rawLatex;
+  const hasRawLatex = !!(document as unknown as Record<string, unknown>).rawLatex;
   if (hasRawLatex) return null;
 
   const templateList = Object.values(templates);

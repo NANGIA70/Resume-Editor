@@ -53,12 +53,12 @@ export function TailoredBullet({
   );
 
   // Debug: log suggestion matching (only first render per bullet to avoid spam)
-  if (typeof window !== 'undefined' && !(window as Record<string, unknown>).__tailoredBulletLogged) {
+  if (typeof window !== 'undefined' && !(window as unknown as Record<string, unknown>).__tailoredBulletLogged) {
     console.log('[TailoredBullet] Looking for suggestion matching key:', key);
     console.log('[TailoredBullet] Available suggestion keys:', suggestions.map((s: BulletSuggestion) =>
       `${s.sectionId}:${s.entryId}:${s.bulletId ?? 'new'}`
     ));
-    (window as Record<string, unknown>).__tailoredBulletLogged = true;
+    (window as unknown as Record<string, unknown>).__tailoredBulletLogged = true;
   }
 
   if (!suggestion) {

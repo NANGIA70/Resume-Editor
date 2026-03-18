@@ -73,7 +73,7 @@ beforeEach(() => {
 
 describe('Auth Page', () => {
   async function renderAuthPage() {
-    const { default: AuthPage } = await import('@/app/(auth)/auth/page');
+    const { AuthPageClient: AuthPage } = await import('@/app/(auth)/auth/auth-page-client');
     return render(<AuthPage />);
   }
 

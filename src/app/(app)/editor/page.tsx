@@ -65,7 +65,7 @@ export default function Home() {
     const resumeDoc = useResumeStore.getState().document;
 
     // Capture original rawLatex before tailoring for LaTeX diff view
-    const docWithLatex = resumeDoc as Record<string, unknown>;
+    const docWithLatex = resumeDoc as unknown as Record<string, unknown>;
     if (typeof docWithLatex.rawLatex === 'string') {
       tailoringStore.setOriginalRawLatex(docWithLatex.rawLatex);
     }

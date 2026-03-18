@@ -38,7 +38,7 @@ export function TailoringToolbar() {
   const document = useResumeStore((s) => s.document);
   const atsResult = useAnalysisStore((s) => s.atsResult);
 
-  const hasRawLatex = typeof (document as Record<string, unknown>).rawLatex === 'string';
+  const hasRawLatex = typeof (document as unknown as Record<string, unknown>).rawLatex === 'string';
 
   // Debug: trace toolbar rendering
   console.log('[TailoringToolbar] render: suggestions=%d, isTailoring=%s, error=%s',

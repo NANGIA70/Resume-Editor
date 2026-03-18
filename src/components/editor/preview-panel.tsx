@@ -25,7 +25,7 @@ export function PreviewPanel() {
 
   // For LaTeX diff, we need the current rawLatex from the document (modified by accepted suggestions)
   // and the original rawLatex captured before tailoring started
-  const rawLatex = (document as Record<string, unknown>).rawLatex as string | undefined;
+  const rawLatex = (document as unknown as Record<string, unknown>).rawLatex as string | undefined;
 
   return (
     <div className="flex h-full flex-col" data-testid="preview-panel">
