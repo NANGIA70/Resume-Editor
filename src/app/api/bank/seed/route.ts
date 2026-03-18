@@ -2,8 +2,11 @@
  * Experience Bank API - Bulk Seed
  *
  * POST /api/bank/seed - Bulk-create entries from parsed resume data
+ *
+ * Requires authentication via requireAuth().
  */
 import { NextResponse } from 'next/server';
+import { requireAuth } from '@/lib/auth-helpers';
 import { bankRepository } from '@/lib/db/bank-repository';
 import { createBankEntrySchema } from '@/lib/db/bank-schema';
 import { z } from 'zod';
@@ -13,6 +16,11 @@ const seedRequestSchema = z
   .min(1, 'At least one entry is required');
 
 export async function POST(request: Request) {
+  const { session, error } = await requireAuth();
+  if (error) return error;
+
+  const userId = session.user.id;
+
   try {
     const body = await request.json();
     console.log('[seed] Received', Array.isArray(body) ? body.length : 0, 'entries');
@@ -28,7 +36,7 @@ export async function POST(request: Request) {
     }
 
     console.log('[seed] Validation passed, bulk creating...');
-    const entries = await bankRepository.bulkCreate(parsed.data);
+    const entries = await bankRepository.bulkCreate(userId, parsed.data);
     console.log('[seed] Created', entries.length, 'entries');
     return NextResponse.json(entries, { status: 201 });
   } catch (error) {

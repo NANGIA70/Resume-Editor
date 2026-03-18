@@ -4,14 +4,21 @@
  * Accepts a ResumeDocument JSON and returns a compiled PDF binary.
  * Validates the document with Zod, dispatches to the correct template,
  * compiles LaTeX to PDF, and returns the result.
+ *
+ * Requires authentication via requireAuth().
+ * This is a non-AI route -- no API key check needed.
  */
 
 import { NextResponse } from 'next/server';
+import { requireAuth } from '@/lib/auth-helpers';
 import { resumeDocumentSchema } from '@/lib/resume/schema';
 import { generateLatex, templates } from '@/lib/latex/templates/index';
 import { compileLatex } from '@/lib/latex/compiler';
 
 export async function POST(request: Request) {
+  const { session, error } = await requireAuth();
+  if (error) return error;
+
   let body: Record<string, unknown>;
 
   try {

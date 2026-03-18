@@ -1,6 +1,14 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
+// Mock requireAuth to return a valid session
+vi.mock('@/lib/auth-helpers', () => ({
+  requireAuth: vi.fn().mockResolvedValue({
+    session: { user: { id: 'test-user-id', name: 'Test User', email: 'test@example.com' } },
+    error: null,
+  }),
+}));
+
 // Mock dependencies before importing the route
 vi.mock('@/lib/pdf/extractor', () => ({
   extractTextFromPdf: vi.fn(),

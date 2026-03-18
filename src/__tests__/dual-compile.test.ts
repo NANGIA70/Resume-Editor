@@ -6,6 +6,14 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
+// Mock requireAuth to return a valid session
+vi.mock('@/lib/auth-helpers', () => ({
+  requireAuth: vi.fn().mockResolvedValue({
+    session: { user: { id: 'test-user-id', name: 'Test User', email: 'test@example.com' } },
+    error: null,
+  }),
+}));
+
 // Mock compileLatex to return a fake PDF buffer
 vi.mock('@/lib/latex/compiler', () => ({
   compileLatex: vi.fn().mockResolvedValue(Buffer.from('%PDF-1.4 fake pdf content')),

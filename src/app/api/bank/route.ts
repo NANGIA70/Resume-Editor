@@ -3,12 +3,20 @@
  *
  * GET  /api/bank - List entries (supports ?category and ?archived filters)
  * POST /api/bank - Create a new entry
+ *
+ * All handlers require authentication via requireAuth().
  */
 import { NextResponse } from 'next/server';
+import { requireAuth } from '@/lib/auth-helpers';
 import { bankRepository } from '@/lib/db/bank-repository';
 import { createBankEntrySchema } from '@/lib/db/bank-schema';
 
 export async function GET(request: Request) {
+  const { session, error } = await requireAuth();
+  if (error) return error;
+
+  const userId = session.user.id;
+
   try {
     const { searchParams } = new URL(request.url);
     const filters: { category?: string; archived?: boolean } = {};
@@ -23,7 +31,7 @@ export async function GET(request: Request) {
       filters.archived = true;
     }
 
-    const entries = await bankRepository.findAll(filters);
+    const entries = await bankRepository.findAll(userId, filters);
     return NextResponse.json(entries);
   } catch (error) {
     console.error('GET /api/bank error:', error);
@@ -35,6 +43,11 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const { session, error } = await requireAuth();
+  if (error) return error;
+
+  const userId = session.user.id;
+
   try {
     const body = await request.json();
     const parsed = createBankEntrySchema.safeParse(body);
@@ -46,7 +59,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const entry = await bankRepository.create(parsed.data);
+    const entry = await bankRepository.create(userId, parsed.data);
     return NextResponse.json(entry, { status: 201 });
   } catch (error) {
     console.error('POST /api/bank error:', error);

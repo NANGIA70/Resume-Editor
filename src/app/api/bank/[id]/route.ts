@@ -4,8 +4,11 @@
  * GET    /api/bank/[id] - Get a single entry
  * PUT    /api/bank/[id] - Update a single entry
  * DELETE /api/bank/[id] - Soft-delete (archive) a single entry
+ *
+ * All handlers require authentication via requireAuth().
  */
 import { NextResponse } from 'next/server';
+import { requireAuth } from '@/lib/auth-helpers';
 import { bankRepository } from '@/lib/db/bank-repository';
 import { updateBankEntrySchema } from '@/lib/db/bank-schema';
 
@@ -14,9 +17,14 @@ type RouteContext = {
 };
 
 export async function GET(request: Request, context: RouteContext) {
+  const { session, error } = await requireAuth();
+  if (error) return error;
+
+  const userId = session.user.id;
+
   try {
     const { id } = await context.params;
-    const entry = await bankRepository.findById(id);
+    const entry = await bankRepository.findById(userId, id);
 
     if (!entry) {
       return NextResponse.json(
@@ -36,6 +44,11 @@ export async function GET(request: Request, context: RouteContext) {
 }
 
 export async function PUT(request: Request, context: RouteContext) {
+  const { session, error } = await requireAuth();
+  if (error) return error;
+
+  const userId = session.user.id;
+
   try {
     const { id } = await context.params;
     const body = await request.json();
@@ -48,7 +61,7 @@ export async function PUT(request: Request, context: RouteContext) {
       );
     }
 
-    const updated = await bankRepository.update(id, parsed.data);
+    const updated = await bankRepository.update(userId, id, parsed.data);
 
     if (!updated) {
       return NextResponse.json(
@@ -68,9 +81,14 @@ export async function PUT(request: Request, context: RouteContext) {
 }
 
 export async function DELETE(request: Request, context: RouteContext) {
+  const { session, error } = await requireAuth();
+  if (error) return error;
+
+  const userId = session.user.id;
+
   try {
     const { id } = await context.params;
-    const archived = await bankRepository.archive(id);
+    const archived = await bankRepository.archive(userId, id);
 
     if (!archived) {
       return NextResponse.json(

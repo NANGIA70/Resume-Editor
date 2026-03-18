@@ -5,10 +5,14 @@
  *
  * Accepts a resume document, JD analysis, JD content, intensity level,
  * and optional bank entries. Returns a TailoringResult with suggestions.
+ *
+ * Requires authentication via requireAuth().
+ * This is an AI route -- uses the Anthropic API.
  */
 
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { requireAuth } from '@/lib/auth-helpers';
 import { tailorResume } from '@/lib/ai/tailoring-service';
 import { resumeDocumentSchema } from '@/lib/resume/schema';
 import type { TailoringRequest } from '@/types/tailoring';
@@ -80,9 +84,13 @@ const tailorRequestSchema = z.object({
  *
  * @returns 200 with TailoringResult on success
  * @returns 400 for invalid input
+ * @returns 401 for unauthenticated requests
  * @returns 502 for Claude API errors
  */
 export async function POST(request: Request) {
+  const { session, error } = await requireAuth();
+  if (error) return error;
+
   try {
     const body = await request.json();
     const parsed = tailorRequestSchema.safeParse(body);

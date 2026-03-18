@@ -3,9 +3,20 @@
  *
  * Tests the REST API route handlers by calling them directly with
  * constructed Request objects and mocked repository.
+ * All routes now require auth -- requireAuth() is mocked to return a valid session.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { ExperienceBankEntry } from '@/types/experience-bank';
+
+const TEST_USER_ID = 'test-user-id';
+
+// Mock requireAuth to return a valid session
+vi.mock('@/lib/auth-helpers', () => ({
+  requireAuth: vi.fn().mockResolvedValue({
+    session: { user: { id: TEST_USER_ID, name: 'Test User', email: 'test@example.com' } },
+    error: null,
+  }),
+}));
 
 // Mock the bank repository
 vi.mock('@/lib/db/bank-repository', () => ({
@@ -58,7 +69,7 @@ describe('GET /api/bank', () => {
     expect(response.status).toBe(200);
     const body = await response.json();
     expect(body).toHaveLength(2);
-    expect(bankRepository.findAll).toHaveBeenCalledWith({});
+    expect(bankRepository.findAll).toHaveBeenCalledWith(TEST_USER_ID, {});
   });
 
   it('passes category filter from query params', async () => {
@@ -69,7 +80,7 @@ describe('GET /api/bank', () => {
     const response = await GET(request);
 
     expect(response.status).toBe(200);
-    expect(bankRepository.findAll).toHaveBeenCalledWith({ category: 'job' });
+    expect(bankRepository.findAll).toHaveBeenCalledWith(TEST_USER_ID, { category: 'job' });
   });
 
   it('passes archived=true filter from query params', async () => {
@@ -80,7 +91,7 @@ describe('GET /api/bank', () => {
     const response = await GET(request);
 
     expect(response.status).toBe(200);
-    expect(bankRepository.findAll).toHaveBeenCalledWith({ archived: true });
+    expect(bankRepository.findAll).toHaveBeenCalledWith(TEST_USER_ID, { archived: true });
   });
 });
 
@@ -223,7 +234,7 @@ describe('DELETE /api/bank/[id]', () => {
     expect(response.status).toBe(200);
     const body = await response.json();
     expect(body.archived).toBe(true);
-    expect(bankRepository.archive).toHaveBeenCalledWith('test-id-1');
+    expect(bankRepository.archive).toHaveBeenCalledWith(TEST_USER_ID, 'test-id-1');
   });
 });
 

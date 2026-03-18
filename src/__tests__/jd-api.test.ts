@@ -4,9 +4,20 @@
  *
  * Tests the REST API route handlers by calling them directly with
  * constructed Request objects and mocked repository/analyzer.
+ * All routes now require auth -- requireAuth() is mocked to return a valid session.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { JobDescription, JDAnalysis } from '@/types/job-description';
+
+const TEST_USER_ID = 'test-user-id';
+
+// Mock requireAuth to return a valid session
+vi.mock('@/lib/auth-helpers', () => ({
+  requireAuth: vi.fn().mockResolvedValue({
+    session: { user: { id: TEST_USER_ID, name: 'Test User', email: 'test@example.com' } },
+    error: null,
+  }),
+}));
 
 // Mock the JD repository
 vi.mock('@/lib/db/jd-repository', () => ({
@@ -178,7 +189,7 @@ describe('GET /api/jd', () => {
     expect(response.status).toBe(200);
     const body = await response.json();
     expect(body).toHaveLength(2);
-    expect(jdRepository.findAll).toHaveBeenCalledWith({});
+    expect(jdRepository.findAll).toHaveBeenCalledWith(TEST_USER_ID, {});
   });
 
   it('passes archived=true filter when query param present', async () => {
@@ -189,7 +200,7 @@ describe('GET /api/jd', () => {
     const response = await GET(request);
 
     expect(response.status).toBe(200);
-    expect(jdRepository.findAll).toHaveBeenCalledWith({ archived: true });
+    expect(jdRepository.findAll).toHaveBeenCalledWith(TEST_USER_ID, { archived: true });
   });
 });
 

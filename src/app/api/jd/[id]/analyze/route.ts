@@ -2,8 +2,12 @@
  * Job Description API - Re-analyze
  *
  * POST /api/jd/[id]/analyze - Re-analyze a JD (regenerate keywords and analysis)
+ *
+ * Requires authentication via requireAuth().
+ * This is an AI route -- checks for user API key with server fallback.
  */
 import { NextResponse } from 'next/server';
+import { requireAuth } from '@/lib/auth-helpers';
 import { jdRepository } from '@/lib/db/jd-repository';
 import { analyzeJobDescription } from '@/lib/ai/jd-analyzer';
 
@@ -12,9 +16,14 @@ type RouteContext = {
 };
 
 export async function POST(request: Request, context: RouteContext) {
+  const { session, error } = await requireAuth();
+  if (error) return error;
+
+  const userId = session.user.id;
+
   try {
     const { id } = await context.params;
-    const jd = await jdRepository.findById(id);
+    const jd = await jdRepository.findById(userId, id);
 
     if (!jd) {
       return NextResponse.json(
@@ -25,7 +34,7 @@ export async function POST(request: Request, context: RouteContext) {
 
     try {
       const { analysis, keywords } = await analyzeJobDescription(jd.content);
-      const updated = await jdRepository.updateAnalysis(jd.id, analysis, keywords);
+      const updated = await jdRepository.updateAnalysis(userId, jd.id, analysis, keywords);
       return NextResponse.json(updated);
     } catch (analysisError) {
       console.error('[jd-api] Analysis failed:', analysisError);

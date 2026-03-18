@@ -8,13 +8,17 @@
  * For .tex and .zip uploads, the original LaTeX source is preserved
  * in the rawLatex field of the returned document.
  *
+ * Requires authentication via requireAuth().
+ *
  * Error responses:
  * - 400: No file, unsupported type, or file too large
+ * - 401: Unauthenticated
  * - 422: Image-based PDF or insufficient extracted text
  * - 502: Claude API error (temporarily unavailable)
  */
 
 import { NextResponse } from 'next/server';
+import { requireAuth } from '@/lib/auth-helpers';
 import {
   extractTextFromPdf,
   isImageBasedPdf,
@@ -47,6 +51,9 @@ const TEX_MIME_TYPES = [
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
+  const { session, error } = await requireAuth();
+  if (error) return error;
+
   // 1. Extract file from FormData
   let formData: FormData;
   try {

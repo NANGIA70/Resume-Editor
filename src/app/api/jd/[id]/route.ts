@@ -4,8 +4,11 @@
  * GET    /api/jd/[id] - Get a single JD with cached analysis
  * PUT    /api/jd/[id] - Update a JD (invalidates analysis if content/keywords change)
  * DELETE /api/jd/[id] - Soft-delete (archive) a JD
+ *
+ * All handlers require authentication via requireAuth().
  */
 import { NextResponse } from 'next/server';
+import { requireAuth } from '@/lib/auth-helpers';
 import { jdRepository } from '@/lib/db/jd-repository';
 import { updateJobDescriptionSchema } from '@/lib/db/jd-schema';
 
@@ -14,9 +17,14 @@ type RouteContext = {
 };
 
 export async function GET(request: Request, context: RouteContext) {
+  const { session, error } = await requireAuth();
+  if (error) return error;
+
+  const userId = session.user.id;
+
   try {
     const { id } = await context.params;
-    const jd = await jdRepository.findById(id);
+    const jd = await jdRepository.findById(userId, id);
 
     if (!jd) {
       return NextResponse.json(
@@ -36,6 +44,11 @@ export async function GET(request: Request, context: RouteContext) {
 }
 
 export async function PUT(request: Request, context: RouteContext) {
+  const { session, error } = await requireAuth();
+  if (error) return error;
+
+  const userId = session.user.id;
+
   try {
     const { id } = await context.params;
     const body = await request.json();
@@ -48,7 +61,7 @@ export async function PUT(request: Request, context: RouteContext) {
       );
     }
 
-    const updated = await jdRepository.update(id, parsed.data);
+    const updated = await jdRepository.update(userId, id, parsed.data);
 
     if (!updated) {
       return NextResponse.json(
@@ -68,9 +81,14 @@ export async function PUT(request: Request, context: RouteContext) {
 }
 
 export async function DELETE(request: Request, context: RouteContext) {
+  const { session, error } = await requireAuth();
+  if (error) return error;
+
+  const userId = session.user.id;
+
   try {
     const { id } = await context.params;
-    const archived = await jdRepository.archive(id);
+    const archived = await jdRepository.archive(userId, id);
 
     if (!archived) {
       return NextResponse.json(

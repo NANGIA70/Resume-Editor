@@ -9,6 +9,14 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { TailoringResult } from '@/types/tailoring';
 import type { MatchScoreBreakdown } from '@/types/job-description';
 
+// Mock requireAuth to return a valid session
+vi.mock('@/lib/auth-helpers', () => ({
+  requireAuth: vi.fn().mockResolvedValue({
+    session: { user: { id: 'test-user-id', name: 'Test User', email: 'test@example.com' } },
+    error: null,
+  }),
+}));
+
 // Mock the tailoring service
 vi.mock('@/lib/ai/tailoring-service', () => ({
   tailorResume: vi.fn(),
