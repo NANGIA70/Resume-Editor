@@ -183,13 +183,13 @@ describe('ATSIndicator', () => {
     expect(indicator.querySelector('[class*="bg-amber"]')).not.toBeNull();
   });
 
-  it('shows blue dot for info-only sections', () => {
+  it('shows primary dot for info-only sections', () => {
     const issues = [
       makeIssue({ severity: 'info', sectionId: 'sec1' }),
     ];
     render(<ATSIndicator sectionId="sec1" issues={issues} />);
     const indicator = screen.getByTestId('ats-indicator');
-    expect(indicator.querySelector('[class*="bg-blue"]')).not.toBeNull();
+    expect(indicator.querySelector('[class*="bg-primary"]')).not.toBeNull();
   });
 
   it('shows tooltip with issue count', () => {
