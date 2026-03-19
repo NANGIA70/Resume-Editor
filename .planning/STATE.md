@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Product Experience
 current_phase: Phase 09 — Application Tracker
-current_plan: 09-03
-status: in-progress
-stopped_at: Completed 09-02-PLAN.md
-last_updated: "2026-03-19T18:20:42.540Z"
+current_plan: 09-02
+status: unknown
+stopped_at: "Checkpoint: 09-03-PLAN.md Task 3 (human-verify)"
+last_updated: "2026-03-19T18:32:00.569Z"
 progress:
   total_phases: 8
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 18
-  completed_plans: 16
+  completed_plans: 17
 ---
 
 # Project State: ResumeForge
@@ -102,6 +102,9 @@ progress:
 - [Phase 09]: Extracted formatRelativeDate to shared utils.ts instead of duplicating
 - [Phase 09]: CSS hidden/block for mobile columns to keep useDroppable targets registered
 - [Phase 09]: Gap-based sortOrder via midpoint between neighbors
+- [Phase 09]: useParams in PreviewPanel instead of prop-drilling resumeId through EditorLayout
+- [Phase 09]: Delete confirmation dialog before store action (not immediate deletion)
+- [Phase 09]: Track prompt reads company/role from currentJd (JobDescription) not jdAnalysis
 
 ## Roadmap Evolution
 
@@ -135,6 +138,7 @@ progress:
 | Phase 07.2 P01 | 5min | 2 tasks | 6 files |
 | 09-01 | 5min | 2 | 10 |
 | Phase 09 P02 | 4min | 2 tasks | 7 files |
+| Phase 09 P03 | 7min | 2 tasks | 9 files |
 
 ## Blockers
 
@@ -142,7 +146,7 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 09-02-PLAN.md
+- **Stopped at:** Checkpoint: 09-03-PLAN.md Task 3 (human-verify)
 - **Resume with:** 09-03-PLAN.md (CRUD dialogs)
 
 ---
