@@ -117,7 +117,7 @@ Plans:
   2. User can view all applications as a kanban board with 6 columns: Saved, Applied, Phone Screen, Onsite, Offer, Rejected
   3. User can drag an application card between columns and the status change persists after page refresh
   4. Each application card displays company name, role title, match score badge, and last activity timestamp
-**Plans:** 1/3 plans executed
+**Plans:** 2/3 plans executed
 Plans:
 - [ ] 09-01-PLAN.md — DB schema, repository, API routes, Zustand store (backend foundation)
 - [ ] 09-02-PLAN.md — Kanban board UI with DnD columns, cards, drag feedback
@@ -169,7 +169,7 @@ Plans:
 | 7. UI Shell & Theme System | v2.0 | 0/3 | Planned | - |
 | 07.1 Design Polish | 3/3 | Complete   | 2026-03-19 | - |
 | 8. Resume Management | 2/4 | In Progress|  | - |
-| 9. Application Tracker | 1/3 | In Progress|  | - |
+| 9. Application Tracker | 2/3 | In Progress|  | - |
 | 10. Dashboard & Settings | v2.0 | 0/? | Not started | - |
 | 11. Experience Bank Dedup & AI Enhancement | v2.0 | 0/? | Not started | - |
 

@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Product Experience
 current_phase: Phase 09 — Application Tracker
-current_plan: 09-02
+current_plan: 09-03
 status: in-progress
-stopped_at: Completed 09-01-PLAN.md
-last_updated: "2026-03-19T18:12:27Z"
+stopped_at: Completed 09-02-PLAN.md
+last_updated: "2026-03-19T18:20:42.540Z"
 progress:
   total_phases: 8
   completed_phases: 4
-  total_plans: 16
-  completed_plans: 15
+  total_plans: 18
+  completed_plans: 16
 ---
 
 # Project State: ResumeForge
@@ -29,7 +29,7 @@ progress:
 | 7 | UI Shell & Theme System | Complete | 3/3 |
 | 07.1 | Design Polish | Complete | 3/3 |
 | 8 | Resume Management | In progress | 3/4 |
-| 9 | Application Tracker | In progress | 1/? |
+| 9 | Application Tracker | In progress | 2/? |
 | 10 | Dashboard & Settings | Not started | 0/? |
 | 11 | Experience Bank Dedup & AI Enhancement | Not started | 0/? |
 
@@ -56,9 +56,11 @@ progress:
 
 - Plan 09-01: Application tracker backend -- applications/applicationEvents tables, repository with CRUD + status transitions + timeline, 4 API route files, Zustand board store
 
+- Plan 09-02: Kanban board UI -- 6-column kanban with @dnd-kit drag-and-drop, mobile tab bar, application cards with score badges, empty state overlay
+
 ## What Is Next
 
-- Plan 09-02: Kanban board UI
+- Plan 09-03: CRUD dialogs (create/edit application)
 
 ## Decisions Made
 
@@ -97,6 +99,9 @@ progress:
 | z.input for CreateApplicationInput | 2026-03-19 | status has default, z.infer gives output type where it's always present |
 | Hard-delete applications with manual event cascade | 2026-03-19 | SQLite FK cascade not reliable; explicit delete in repository |
 | Separate occurredAt (editable) + createdAt (immutable) on events | 2026-03-19 | Users can adjust dates; system audit trail preserved |
+- [Phase 09]: Extracted formatRelativeDate to shared utils.ts instead of duplicating
+- [Phase 09]: CSS hidden/block for mobile columns to keep useDroppable targets registered
+- [Phase 09]: Gap-based sortOrder via midpoint between neighbors
 
 ## Roadmap Evolution
 
@@ -129,6 +134,7 @@ progress:
 | 08-03 | 5min | 2 | 8 |
 | Phase 07.2 P01 | 5min | 2 tasks | 6 files |
 | 09-01 | 5min | 2 | 10 |
+| Phase 09 P02 | 4min | 2 tasks | 7 files |
 
 ## Blockers
 
@@ -136,8 +142,8 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 09-01-PLAN.md
-- **Resume with:** 09-02-PLAN.md (Kanban board UI)
+- **Stopped at:** Completed 09-02-PLAN.md
+- **Resume with:** 09-03-PLAN.md (CRUD dialogs)
 
 ---
 *State initialized: 2026-03-09*
