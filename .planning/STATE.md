@@ -152,3 +152,8 @@ None currently.
 ---
 *State initialized: 2026-03-09*
 *Milestone v2.0 roadmap: 2026-03-16*
+
+## Future Ideas (captured during testing)
+
+- Interview steps within application detail drawer — once in Onsite, user can add individual interviews with dates (e.g., "Technical Interview - Mar 20", "System Design - Mar 22")
+- rawLatex sync overhaul — resume formatting, add/remove bullets/sections not working properly
