@@ -90,7 +90,10 @@ const sectionTitleDefaults: Record<ResumeSectionType, string> = {
 };
 
 function touchUpdatedAt(doc: ResumeDocument): ResumeDocument {
-  return { ...doc, updatedAt: new Date().toISOString() };
+  // Clear rawLatex when structured data is edited — the template renderer
+  // should use the structured data as source of truth, not stale rawLatex
+  const { rawLatex: _discard, ...rest } = doc as ResumeDocument & { rawLatex?: string };
+  return { ...rest, updatedAt: new Date().toISOString() } as ResumeDocument;
 }
 
 export const useResumeStore = create<ResumeStore>()(
