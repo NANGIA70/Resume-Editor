@@ -91,11 +91,12 @@ Plans:
   3. User can duplicate, rename, and delete a resume from the card grid without leaving the page
   4. User can open multiple resumes and switch between them via tabs in the editor without losing unsaved changes
   5. Editor loads a specific resume by URL and auto-saves changes to the database (not localStorage)
-**Plans:** 3 plans
+**Plans:** 4 plans
 Plans:
-- [ ] 07-01-PLAN.md — Theme infrastructure, route restructuring into (app)/(auth) groups
-- [ ] 07-02-PLAN.md — Landing page, sidebar navigation, empty-state pages (checkpoint)
-- [ ] 07-03-PLAN.md — Color token migration across 36 component files
+- [ ] 08-01-PLAN.md — DB schema, repository, API routes, DOCX extraction
+- [ ] 08-02-PLAN.md — Resume card grid page, new resume dialog, CRUD actions
+- [ ] 08-03-PLAN.md — Editor migration to /editor/[id], auto-save, store changes
+- [ ] 08-04-PLAN.md — Editor tabs (tab bar, tab store, wiring) + human verification
 
 ### Phase 9: Application Tracker
 **Goal**: Users can track job applications through a visual kanban board from initial save through final outcome
@@ -157,7 +158,7 @@ Plans:
 | 6. Auth & Database Foundation | v2.0 | 3/4 | Checkpoint | - |
 | 7. UI Shell & Theme System | v2.0 | 0/3 | Planned | - |
 | 07.1 Design Polish | 3/3 | Complete   | 2026-03-19 | - |
-| 8. Resume Management | v2.0 | 0/? | Not started | - |
+| 8. Resume Management | v2.0 | 0/4 | Planned | - |
 | 9. Application Tracker | v2.0 | 0/? | Not started | - |
 | 10. Dashboard & Settings | v2.0 | 0/? | Not started | - |
 | 11. Experience Bank Dedup & AI Enhancement | v2.0 | 0/? | Not started | - |
@@ -263,4 +264,5 @@ Phase 11: Experience Bank Dedup & AI Enhancement
 *Roadmap created: 2026-03-09*
 *v2.0 roadmap added: 2026-03-16*
 *Phase 07.1 planned: 2026-03-18*
+*Phase 08 planned: 2026-03-18*
 *Derived from: REQUIREMENTS.md, research/SUMMARY.md*
