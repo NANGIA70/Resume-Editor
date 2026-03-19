@@ -10,9 +10,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const TEST_USER_ID = 'test-user-id';
 
 // Mock requireAuth to return a valid session
+// Note: vi.mock is hoisted, so we use a literal string instead of TEST_USER_ID
 vi.mock('@/lib/auth-helpers', () => ({
   requireAuth: vi.fn().mockResolvedValue({
-    session: { user: { id: TEST_USER_ID, name: 'Test User', email: 'test@example.com' } },
+    session: { user: { id: 'test-user-id', name: 'Test User', email: 'test@example.com' } },
     error: null,
   }),
 }));

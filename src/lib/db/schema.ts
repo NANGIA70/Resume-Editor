@@ -105,6 +105,21 @@ export const jobDescriptions = sqliteTable('job_descriptions', {
 });
 
 // ---------------------------------------------------------------------------
+// Resumes
+// ---------------------------------------------------------------------------
+
+export const resumes = sqliteTable('resumes', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull(),
+  name: text('name').notNull(),
+  documentJson: text('document_json').notNull(),
+  atsScore: integer('ats_score'),
+  templateId: text('template_id'),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+// ---------------------------------------------------------------------------
 // User settings
 // ---------------------------------------------------------------------------
 
