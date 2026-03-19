@@ -82,7 +82,7 @@
 
 ### Experience Bank Enhancement
 
-- [ ] **EXPB-01**: System detects near-duplicate experience entries across resume versions
+- [x] **EXPB-01**: System detects near-duplicate experience entries across resume versions
 - [ ] **EXPB-02**: User can review and merge duplicate entries with side-by-side comparison
 
 ### AI Enhancement

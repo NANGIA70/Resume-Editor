@@ -3,23 +3,23 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Product Experience
 current_phase: Phase 11 — Experience Bank Dedup & AI Enhancement (next)
-current_plan: Plan 1 of TBD
-status: unknown
-stopped_at: Phase 11 context gathered
-last_updated: "2026-03-19T23:02:32.623Z"
+current_plan: Plan 2 of 4
+status: in-progress
+stopped_at: Completed 11-01-PLAN.md
+last_updated: "2026-03-19T23:48:14Z"
 progress:
   total_phases: 8
   completed_phases: 6
-  total_plans: 21
-  completed_plans: 20
+  total_plans: 24
+  completed_plans: 21
 ---
 
 # Project State: ResumeForge
 
 **Last updated:** 2026-03-19
 **Current phase:** Phase 11 — Experience Bank Dedup & AI Enhancement (next)
-**Current plan:** Plan 1 of TBD
-**Overall status:** 6 of 8 v2 phases complete. All Phase 10 plans done.
+**Current plan:** Plan 2 of 4
+**Overall status:** 6 of 8 v2 phases complete. Phase 11 plan 1 of 4 done.
 
 ## Phase Status
 
@@ -32,7 +32,7 @@ progress:
 | 8 | Resume Management | Complete | 4/4 |
 | 9 | Application Tracker | Complete | 3/3 |
 | 10 | Dashboard & Settings | Complete | 3/3 |
-| 11 | Experience Bank Dedup & AI Enhancement | Not started | 0/? |
+| 11 | Experience Bank Dedup & AI Enhancement | In progress | 1/4 |
 
 ## What Has Been Done
 
@@ -67,9 +67,13 @@ progress:
 - Plan 09-03: CRUD dialogs (create/delete), detail drawer (Sheet) with editable fields + status dropdown + notes + timeline, post-tailoring "Track this application?" prompt, interview round entries
 - Extra: Per-column search, 9-option sort dropdown, same-status drag fix, sidebar collapse toggle, CSS Grid column layout
 
+### Phase 11: Experience Bank Dedup & AI Enhancement (in progress)
+- Plan 11-01: Dedup detection — fuzzball fuzzy matching, detectDuplicates with category pre-grouping, scan/merge API routes, Zustand dedup store, sidebar amber badge
+
 ## What Is Next
 
-- Phase 10: Dashboard & Settings (DASH-01, DASH-02, DASH-03, SETT-01, SETT-02, SETT-03, SETT-04)
+- Phase 11 Plan 02: Dedup review UI
+- Phase 11 Plan 03-04: AI enhancement features
 
 ## Decisions Made
 
@@ -96,6 +100,9 @@ progress:
 | getDashboardData extracted for testability | 2026-03-19 | Shared function callable from API route and tests, no HTTP mocking needed |
 | Profile route: name only, email via client-side | 2026-03-19 | Better Auth changeEmail handles verification flow; server route only updates name |
 | Per-user Anthropic: non-cached new instance | 2026-03-19 | Prevents key leakage between users; shared singleton as fallback |
+| fuzzball token_set_ratio for entry dedup | 2026-03-19 | Order-insensitive comparison handles "Acme Corp" vs "Acme Corporation" |
+| Category pre-grouping in dedup | 2026-03-19 | Only compare job-to-job, project-to-project — avoids cross-type false positives |
+| Ephemeral dedup Zustand store | 2026-03-19 | Scan results are transient, no persistence needed |
 
 ## Roadmap Evolution
 
@@ -107,12 +114,13 @@ progress:
 - Next.js 16 + React 19 + Tailwind v4 + shadcn/ui (base-ui, NOT Radix)
 - SQLite + Drizzle ORM for persistence, Drizzle Kit for migrations
 - Better Auth for authentication (email+password, Google OAuth, email verification via Resend)
-- Zustand for client state (resume store, tailoring store, analysis store, editor tabs store, application store)
+- Zustand for client state (resume store, tailoring store, analysis store, editor tabs store, application store, dedup store)
 - All UI components use semantic tokens for dark/light mode
 - Use render prop pattern (NOT asChild) for base-ui components
 - For navigation links styled as buttons, use <Link> with Tailwind classes (NOT <Button>)
 - @dnd-kit for drag-and-drop (separate DndContext per route — editor vs kanban)
 - CSS Grid for kanban columns (flexbox scroll containers don't constrain cross-axis height)
+- fuzzball for fuzzy string matching (dedup detection, server-side only)
 
 ## Performance Metrics
 
@@ -136,6 +144,7 @@ progress:
 | 09-02 | 4min | 2 | 7 |
 | 09-03 | 7min | 3 | 9 |
 | 10-01 | 5min | 2 | 15 |
+| 11-01 | 5min | 2 | 8 |
 
 ## Blockers
 
@@ -143,8 +152,8 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Phase 11 context gathered
-- **Resume with:** `/gsd:execute-phase 10` for Plan 10-02 (Dashboard UI)
+- **Stopped at:** Completed 11-01-PLAN.md
+- **Resume with:** `/gsd:execute-phase 11` for Plan 11-02 (Dedup Review UI)
 
 ## Future Ideas (captured during testing)
 
