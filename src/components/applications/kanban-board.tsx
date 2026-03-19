@@ -461,7 +461,7 @@ export function KanbanBoard() {
         </div>
 
         {/* Desktop horizontal scroll -- hidden below md */}
-        <div className="hidden flex-1 gap-4 overflow-x-auto p-4 md:flex">
+        <div className="hidden min-h-0 flex-1 gap-4 overflow-x-auto p-4 pb-3 md:flex">
           {COLUMN_CONFIG.map((col) => renderColumn(col))}
         </div>
 
