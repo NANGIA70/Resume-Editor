@@ -89,7 +89,7 @@
 
 - [ ] **AITL-01**: User can toggle "Deep Analysis" mode before selecting tailoring intensity
 - [ ] **AITL-02**: Deep Analysis runs multi-persona review (recruiter, hiring manager, ATS, domain expert) and generates ideal reference versions before producing suggestions
-- [ ] **AITL-03**: User can generate a cover letter from their resume, experience bank, and target JD (table format — user's personal template to be provided)
+- [x] **AITL-03**: User can generate a cover letter from their resume, experience bank, and target JD (table format — user's personal template to be provided)
 
 ## Future Requirements
 

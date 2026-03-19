@@ -4,14 +4,14 @@ milestone: v2.0
 milestone_name: Full Product Experience
 current_phase: Phase 11 — Experience Bank Dedup & AI Enhancement (next)
 current_plan: Plan 2 of 4
-status: in-progress
-stopped_at: Completed 11-01-PLAN.md
-last_updated: "2026-03-19T23:48:14Z"
+status: unknown
+stopped_at: Completed 11-04-PLAN.md
+last_updated: "2026-03-19T23:56:09.826Z"
 progress:
   total_phases: 8
   completed_phases: 6
-  total_plans: 24
-  completed_plans: 21
+  total_plans: 25
+  completed_plans: 22
 ---
 
 # Project State: ResumeForge
@@ -103,6 +103,8 @@ progress:
 | fuzzball token_set_ratio for entry dedup | 2026-03-19 | Order-insensitive comparison handles "Acme Corp" vs "Acme Corporation" |
 | Category pre-grouping in dedup | 2026-03-19 | Only compare job-to-job, project-to-project — avoids cross-type false positives |
 | Ephemeral dedup Zustand store | 2026-03-19 | Scan results are transient, no persistence needed |
+- [Phase 11]: buildCoverLetterLatex shared client-side for preview LaTeX rebuild without extra API call
+- [Phase 11]: Resume selector in cover letter dialog (user picks which resume, not auto-selected)
 
 ## Roadmap Evolution
 
@@ -145,6 +147,7 @@ progress:
 | 09-03 | 7min | 3 | 9 |
 | 10-01 | 5min | 2 | 15 |
 | 11-01 | 5min | 2 | 8 |
+| Phase 11 P04 | 7min | 2 tasks | 9 files |
 
 ## Blockers
 
@@ -152,7 +155,7 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 11-01-PLAN.md
+- **Stopped at:** Completed 11-04-PLAN.md
 - **Resume with:** `/gsd:execute-phase 11` for Plan 11-02 (Dedup Review UI)
 
 ## Future Ideas (captured during testing)
