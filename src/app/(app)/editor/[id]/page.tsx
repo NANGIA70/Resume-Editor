@@ -1,0 +1,347 @@
+'use client';
+
+/**
+ * Dynamic editor page: /editor/[id]
+ *
+ * Loads a specific resume from the database via GET /api/resumes/[id],
+ * populates the Zustand store, and renders the editor with auto-save.
+ *
+ * Uses React use() to unwrap the Next.js 16 async params promise
+ * in a client component (see 08-RESEARCH.md Pitfall 5).
+ */
+
+import { use, useState, useEffect } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { BookOpen, FileText, ArrowLeft } from 'lucide-react';
+import { useResumeStore } from '@/lib/store/resume-store';
+import { useTailoringStore } from '@/lib/store/tailoring-store';
+import { useAutoSave } from '@/lib/hooks/use-auto-save';
+import { SaveIndicator } from '@/components/editor/save-indicator';
+import { EditorLayout } from '@/components/editor/editor-layout';
+import { BankSeedDialog } from '@/components/bank/bank-seed-dialog';
+
+export default function EditorPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = use(params);
+  const router = useRouter();
+  const setDocument = useResumeStore((s) => s.setDocument);
+  const document = useResumeStore((s) => s.document);
+  const showSeedDialog = useResumeStore((s) => s.showSeedDialog);
+  const setShowSeedDialog = useResumeStore((s) => s.setShowSeedDialog);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [resumeName, setResumeName] = useState('');
+  const [downloadLoading, setDownloadLoading] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+
+  // Hook up auto-save (watches store changes, debounces PUT to API)
+  const { status: saveStatus } = useAutoSave(id);
+
+  // Load resume from API on mount
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadResume() {
+      try {
+        const res = await fetch(`/api/resumes/${id}`);
+
+        if (res.status === 404) {
+          if (!cancelled) setError('Resume not found');
+          if (!cancelled) setLoading(false);
+          return;
+        }
+
+        if (res.status === 401) {
+          router.push('/auth');
+          return;
+        }
+
+        if (!res.ok) {
+          if (!cancelled) setError('Failed to load resume');
+          if (!cancelled) setLoading(false);
+          return;
+        }
+
+        const resume = await res.json();
+
+        if (!cancelled) {
+          setDocument(JSON.parse(resume.documentJson));
+          setResumeName(resume.name || 'Untitled Resume');
+          setLoading(false);
+        }
+      } catch {
+        if (!cancelled) {
+          setError('Failed to load resume');
+          setLoading(false);
+        }
+      }
+    }
+
+    loadResume();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, setDocument, router]);
+
+  // Pick up pending tailoring from sessionStorage (set by /jd page)
+  useEffect(() => {
+    if (loading) return; // Wait until resume is loaded
+
+    const pending = sessionStorage.getItem('pendingTailoring');
+    if (!pending) return;
+
+    sessionStorage.removeItem('pendingTailoring');
+
+    const state = JSON.parse(pending);
+    const tailoringStore = useTailoringStore.getState();
+    tailoringStore.setCurrentJd({
+      id: state.jdId,
+      label: state.jdLabel,
+      content: state.jdContent,
+      keywords: state.keywords,
+      analysis: state.analysis,
+      companyName: null,
+      roleTitle: null,
+      url: null,
+      createdAt: '',
+      updatedAt: '',
+      archived: false,
+    });
+    tailoringStore.setJdKeywords(state.keywords);
+    if (state.analysis) tailoringStore.setJdAnalysis(state.analysis);
+    tailoringStore.setIntensity(state.intensity);
+
+    tailoringStore.setIsTailoring(true);
+    tailoringStore.setTailoringError(null);
+
+    const resumeDoc = useResumeStore.getState().document;
+
+    const docWithLatex = resumeDoc as unknown as Record<string, unknown>;
+    if (typeof docWithLatex.rawLatex === 'string') {
+      tailoringStore.setOriginalRawLatex(docWithLatex.rawLatex);
+    }
+
+    fetch('/api/tailor', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        document: resumeDoc,
+        jdContent: state.jdContent,
+        jdAnalysis: state.analysis,
+        intensity: state.intensity,
+      }),
+    })
+      .then(async (res) => {
+        if (!res.ok) {
+          const data = await res.json().catch(() => null);
+          throw new Error(data?.error || `Tailoring failed (${res.status})`);
+        }
+        return res.json();
+      })
+      .then((result) => {
+        const emptyCategory = { score: 0, matched: 0, total: 0, details: [] };
+        const defaultMatchScore = {
+          overall: 0,
+          breakdown: {
+            hardSkills: emptyCategory,
+            softSkills: emptyCategory,
+            keywords: emptyCategory,
+            structure: emptyCategory,
+          },
+        };
+
+        const tailoringResult = {
+          suggestions: result.suggestions || [],
+          swapSuggestions: result.swapSuggestions || [],
+          matchScore: result.matchScore || defaultMatchScore,
+          warnings: result.warnings || [],
+        };
+
+        tailoringStore.setTailoringResult(tailoringResult);
+        tailoringStore.setIsTailoring(false);
+      })
+      .catch((err) => {
+        tailoringStore.setTailoringError(err.message || 'Tailoring failed');
+        tailoringStore.setIsTailoring(false);
+      });
+  }, [loading]);
+
+  // Save resume name on blur
+  async function handleNameSave(newName: string) {
+    const trimmed = newName.trim();
+    if (!trimmed || trimmed === resumeName) return;
+
+    setResumeName(trimmed);
+    try {
+      await fetch(`/api/resumes/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: trimmed }),
+      });
+    } catch {
+      // Name save failure is not critical; auto-save handles document
+    }
+  }
+
+  async function handleDownload() {
+    setDownloadLoading(true);
+    setDownloadError(null);
+
+    try {
+      const response = await fetch('/api/compile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ document }),
+      });
+
+      if (response.ok) {
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const a = window.document.createElement('a');
+        const firstName = document.metadata.firstName || 'Resume';
+        const lastName = document.metadata.lastName || '';
+        a.href = url;
+        a.download = `${firstName}_${lastName}_Resume.pdf`.replace(
+          /\s+/g,
+          '_'
+        );
+        window.document.body.appendChild(a);
+        a.click();
+        window.document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      } else {
+        const data = await response.json();
+        setDownloadError(data.error || 'Failed to generate PDF');
+      }
+    } catch (err) {
+      setDownloadError(
+        err instanceof Error ? err.message : 'An unexpected error occurred'
+      );
+    } finally {
+      setDownloadLoading(false);
+    }
+  }
+
+  // Loading skeleton
+  if (loading) {
+    return (
+      <div className="flex h-full min-h-0 flex-col bg-background">
+        {/* Skeleton header */}
+        <header className="flex-shrink-0 border-b border-border bg-card">
+          <div className="flex items-center justify-between px-4 py-3">
+            <div className="h-7 w-40 animate-pulse rounded bg-muted" />
+            <div className="flex items-center gap-3">
+              <div className="h-9 w-28 animate-pulse rounded-lg bg-muted" />
+              <div className="h-9 w-28 animate-pulse rounded-lg bg-muted" />
+              <div className="h-9 w-32 animate-pulse rounded-lg bg-muted" />
+            </div>
+          </div>
+        </header>
+        {/* Skeleton panels */}
+        <div className="flex flex-1 min-h-0 gap-2 p-2">
+          <div className="flex-1 animate-pulse rounded-lg bg-muted" />
+          <div className="flex-1 animate-pulse rounded-lg bg-muted" />
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="flex h-full min-h-0 flex-col items-center justify-center gap-4 bg-background">
+        <div className="text-center">
+          <h2 className="text-lg font-semibold text-foreground">{error}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            The resume may have been deleted or you may not have access.
+          </p>
+        </div>
+        <Link
+          href="/resumes"
+          className="flex items-center gap-1.5 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Resumes
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-full min-h-0 flex-col bg-background">
+      {/* Header */}
+      <header className="flex-shrink-0 border-b border-border bg-card">
+        <div className="flex items-center justify-between px-4 py-3">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/resumes"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+              title="Back to Resumes"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Link>
+            <input
+              type="text"
+              value={resumeName}
+              onChange={(e) => setResumeName(e.target.value)}
+              onBlur={(e) => handleNameSave(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  (e.target as HTMLInputElement).blur();
+                }
+              }}
+              className="bg-transparent text-xl font-bold text-foreground border-none outline-none focus:ring-0 min-w-0 max-w-[300px]"
+              aria-label="Resume name"
+            />
+            <SaveIndicator status={saveStatus} />
+          </div>
+          <div className="flex items-center gap-3">
+            {downloadError && (
+              <span className="text-xs text-destructive">{downloadError}</span>
+            )}
+            <Link
+              href="/jd"
+              className="flex items-center gap-1.5 rounded-lg border border-brand/30 bg-brand/10 px-4 py-2 text-sm font-medium text-brand-text hover:bg-brand/15 transition-colors"
+              data-testid="tailor-resume-link"
+            >
+              <FileText className="h-4 w-4" />
+              Tailor Resume
+            </Link>
+            <Link
+              href="/bank"
+              className="flex items-center gap-1.5 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+              data-testid="experience-bank-link"
+            >
+              <BookOpen className="h-4 w-4" />
+              Experience Bank
+            </Link>
+            <button
+              type="button"
+              onClick={handleDownload}
+              disabled={downloadLoading}
+              className="rounded-lg bg-brand px-6 py-2 text-sm font-medium text-brand-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
+            >
+              {downloadLoading ? 'Generating...' : 'Download PDF'}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Split-pane editor */}
+      <EditorLayout />
+
+      {/* Bank seed dialog - shown after accepting a parsed resume */}
+      <BankSeedDialog
+        document={document}
+        open={showSeedDialog}
+        onClose={() => setShowSeedDialog(false)}
+      />
+    </div>
+  );
+}
