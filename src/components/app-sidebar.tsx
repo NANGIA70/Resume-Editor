@@ -11,6 +11,8 @@ import {
   Settings,
   LogOut,
   ChevronsUpDown,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 
 import { useSession, signOut } from '@/lib/auth-client';
@@ -35,7 +37,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarRail,
   useSidebar,
 } from '@/components/ui/sidebar';
 
@@ -62,6 +63,26 @@ function SidebarAutoCollapse() {
   }, [pathname, setOpen]);
 
   return null;
+}
+
+/* ---------- Sidebar Collapse Toggle ---------- */
+
+function SidebarCollapseToggle() {
+  const { open, toggleSidebar } = useSidebar();
+
+  return (
+    <button
+      onClick={toggleSidebar}
+      aria-label={open ? 'Collapse sidebar' : 'Expand sidebar'}
+      className="absolute -right-3 top-1/2 z-30 hidden h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background text-muted-foreground shadow-sm transition-colors hover:bg-muted hover:text-foreground sm:flex"
+    >
+      {open ? (
+        <ChevronLeft className="h-3.5 w-3.5" />
+      ) : (
+        <ChevronRight className="h-3.5 w-3.5" />
+      )}
+    </button>
+  );
 }
 
 /* ---------- AppSidebar ---------- */
@@ -198,7 +219,7 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarFooter>
 
-      <SidebarRail />
+      <SidebarCollapseToggle />
     </Sidebar>
   );
 }
