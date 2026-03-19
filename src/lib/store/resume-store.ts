@@ -302,18 +302,34 @@ export const useResumeStore = create<ResumeStore>()(
 
             // Sync edit to rawLatex if present (so PDF preview reflects manual edits)
             const rawLatex = (updatedDoc as unknown as Record<string, unknown>).rawLatex;
-            if (typeof rawLatex === 'string' && oldText && oldText !== text) {
+            if (typeof rawLatex === 'string' && oldText !== text) {
               let latex = rawLatex;
               let replaced = false;
 
+              // Strategy 0: empty old text → find empty \resumeItem{} or \resumeItem{ } and fill it
+              if (!oldText || oldText.trim() === '') {
+                const emptyItemRegex = /\\resumeItem\{\s*\}/;
+                if (emptyItemRegex.test(latex)) {
+                  latex = latex.replace(emptyItemRegex, `\\resumeItem{${text}}`);
+                  replaced = true;
+                } else {
+                  // Also try \item with empty text
+                  const emptyPlainItem = /\\item\s*$/m;
+                  if (emptyPlainItem.test(latex)) {
+                    latex = latex.replace(emptyPlainItem, `\\item ${text}`);
+                    replaced = true;
+                  }
+                }
+              }
+
               // Strategy 1: exact substring match
-              if (latex.includes(oldText)) {
+              if (!replaced && oldText && latex.includes(oldText)) {
                 latex = latex.replace(oldText, text);
                 replaced = true;
               }
 
               // Strategy 2: the text might have LaTeX escapes (e.g., \% instead of %)
-              if (!replaced) {
+              if (!replaced && oldText) {
                 // Try with common LaTeX escape differences
                 const latexEscaped = oldText
                   .replace(/%/g, '\\%')
@@ -335,7 +351,7 @@ export const useResumeStore = create<ResumeStore>()(
 
               // Strategy 3: flexible whitespace + first N words match
               // Find the first 6 words of oldText and locate them in LaTeX
-              if (!replaced) {
+              if (!replaced && oldText) {
                 const firstWords = oldText.split(/\s+/).slice(0, 6).join(' ');
                 if (firstWords.length >= 15) {
                   // Escape for regex
