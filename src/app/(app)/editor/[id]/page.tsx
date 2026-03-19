@@ -343,7 +343,8 @@ export default function EditorPage({
                   (e.target as HTMLInputElement).blur();
                 }
               }}
-              className="bg-transparent text-xl font-bold text-foreground border-none outline-none focus:ring-0 min-w-[120px] max-w-[50vw]"
+              size={Math.max(10, resumeName.length + 2)}
+              className="bg-transparent text-lg font-bold text-foreground border-none outline-none focus:ring-0 w-auto"
               aria-label="Resume name"
             />
             <SaveIndicator status={saveStatus} />

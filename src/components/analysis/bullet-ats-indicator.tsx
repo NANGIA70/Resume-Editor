@@ -72,8 +72,8 @@ export function BulletATSIndicator({ sectionId, entryId, bulletId }: BulletATSIn
       {isOpen && (
         <div
           className={cn(
-            'absolute left-5 top-0 z-20 w-64 rounded-lg border p-2 shadow-lg text-xs',
-            colors.bg, colors.border
+            'absolute left-5 top-0 z-50 w-64 rounded-lg border bg-card p-2 shadow-lg text-xs',
+            colors.border
           )}
           data-testid={`bullet-ats-panel-${bulletId}`}
         >
