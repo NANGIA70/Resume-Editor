@@ -3,12 +3,13 @@
 /**
  * StatusTimeline component
  *
- * Renders a vertical timeline of application status changes.
- * Each entry shows: dot, status label (fromStatus -> toStatus), date.
- * Dates are editable: clicking opens inline date input with confirmation.
+ * Renders a vertical timeline of application events: status changes,
+ * interview rounds, and notes. Each entry shows a dot (colored by type),
+ * label, and editable date.
  */
 
 import { useState } from 'react';
+import { CalendarCheck, MessageSquare } from 'lucide-react';
 import { formatRelativeDate } from '@/lib/utils';
 import type { ApplicationEventRow } from '@/lib/db/application-repository';
 import {
@@ -76,9 +77,19 @@ export function StatusTimeline({ events, onEditDate }: StatusTimelineProps) {
       <div className="relative space-y-0">
         {events.map((event, index) => {
           const isLast = index === events.length - 1;
-          const label = event.fromStatus
-            ? `${formatStatusLabel(event.fromStatus)} \u2192 ${formatStatusLabel(event.toStatus)}`
-            : `Created as ${formatStatusLabel(event.toStatus)}`;
+          const eventType = event.eventType ?? 'status_change';
+          const isInterviewRound = eventType === 'interview_round';
+          const isNote = eventType === 'note';
+
+          let label: string;
+          if (isInterviewRound || isNote) {
+            label = event.label ?? (isInterviewRound ? 'Interview Round' : 'Note');
+          } else {
+            label = event.fromStatus
+              ? `${formatStatusLabel(event.fromStatus)} \u2192 ${formatStatusLabel(event.toStatus)}`
+              : `Created as ${formatStatusLabel(event.toStatus)}`;
+          }
+
           const dateStr = new Date(event.occurredAt).toLocaleDateString(
             'en-US',
             {
@@ -97,12 +108,22 @@ export function StatusTimeline({ events, onEditDate }: StatusTimelineProps) {
                 <div className="absolute left-[5px] top-3 h-full w-px bg-border" />
               )}
 
-              {/* Dot */}
-              <div className="relative z-10 mt-1.5 h-[11px] w-[11px] flex-shrink-0 rounded-full border-2 border-primary bg-background" />
+              {/* Dot / Icon */}
+              {isInterviewRound ? (
+                <div className="relative z-10 mt-1 flex h-[14px] w-[14px] flex-shrink-0 items-center justify-center rounded-full bg-amber-500 dark:bg-amber-400">
+                  <CalendarCheck className="h-2.5 w-2.5 text-white dark:text-amber-950" />
+                </div>
+              ) : isNote ? (
+                <div className="relative z-10 mt-1 flex h-[14px] w-[14px] flex-shrink-0 items-center justify-center rounded-full bg-blue-500 dark:bg-blue-400">
+                  <MessageSquare className="h-2.5 w-2.5 text-white dark:text-blue-950" />
+                </div>
+              ) : (
+                <div className="relative z-10 mt-1.5 h-[11px] w-[11px] flex-shrink-0 rounded-full border-2 border-primary bg-background" />
+              )}
 
               {/* Content */}
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-medium text-foreground">{label}</p>
+                <p className={`text-xs font-medium ${isInterviewRound ? 'text-amber-700 dark:text-amber-400' : isNote ? 'text-blue-700 dark:text-blue-400' : 'text-foreground'}`}>{label}</p>
                 {editingEventId === event.id ? (
                   <Input
                     type="datetime-local"

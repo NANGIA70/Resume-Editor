@@ -153,11 +153,21 @@ export const applications = sqliteTable('applications', {
   updatedAt: text('updated_at').notNull(),
 });
 
+export const APPLICATION_EVENT_TYPES = [
+  'status_change',
+  'interview_round',
+  'note',
+] as const;
+
+export type ApplicationEventType = (typeof APPLICATION_EVENT_TYPES)[number];
+
 export const applicationEvents = sqliteTable('application_events', {
   id: text('id').primaryKey(),
   applicationId: text('application_id').notNull(),
   fromStatus: text('from_status'),
   toStatus: text('to_status').notNull(),
+  eventType: text('event_type').notNull().default('status_change'),
+  label: text('label'),
   occurredAt: text('occurred_at').notNull(),
   createdAt: text('created_at').notNull(),
 });

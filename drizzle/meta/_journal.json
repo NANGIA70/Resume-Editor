@@ -22,6 +22,13 @@
       "when": 1773943694337,
       "tag": "0002_tan_wolfpack",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1773946240226,
+      "tag": "0003_glorious_nightmare",
+      "breakpoints": true
     }
   ]
 }

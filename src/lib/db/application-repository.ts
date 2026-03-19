@@ -30,6 +30,8 @@ export interface ApplicationEventRow {
   applicationId: string;
   fromStatus: string | null;
   toStatus: string;
+  eventType: string;
+  label: string | null;
   occurredAt: string;
   createdAt: string;
 }
@@ -96,6 +98,8 @@ export const applicationRepository = {
       applicationId: id,
       fromStatus: null,
       toStatus: row.status,
+      eventType: 'status_change',
+      label: null,
       occurredAt: now,
       createdAt: now,
     };
@@ -166,17 +170,21 @@ export const applicationRepository = {
       })
       .where(eq(applications.id, id));
 
-    // Create timeline event
-    const eventRow: ApplicationEventRow = {
-      id: nanoid(),
-      applicationId: id,
-      fromStatus: existing.status,
-      toStatus: newStatus,
-      occurredAt: now,
-      createdAt: now,
-    };
+    // Only create timeline event if status actually changed (skip for reorders)
+    if (existing.status !== newStatus) {
+      const eventRow: ApplicationEventRow = {
+        id: nanoid(),
+        applicationId: id,
+        fromStatus: existing.status,
+        toStatus: newStatus,
+        eventType: 'status_change',
+        label: null,
+        occurredAt: now,
+        createdAt: now,
+      };
 
-    await db.insert(applicationEvents).values(eventRow);
+      await db.insert(applicationEvents).values(eventRow);
+    }
 
     return this.findById(userId, id);
   },
@@ -225,6 +233,42 @@ export const applicationRepository = {
       .orderBy(asc(applicationEvents.occurredAt));
 
     return rows as ApplicationEventRow[];
+  },
+
+  /**
+   * Create a custom timeline event (e.g. interview round or note).
+   * Validates the application belongs to the user.
+   */
+  async createEvent(
+    userId: string,
+    applicationId: string,
+    input: {
+      eventType: string;
+      label: string;
+      occurredAt: string;
+    }
+  ): Promise<ApplicationEventRow | null> {
+    const db = getDb();
+
+    // Validate ownership
+    const app = await this.findById(userId, applicationId);
+    if (!app) return null;
+
+    const now = new Date().toISOString();
+    const eventRow: ApplicationEventRow = {
+      id: nanoid(),
+      applicationId,
+      fromStatus: null,
+      toStatus: app.status,
+      eventType: input.eventType,
+      label: input.label,
+      occurredAt: input.occurredAt,
+      createdAt: now,
+    };
+
+    await db.insert(applicationEvents).values(eventRow);
+
+    return eventRow;
   },
 
   /**

@@ -11,7 +11,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
-import { ExternalLink, Loader2, Check } from 'lucide-react';
+import { ExternalLink, Loader2, Check, Plus } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
@@ -26,6 +26,15 @@ import {
   SelectItem,
   SelectValue,
 } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -97,6 +106,43 @@ export function ApplicationDrawer() {
 
   // Resume name lookup
   const [resumeName, setResumeName] = useState<string | null>(null);
+
+  // Add Interview Round dialog state
+  const [addRoundOpen, setAddRoundOpen] = useState(false);
+  const [roundLabel, setRoundLabel] = useState('');
+  const [roundDate, setRoundDate] = useState('');
+  const [roundSaving, setRoundSaving] = useState(false);
+
+  const handleAddInterviewRound = useCallback(async () => {
+    if (!selectedId || !roundLabel.trim() || !roundDate) return;
+    setRoundSaving(true);
+    try {
+      const res = await fetch(`/api/applications/${selectedId}/events`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          eventType: 'interview_round',
+          label: roundLabel.trim(),
+          occurredAt: new Date(roundDate).toISOString(),
+        }),
+      });
+      if (res.ok) {
+        // Refresh events
+        const eventsRes = await fetch(`/api/applications/${selectedId}/events`);
+        if (eventsRes.ok) {
+          const data: ApplicationEventRow[] = await eventsRes.json();
+          setEvents(data);
+        }
+        setAddRoundOpen(false);
+        setRoundLabel('');
+        setRoundDate('');
+      }
+    } catch {
+      // Silently fail -- user can retry
+    } finally {
+      setRoundSaving(false);
+    }
+  }, [selectedId, roundLabel, roundDate]);
 
   // Fetch events when drawer opens / selectedId changes
   useEffect(() => {
@@ -376,7 +422,22 @@ export function ApplicationDrawer() {
 
               {/* Status timeline */}
               <div className="space-y-2">
-                <Label>Timeline</Label>
+                <div className="flex items-center justify-between">
+                  <Label>Timeline</Label>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground"
+                    onClick={() => {
+                      setRoundLabel('');
+                      setRoundDate(new Date().toISOString().slice(0, 16));
+                      setAddRoundOpen(true);
+                    }}
+                  >
+                    <Plus className="mr-1 h-3 w-3" />
+                    Add Interview Round
+                  </Button>
+                </div>
                 {eventsLoading ? (
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <Loader2 className="h-3 w-3 animate-spin" />
@@ -389,6 +450,66 @@ export function ApplicationDrawer() {
                   />
                 )}
               </div>
+
+              {/* Add Interview Round dialog */}
+              <Dialog open={addRoundOpen} onOpenChange={setAddRoundOpen}>
+                <DialogContent showCloseButton={false} className="sm:max-w-sm">
+                  <DialogHeader>
+                    <DialogTitle>Add Interview Round</DialogTitle>
+                    <DialogDescription>
+                      Record an interview round or meeting in the timeline.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-3 py-2">
+                    <div className="space-y-1">
+                      <Label htmlFor="round-label">Round Name</Label>
+                      <Input
+                        id="round-label"
+                        placeholder="e.g. Technical Interview, System Design Round"
+                        value={roundLabel}
+                        onChange={(e) => setRoundLabel(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && roundLabel.trim() && roundDate) {
+                            handleAddInterviewRound();
+                          }
+                        }}
+                        autoFocus
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="round-date">Date</Label>
+                      <Input
+                        id="round-date"
+                        type="datetime-local"
+                        value={roundDate}
+                        onChange={(e) => setRoundDate(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button
+                      variant="outline"
+                      onClick={() => setAddRoundOpen(false)}
+                      disabled={roundSaving}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      onClick={handleAddInterviewRound}
+                      disabled={!roundLabel.trim() || !roundDate || roundSaving}
+                    >
+                      {roundSaving ? (
+                        <>
+                          <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                          Adding...
+                        </>
+                      ) : (
+                        'Add Round'
+                      )}
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
             </div>
           </>
         ) : (

@@ -33,7 +33,7 @@ import type { ApplicationRow } from '@/lib/db/application-repository';
 import { Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { KanbanColumn } from './kanban-column';
+import { KanbanColumn, type ColumnSortKey } from './kanban-column';
 import { ApplicationCard } from './application-card';
 import { EmptyBoardOverlay } from './empty-board-overlay';
 import { CreateApplicationDialog } from './create-application-dialog';
@@ -73,6 +73,22 @@ export function KanbanBoard() {
   const [activeTab, setActiveTab] = useState<ApplicationStatus>('saved');
   const recentlyMovedToNewContainer = useRef(false);
 
+  // Per-column search and sort state
+  const [columnSearches, setColumnSearches] = useState<Record<ApplicationStatus, string>>(
+    () => Object.fromEntries(APPLICATION_STATUSES.map((s) => [s, ''])) as Record<ApplicationStatus, string>
+  );
+  const [columnSorts, setColumnSorts] = useState<Record<ApplicationStatus, ColumnSortKey>>(
+    () => Object.fromEntries(APPLICATION_STATUSES.map((s) => [s, 'recent' as ColumnSortKey])) as Record<ApplicationStatus, ColumnSortKey>
+  );
+
+  const handleSearchChange = useCallback((status: ApplicationStatus, query: string) => {
+    setColumnSearches((prev) => ({ ...prev, [status]: query }));
+  }, []);
+
+  const handleSortChange = useCallback((status: ApplicationStatus, key: ColumnSortKey) => {
+    setColumnSorts((prev) => ({ ...prev, [status]: key }));
+  }, []);
+
   // CRUD dialog state
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<{
@@ -102,7 +118,46 @@ export function KanbanBoard() {
     [applications]
   );
 
-  // Build ID arrays per column for SortableContext
+  // Apply per-column search filter and sort
+  const filteredBoardState = useMemo(() => {
+    const result = {} as Record<ApplicationStatus, ApplicationRow[]>;
+
+    for (const status of APPLICATION_STATUSES) {
+      let apps = boardState[status];
+      const query = columnSearches[status].toLowerCase().trim();
+
+      // Filter by search query
+      if (query) {
+        apps = apps.filter(
+          (app) =>
+            app.companyName.toLowerCase().includes(query) ||
+            app.roleTitle.toLowerCase().includes(query)
+        );
+      }
+
+      // Sort by selected key
+      const sortKey = columnSorts[status];
+      if (sortKey === 'recent') {
+        apps = [...apps].sort(
+          (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+        );
+      } else if (sortKey === 'company') {
+        apps = [...apps].sort((a, b) =>
+          a.companyName.localeCompare(b.companyName)
+        );
+      } else if (sortKey === 'role') {
+        apps = [...apps].sort((a, b) =>
+          a.roleTitle.localeCompare(b.roleTitle)
+        );
+      }
+
+      result[status] = apps;
+    }
+
+    return result;
+  }, [boardState, columnSearches, columnSorts]);
+
+  // Build ID arrays per column for SortableContext (use full boardState for DnD)
   const columnItems = useMemo(() => {
     const items: Record<string, string[]> = {};
     for (const status of APPLICATION_STATUSES) {
@@ -287,17 +342,24 @@ export function KanbanBoard() {
 
   const renderColumn = useCallback(
     (col: (typeof COLUMN_CONFIG)[number]) => {
-      const apps = boardState[col.id];
+      const filteredApps = filteredBoardState[col.id];
+      const totalCount = boardState[col.id].length;
+      const filteredCount = filteredApps.length;
+      const isSearching = columnSearches[col.id].trim().length > 0;
       return (
         <KanbanColumn
           key={col.id}
           id={col.id}
           name={col.name}
-          count={apps.length}
+          count={isSearching ? filteredCount : totalCount}
           accentColor={col.accentColor}
           items={columnItems[col.id]}
+          searchQuery={columnSearches[col.id]}
+          onSearchChange={(query) => handleSearchChange(col.id, query)}
+          sortKey={columnSorts[col.id]}
+          onSortChange={(key) => handleSortChange(col.id, key)}
         >
-          {apps.map((app) => (
+          {filteredApps.map((app) => (
             <ApplicationCard
               key={app.id}
               application={app}
@@ -313,7 +375,12 @@ export function KanbanBoard() {
     },
     [
       boardState,
+      filteredBoardState,
       columnItems,
+      columnSearches,
+      columnSorts,
+      handleSearchChange,
+      handleSortChange,
       handleCardClick,
       handleEdit,
       handleDelete,
@@ -346,7 +413,8 @@ export function KanbanBoard() {
         <div className="flex border-b border-border md:hidden">
           {COLUMN_CONFIG.map((col) => {
             const isActive = col.id === activeTab;
-            const count = boardState[col.id].length;
+            const isSearching = columnSearches[col.id].trim().length > 0;
+            const count = isSearching ? filteredBoardState[col.id].length : boardState[col.id].length;
             return (
               <button
                 key={col.id}
