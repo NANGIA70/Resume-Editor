@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Product Experience
 current_phase: Phase 11 — Experience Bank Dedup & AI Enhancement (next)
-current_plan: Plan 2 of 4
-status: unknown
-stopped_at: Completed 11-04-PLAN.md
-last_updated: "2026-03-19T23:56:09.826Z"
+current_plan: Plan 3 of 4
+status: in-progress
+stopped_at: Completed 11-03-PLAN.md
+last_updated: "2026-03-19T23:59:08.497Z"
 progress:
   total_phases: 8
   completed_phases: 6
   total_plans: 25
-  completed_plans: 22
+  completed_plans: 23
 ---
 
 # Project State: ResumeForge
@@ -105,6 +105,8 @@ progress:
 | Ephemeral dedup Zustand store | 2026-03-19 | Scan results are transient, no persistence needed |
 - [Phase 11]: buildCoverLetterLatex shared client-side for preview LaTeX rebuild without extra API call
 - [Phase 11]: Resume selector in cover letter dialog (user picks which resume, not auto-selected)
+- [Phase 11]: Promise.allSettled for multi-persona pipeline: partial results usable if one persona fails
+- [Phase 11]: Deep analysis context prepended to tailor user message before JD content
 
 ## Roadmap Evolution
 
@@ -148,6 +150,7 @@ progress:
 | 10-01 | 5min | 2 | 15 |
 | 11-01 | 5min | 2 | 8 |
 | Phase 11 P04 | 7min | 2 tasks | 9 files |
+| Phase 11 P03 | 12min | 2 tasks | 12 files |
 
 ## Blockers
 
@@ -155,7 +158,7 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 11-04-PLAN.md
+- **Stopped at:** Completed 11-03-PLAN.md
 - **Resume with:** `/gsd:execute-phase 11` for Plan 11-02 (Dedup Review UI)
 
 ## Future Ideas (captured during testing)
