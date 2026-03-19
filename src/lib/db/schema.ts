@@ -176,9 +176,21 @@ export const applicationEvents = sqliteTable('application_events', {
 // User settings
 // ---------------------------------------------------------------------------
 
+export const THEME_PREFERENCES = ['light', 'dark', 'system'] as const;
+export type ThemePreference = (typeof THEME_PREFERENCES)[number];
+
+export const TEMPLATE_IDS = ['classic', 'modern', 'minimal'] as const;
+export type TemplateId = (typeof TEMPLATE_IDS)[number];
+
+export const INTENSITY_LEVELS = ['keyword', 'minor', 'balanced', 'restart'] as const;
+export type IntensityLevel = (typeof INTENSITY_LEVELS)[number];
+
 export const userSettings = sqliteTable('user_settings', {
   userId: text('user_id').primaryKey(),
   encryptedApiKey: text('encrypted_api_key'),
+  themePreference: text('theme_preference'),
+  defaultTemplate: text('default_template'),
+  defaultIntensity: text('default_intensity'),
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),
 });
