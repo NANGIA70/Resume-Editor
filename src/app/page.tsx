@@ -12,26 +12,45 @@ import {
   Zap,
   Target,
   TrendingUp,
+  Upload,
+  FileText,
+  Wand2,
 } from 'lucide-react';
 import { LogoMark } from '@/components/logo';
 import { ThemeToggle } from '@/components/theme-toggle';
 
 /* ========================================================================== */
 /*  Before/After Resume Visual                                                 */
-/*  Shows actual resume-like content, not abstract placeholder bars.           */
+/*  The centrepiece -- shows real resume content, not abstract bars.           */
 /* ========================================================================== */
 
 function ResumeBeforeAfter() {
   return (
-    <div className="relative mx-auto grid max-w-5xl gap-8 md:grid-cols-2">
+    <div className="relative mx-auto grid max-w-5xl gap-6 lg:grid-cols-2 lg:gap-10">
       {/* Ambient glow behind the cards */}
-      <div className="pointer-events-none absolute -inset-16 -z-10 opacity-20 blur-[80px] dark:opacity-30 bg-[radial-gradient(ellipse_70%_50%_at_50%_50%,var(--brand-glow),transparent)]" />
+      <div
+        className="pointer-events-none absolute -inset-20 -z-10 opacity-15 blur-[100px] dark:opacity-30"
+        style={{
+          background:
+            'radial-gradient(ellipse 70% 50% at 50% 50%, var(--brand-glow), transparent)',
+        }}
+      />
+
+      {/* Transformation arrow between cards (desktop) */}
+      <div className="pointer-events-none absolute top-1/2 left-1/2 z-10 hidden -translate-x-1/2 -translate-y-1/2 lg:flex">
+        <div className="flex h-12 w-12 items-center justify-center rounded-full border border-brand/30 bg-background shadow-lg shadow-brand-glow">
+          <ArrowRight className="h-5 w-5 text-brand" />
+        </div>
+      </div>
 
       {/* ---------- BEFORE ---------- */}
-      <div className="group relative overflow-hidden rounded-2xl border border-border/40 bg-card/30 backdrop-blur-xl transition-all duration-500 hover:border-border/60">
+      <div
+        className="animate-slide-in-left group relative overflow-hidden rounded-2xl border border-border/40 bg-muted/30 backdrop-blur-sm transition-all duration-500 hover:-translate-y-1 hover:border-border/60 hover:shadow-xl dark:bg-card/20 dark:backdrop-blur-xl"
+        style={{ animationDelay: '0.6s' }}
+      >
         {/* Subtle noise texture */}
         <div
-          className="pointer-events-none absolute inset-0 opacity-[0.015] dark:opacity-[0.03]"
+          className="pointer-events-none absolute inset-0 opacity-[0.02] dark:opacity-[0.04]"
           style={{
             backgroundImage:
               'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 256 256\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noise\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.9\' numOctaves=\'4\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noise)\'/%3E%3C/svg%3E")',
@@ -42,7 +61,7 @@ function ResumeBeforeAfter() {
           {/* Badge */}
           <div className="mb-5 flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-destructive/20 bg-destructive/5 px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider text-destructive dark:border-destructive/30 dark:bg-destructive/10">
-              <AlertCircle className="h-3 w-3" /> Before
+              <AlertCircle className="h-3 w-3" aria-hidden="true" /> Before
             </span>
             <span className="text-[11px] font-medium text-muted-foreground/50">
               Generic resume
@@ -103,7 +122,7 @@ function ResumeBeforeAfter() {
           {/* Footer verdict */}
           <div className="mt-6 flex items-center gap-2 border-t border-border/20 pt-4">
             <div className="flex h-6 items-center gap-1 rounded-md bg-destructive/8 px-2 text-[10px] font-semibold text-destructive dark:bg-destructive/15">
-              <TrendingUp className="h-3 w-3" /> 38% match
+              <TrendingUp className="h-3 w-3" aria-hidden="true" /> 38% match
             </div>
             <span className="text-[10px] text-muted-foreground/40">
               No keyword alignment. Low ATS score.
@@ -112,8 +131,18 @@ function ResumeBeforeAfter() {
         </div>
       </div>
 
+      {/* Mobile transformation arrow */}
+      <div className="flex items-center justify-center lg:hidden">
+        <div className="flex h-10 w-10 items-center justify-center rounded-full border border-brand/30 bg-background shadow-md shadow-brand-glow">
+          <ArrowRight className="h-4 w-4 rotate-90 text-brand" />
+        </div>
+      </div>
+
       {/* ---------- AFTER ---------- */}
-      <div className="group relative overflow-hidden rounded-2xl border border-brand/25 bg-brand-subtle backdrop-blur-xl transition-all duration-500 hover:shadow-lg hover:shadow-brand-glow">
+      <div
+        className="animate-slide-in-right group relative overflow-hidden rounded-2xl border border-brand/25 bg-brand-subtle backdrop-blur-sm transition-all duration-500 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-glow dark:backdrop-blur-xl"
+        style={{ animationDelay: '0.8s' }}
+      >
         {/* Accent glow top-right */}
         <div className="pointer-events-none absolute -top-20 -right-20 h-40 w-40 rounded-full bg-brand/10 opacity-60 blur-3xl dark:bg-brand/20 dark:opacity-40" />
 
@@ -121,7 +150,7 @@ function ResumeBeforeAfter() {
           {/* Badge */}
           <div className="mb-5 flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-muted px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider text-brand-text">
-              <Check className="h-3 w-3" /> After
+              <Check className="h-3 w-3" aria-hidden="true" /> After
             </span>
             <span className="text-[11px] font-medium text-muted-foreground/50">
               Tailored for role
@@ -212,7 +241,7 @@ function ResumeBeforeAfter() {
           {/* Footer score */}
           <div className="mt-6 flex items-center gap-2.5 border-t border-brand/15 pt-4">
             <div className="flex h-6 items-center gap-1 rounded-md bg-success-muted px-2 text-[10px] font-semibold text-success-text">
-              <Zap className="h-3 w-3" /> 94% match
+              <Zap className="h-3 w-3" aria-hidden="true" /> 94% match
             </div>
             <span className="text-[10px] text-muted-foreground/60">
               Keywords matched. Quantified impact. Interview-ready.
@@ -262,49 +291,69 @@ const features = [
 export default function LandingPage() {
   return (
     <div className="relative min-h-svh bg-background text-foreground">
-      {/* ---- Fine grid background ---- */}
+      {/* ---- Atmospheric background layers ---- */}
+
+      {/* Fine dot grid */}
       <div
-        className="pointer-events-none fixed inset-0 opacity-[0.02] dark:opacity-[0.04]"
+        className="pointer-events-none fixed inset-0 opacity-[0.025] dark:opacity-[0.05]"
         style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M60 0H0v60' fill='none' stroke='%23888' stroke-width='0.5'/%3E%3C/svg%3E")`,
-          backgroundSize: '60px 60px',
+          backgroundImage: `radial-gradient(circle at 1px 1px, currentColor 0.5px, transparent 0.5px)`,
+          backgroundSize: '24px 24px',
+        }}
+      />
+
+      {/* Warm tint for light mode */}
+      <div className="pointer-events-none fixed inset-0 bg-[#f8f7f4]/60 dark:bg-transparent" />
+
+      {/* Noise texture overlay */}
+      <div
+        className="pointer-events-none fixed inset-0 opacity-[0.015] dark:opacity-[0.03] mix-blend-overlay"
+        style={{
+          backgroundImage:
+            'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 512 512\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.65\' numOctaves=\'4\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23n)\'/%3E%3C/svg%3E")',
         }}
       />
 
       {/* ================================================================== */}
       {/*  NAVIGATION                                                         */}
       {/* ================================================================== */}
-      <header className="sticky top-0 z-50 border-b border-border/40 bg-background/70 backdrop-blur-xl backdrop-saturate-150">
-        <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <header className="sticky top-0 z-50 border-b border-border/30 bg-background/60 backdrop-blur-2xl backdrop-saturate-150">
+        <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
           {/* Logo */}
           <Link
             href="/"
             className="flex items-center gap-2.5 transition-opacity hover:opacity-80"
           >
-            <LogoMark className="h-5 w-5" />
-            <span className="text-[15px] font-semibold tracking-tight">
+            <LogoMark className="h-6 w-6" />
+            <span className="font-display text-lg font-normal tracking-tight italic">
               ResumeForge
             </span>
           </Link>
 
           {/* Right controls */}
-          <div className="flex items-center gap-1 sm:gap-1.5">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <a
               href="#features"
-              className="hidden rounded-md px-3 py-1.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground sm:inline-block"
+              className="hidden rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground sm:inline-block"
             >
               Features
+            </a>
+            <a
+              href="#how-it-works"
+              className="hidden rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground md:inline-block"
+            >
+              How It Works
             </a>
             <ThemeToggle className="h-8 w-8" />
             <Link
               href="/auth"
-              className="inline-flex items-center justify-center rounded-lg px-2.5 py-1.5 text-[13px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="inline-flex items-center justify-center rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               Sign In
             </Link>
             <Link
               href="/auth"
-              className="inline-flex items-center justify-center gap-1 rounded-lg bg-brand px-3 py-1.5 text-[13px] font-medium text-brand-foreground shadow-sm transition-all hover:opacity-90 active:translate-y-px"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand px-4 py-1.5 text-sm font-medium text-brand-foreground shadow-sm shadow-brand/20 transition-all hover:shadow-md hover:shadow-brand/30 hover:brightness-110 active:translate-y-px"
             >
               Get Started
               <ArrowRight className="h-3.5 w-3.5" />
@@ -317,55 +366,76 @@ export default function LandingPage() {
       {/*  HERO SECTION                                                       */}
       {/* ================================================================== */}
       <section className="relative overflow-hidden">
-        {/* Top radial glow */}
-        <div className="pointer-events-none absolute top-0 left-1/2 -z-10 h-[700px] w-[1000px] -translate-x-1/2 opacity-10 blur-[100px] dark:opacity-25 bg-[radial-gradient(ellipse_at_center,var(--brand-glow),transparent_70%)]" />
+        {/* Hero gradient glow */}
+        <div
+          className="animate-glow-pulse pointer-events-none absolute top-0 left-1/2 -z-10 h-[800px] w-[1200px] -translate-x-1/2"
+          style={{
+            background:
+              'radial-gradient(ellipse at center, var(--brand-glow), transparent 70%)',
+          }}
+        />
 
-        <div className="mx-auto max-w-6xl px-4 pt-20 pb-16 sm:px-6 sm:pt-32 sm:pb-24">
+        {/* Secondary accent glow */}
+        <div className="pointer-events-none absolute -top-40 -right-40 -z-10 h-[600px] w-[600px] rounded-full opacity-[0.07] blur-[120px] dark:opacity-15 bg-brand" />
+
+        <div className="mx-auto max-w-6xl px-5 pt-24 pb-16 sm:px-8 sm:pt-36 sm:pb-24">
           {/* Pill badge */}
-          <div className="mb-8 flex justify-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-border/50 bg-card/50 px-3.5 py-1.5 text-[12px] font-medium text-muted-foreground backdrop-blur-sm transition-colors hover:border-border/80">
-              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-brand-muted">
-                <Sparkles className="h-2.5 w-2.5 text-brand-text" />
+          <div
+            className="animate-fade-in-up mb-10 flex justify-center"
+            style={{ animationDelay: '0.05s' }}
+          >
+            <span className="inline-flex items-center gap-2 rounded-full border border-brand/20 bg-brand-subtle px-4 py-1.5 text-xs font-medium text-brand-text backdrop-blur-sm transition-colors hover:border-brand/40">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-muted">
+                <Sparkles className="h-3 w-3 text-brand-text" />
               </span>
               AI-powered resume tailoring
             </span>
           </div>
 
-          {/* Headline */}
-          <h1 className="mx-auto max-w-3xl text-center text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl md:text-[3.5rem]">
-            Stop sending{' '}
-            <span className="bg-gradient-to-r from-chart-1 via-brand to-chart-4 bg-clip-text text-transparent">
-              the same resume
+          {/* Headline -- editorial serif, large, expressive */}
+          <h1
+            className="animate-fade-in-up mx-auto max-w-4xl text-center font-display text-5xl leading-[1.1] tracking-tight sm:text-6xl md:text-7xl"
+            style={{ animationDelay: '0.15s' }}
+          >
+            Your resume,{' '}
+            <span className="bg-gradient-to-r from-brand via-chart-2 to-chart-1 bg-clip-text text-transparent">
+              reforged
             </span>
-            <br />
-            to every job
+            <br className="hidden sm:block" />
+            {' '}for every opportunity
           </h1>
 
           {/* Subheadline */}
-          <p className="mx-auto mt-6 max-w-xl text-center text-[15px] leading-relaxed text-muted-foreground sm:text-base">
-            ResumeForge tailors your resume to each job description in seconds.
-            Higher ATS scores. More interviews. Less guesswork.
+          <p
+            className="animate-fade-in-up mx-auto mt-7 max-w-xl text-center text-base leading-relaxed text-muted-foreground sm:text-lg"
+            style={{ animationDelay: '0.25s' }}
+          >
+            Paste any job description. Get a tailored resume in seconds --
+            with the right keywords, quantified impact, and a higher ATS score.
           </p>
 
           {/* Hero CTAs */}
-          <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <div
+            className="animate-fade-in-up mt-12 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4"
+            style={{ animationDelay: '0.35s' }}
+          >
             <Link
               href="/auth"
-              className="group inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-brand px-5 text-[13px] font-medium text-brand-foreground shadow-md shadow-brand/20 transition-all hover:shadow-lg hover:shadow-brand/30 hover:opacity-90 active:translate-y-px"
+              className="group inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-brand px-6 text-sm font-medium text-brand-foreground shadow-lg shadow-brand/25 transition-all duration-300 hover:shadow-xl hover:shadow-brand/35 hover:brightness-110 active:translate-y-px"
             >
-              Start Tailoring
-              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+              Start Tailoring -- Free
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
             <a
-              href="#features"
-              className="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-background px-5 text-[13px] transition-colors hover:bg-muted hover:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50"
+              href="#how-it-works"
+              className="inline-flex h-11 items-center justify-center rounded-xl border border-border/60 bg-background/80 px-6 text-sm font-medium transition-all duration-300 hover:border-border hover:bg-accent dark:border-input dark:bg-input/20 dark:hover:bg-input/40"
             >
               See How It Works
             </a>
           </div>
 
           {/* Before / After visual */}
-          <div className="mt-20 sm:mt-24">
+          <div className="mt-24 sm:mt-28">
             <ResumeBeforeAfter />
           </div>
         </div>
@@ -374,20 +444,22 @@ export default function LandingPage() {
       {/* ================================================================== */}
       {/*  SOCIAL PROOF STRIP                                                  */}
       {/* ================================================================== */}
-      <section className="border-y border-border/30">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-x-10 gap-y-3 px-4 py-6 sm:px-6">
+      <section className="border-y border-border/20">
+        <div className="mx-auto grid max-w-4xl grid-cols-1 divide-y divide-border/20 px-5 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-8">
           {[
-            { icon: Target, label: 'ATS-optimized resumes', value: '10K+' },
-            { icon: TrendingUp, label: 'Average match improvement', value: '+47%' },
-            { icon: Zap, label: 'Time to tailor', value: '<30s' },
+            { icon: Target, value: '10,000+', label: 'ATS-optimized resumes' },
+            { icon: TrendingUp, value: '+47%', label: 'Average match improvement' },
+            { icon: Zap, value: '<30s', label: 'Time to tailor' },
           ].map((stat) => (
             <div
               key={stat.label}
-              className="flex items-center gap-2.5 text-[13px] text-muted-foreground"
+              className="flex flex-col items-center gap-1 py-8 text-center"
             >
-              <stat.icon className="h-4 w-4 text-brand/60" />
-              <span className="font-semibold text-foreground/80">{stat.value}</span>
-              <span>{stat.label}</span>
+              <stat.icon className="mb-1 h-4 w-4 text-brand/50" aria-hidden="true" />
+              <span className="font-display text-2xl tracking-tight text-foreground sm:text-3xl">
+                {stat.value}
+              </span>
+              <span className="text-sm text-muted-foreground">{stat.label}</span>
             </div>
           ))}
         </div>
@@ -398,38 +470,45 @@ export default function LandingPage() {
       {/* ================================================================== */}
       <section id="features" className="relative">
         {/* Subtle gradient backdrop */}
-        <div className="pointer-events-none absolute inset-0 -z-10 opacity-30 dark:opacity-50 bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,var(--brand-subtle),transparent)]" />
+        <div
+          className="pointer-events-none absolute inset-0 -z-10 opacity-30 dark:opacity-50"
+          style={{
+            background:
+              'radial-gradient(ellipse 80% 60% at 50% 0%, var(--brand-subtle), transparent)',
+          }}
+        />
 
-        <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-32">
-          <div className="mx-auto mb-14 max-w-lg text-center">
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+        <div className="mx-auto max-w-6xl px-5 py-28 sm:px-8 sm:py-36">
+          <div className="mx-auto mb-16 max-w-lg text-center">
+            <h2 className="font-display text-3xl tracking-tight sm:text-4xl">
               Everything you need to land the interview
             </h2>
-            <p className="mt-3 text-[15px] text-muted-foreground">
+            <p className="mt-4 text-base text-muted-foreground">
               From tailoring to tracking, ResumeForge handles the entire
               application workflow.
             </p>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            {features.map((feature) => (
+          <div className="grid gap-5 sm:grid-cols-2">
+            {features.map((feature, i) => (
               <div
                 key={feature.title}
-                className="group relative overflow-hidden rounded-xl border border-border/40 bg-card/30 p-6 backdrop-blur-sm transition-all duration-300 hover:border-border/70 hover:bg-card/50 sm:p-8"
+                className="group relative overflow-hidden rounded-2xl border border-border/30 bg-card/40 p-7 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-lg hover:shadow-brand-glow dark:bg-card/20 sm:p-9"
+                style={{ animationDelay: `${0.1 * i}s` }}
               >
                 {/* Gradient background on hover */}
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-brand-subtle to-brand-subtle/50 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-brand-subtle/0 to-brand-subtle/0 transition-all duration-500 group-hover:from-brand-subtle group-hover:to-brand-subtle/50" />
 
                 <div className="relative">
                   {/* Icon */}
-                  <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand-muted transition-colors duration-300">
-                    <feature.icon className="h-5 w-5 text-brand-text transition-colors duration-300" />
+                  <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand-muted transition-colors duration-300 group-hover:bg-brand/20">
+                    <feature.icon className="h-5 w-5 text-brand-text transition-colors duration-300" aria-hidden="true" />
                   </div>
 
-                  <h3 className="text-[15px] font-semibold tracking-tight">
+                  <h3 className="font-display text-lg tracking-tight">
                     {feature.title}
                   </h3>
-                  <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                     {feature.description}
                   </p>
                 </div>
@@ -442,50 +521,61 @@ export default function LandingPage() {
       {/* ================================================================== */}
       {/*  HOW IT WORKS                                                        */}
       {/* ================================================================== */}
-      <section className="border-t border-border/30">
-        <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-32">
-          <div className="mx-auto mb-14 max-w-lg text-center">
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              Three steps to your perfect resume
+      <section id="how-it-works" className="border-t border-border/20">
+        <div className="mx-auto max-w-6xl px-5 py-28 sm:px-8 sm:py-36">
+          <div className="mx-auto mb-16 max-w-lg text-center">
+            <h2 className="font-display text-3xl tracking-tight sm:text-4xl">
+              Three steps. One perfect resume.
             </h2>
-            <p className="mt-3 text-[15px] text-muted-foreground">
+            <p className="mt-4 text-base text-muted-foreground">
               No more manual keyword stuffing. Let AI handle the heavy lifting.
             </p>
           </div>
 
-          <div className="grid gap-8 sm:grid-cols-3">
+          <div className="grid gap-12 sm:grid-cols-3 sm:gap-8">
             {[
               {
                 step: '01',
+                icon: Upload,
                 title: 'Upload your resume',
                 description:
                   'Import your existing resume or build one from scratch. Every bullet is stored in your experience bank.',
               },
               {
                 step: '02',
+                icon: FileText,
                 title: 'Paste the job description',
                 description:
                   'Drop in any JD. Our AI identifies required skills, keywords, and qualifications instantly.',
               },
               {
                 step: '03',
+                icon: Wand2,
                 title: 'Get a tailored version',
                 description:
                   'Review AI-suggested rewrites with keyword highlights and ATS scoring. Accept, edit, or regenerate.',
               },
             ].map((item, i) => (
-              <div key={item.step} className="relative">
-                {/* Connector line */}
+              <div key={item.step} className="relative text-center sm:text-left">
+                {/* Connector line between steps (desktop) */}
                 {i < 2 && (
-                  <div className="pointer-events-none absolute top-8 left-[calc(100%+1rem)] hidden h-px w-[calc(100%-2rem)] bg-gradient-to-r from-brand/30 to-brand/5 sm:block" />
+                  <div className="pointer-events-none absolute top-6 left-[calc(50%+2rem)] hidden h-px w-[calc(100%-4rem)] bg-gradient-to-r from-brand/25 to-brand/5 sm:block" />
                 )}
-                <div className="mb-4 text-3xl font-bold tracking-tighter text-brand/20">
-                  {item.step}
+
+                {/* Step number + icon */}
+                <div className="mb-5 flex flex-col items-center gap-3 sm:flex-row">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-muted">
+                    <item.icon className="h-5 w-5 text-brand-text" aria-hidden="true" />
+                  </div>
+                  <span className="font-display text-4xl tracking-tighter text-brand/15 sm:text-5xl">
+                    {item.step}
+                  </span>
                 </div>
-                <h3 className="text-[15px] font-semibold tracking-tight">
+
+                <h3 className="font-display text-lg tracking-tight">
                   {item.title}
                 </h3>
-                <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                   {item.description}
                 </p>
               </div>
@@ -497,25 +587,31 @@ export default function LandingPage() {
       {/* ================================================================== */}
       {/*  FINAL CTA                                                           */}
       {/* ================================================================== */}
-      <section className="border-t border-border/30">
-        <div className="relative mx-auto max-w-6xl px-4 py-24 text-center sm:px-6 sm:py-32">
+      <section className="border-t border-border/20">
+        <div className="relative mx-auto max-w-6xl px-5 py-28 text-center sm:px-8 sm:py-36">
           {/* Background glow */}
-          <div className="pointer-events-none absolute inset-0 -z-10 opacity-10 blur-[100px] dark:opacity-20 bg-[radial-gradient(ellipse_50%_70%_at_50%_50%,var(--brand-glow),transparent)]" />
+          <div
+            className="animate-glow-pulse pointer-events-none absolute inset-0 -z-10 opacity-10 blur-[120px] dark:opacity-20"
+            style={{
+              background:
+                'radial-gradient(ellipse 50% 70% at 50% 50%, var(--brand-glow), transparent)',
+            }}
+          />
 
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          <h2 className="font-display text-3xl tracking-tight sm:text-4xl md:text-5xl">
             Ready to stand out?
           </h2>
-          <p className="mx-auto mt-3 max-w-md text-[15px] text-muted-foreground">
+          <p className="mx-auto mt-5 max-w-md text-base text-muted-foreground sm:text-lg">
             Join thousands of job seekers who tailor every application.
             Free to start, no credit card required.
           </p>
-          <div className="mt-8">
+          <div className="mt-10">
             <Link
               href="/auth"
-              className="group inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-brand px-6 text-[13px] font-medium text-brand-foreground shadow-md shadow-brand/20 transition-all hover:shadow-lg hover:shadow-brand/30 hover:opacity-90 active:translate-y-px"
+              className="group inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand px-8 text-sm font-medium text-brand-foreground shadow-lg shadow-brand/25 transition-all duration-300 hover:shadow-xl hover:shadow-brand/35 hover:brightness-110 active:translate-y-px"
             >
               Get Started Free
-              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
           </div>
         </div>
@@ -524,13 +620,13 @@ export default function LandingPage() {
       {/* ================================================================== */}
       {/*  FOOTER                                                              */}
       {/* ================================================================== */}
-      <footer className="border-t border-border/30">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-6 sm:px-6">
-          <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
+      <footer className="border-t border-border/20">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-8 sm:px-8">
+          <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
             <LogoMark className="h-4 w-4" />
             <span>&copy; {new Date().getFullYear()} ResumeForge</span>
           </div>
-          <div className="text-[12px] text-muted-foreground/50">
+          <div className="text-xs text-muted-foreground/50">
             All rights reserved.
           </div>
         </div>
