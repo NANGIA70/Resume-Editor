@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Product Experience
-current_phase: Phase 07.1 — Design Polish
-current_plan: 07.1-03
-status: unknown
-stopped_at: Phase 8 context gathered
-last_updated: "2026-03-19T04:01:34.600Z"
+current_phase: Phase 08 — Resume Management
+current_plan: 08-02
+status: in-progress
+stopped_at: Completed 08-01-PLAN.md
+last_updated: "2026-03-19T04:29:33.000Z"
 progress:
   total_phases: 7
   completed_phases: 2
-  total_plans: 10
-  completed_plans: 9
+  total_plans: 14
+  completed_plans: 10
 ---
 
 # Project State: ResumeForge
@@ -28,7 +28,7 @@ progress:
 | 6 | Auth & Database Foundation | Complete | 4/4 |
 | 7 | UI Shell & Theme System | Complete | 3/3 |
 | 07.1 | Design Polish | Complete | 3/3 |
-| 8 | Resume Management | Not started | 0/? |
+| 8 | Resume Management | In progress | 1/4 |
 | 9 | Application Tracker | Not started | 0/? |
 | 10 | Dashboard & Settings | Not started | 0/? |
 | 11 | Experience Bank Dedup & AI Enhancement | Not started | 0/? |
@@ -49,9 +49,11 @@ progress:
 - Plan 07.1-02: Landing page redesign -- Instrument Serif + DM Sans fonts, editorial aesthetic, staggered animations, atmospheric backgrounds
 - Plan 07.1-03: Editor sidebar fix -- flex-based sizing within SidebarInset, semantic error tokens
 
+- Plan 08-01: Resume CRUD backend — resumes table, resume-repository with userId-scoped CRUD, 6 API route handlers, DOCX extraction via mammoth, ALL_ACCEPT dropzone constant
+
 ## What Is Next
 
-- Phase 8: Resume Management (next phase in v2.0 roadmap)
+- Plan 08-02: Resume list page UI
 
 ## Decisions Made
 
@@ -75,6 +77,8 @@ progress:
 | Warm off-white light mode base (#f8f7f4) | 2026-03-19 | Premium feel, not cold white; Stripe-inspired |
 | h-full min-h-0 for editor page | 2026-03-19 | Inherits from SidebarInset flex context, no viewport assumptions |
 | flex-1 min-h-0 replaces calc(100vh-57px) | 2026-03-19 | Decouples editor height from header pixel height |
+| Hard-delete for resumes (not soft-delete) | 2026-03-19 | Resumes are user documents, not archivable reference data |
+| ResumeRow type colocated in repository | 2026-03-19 | Keeps type near DB operations, not a separate types file |
 
 ## Roadmap Evolution
 
@@ -102,6 +106,7 @@ progress:
 | 07.1-01 | 3min | 1 | 1 |
 | 07.1-02 | 8min | 1/2 | 3 |
 | 07.1-03 | 3min | 1 | 2 |
+| 08-01 | 6min | 2 | 15 |
 
 ## Blockers
 
@@ -109,8 +114,8 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Phase 8 context gathered
-- **Resume with:** Phase 8 (Resume Management)
+- **Stopped at:** Completed 08-01-PLAN.md
+- **Resume with:** 08-02-PLAN.md (Resume list page UI)
 
 ---
 *State initialized: 2026-03-09*

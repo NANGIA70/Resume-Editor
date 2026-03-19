@@ -51,14 +51,14 @@
 
 ### Resume Management
 
-- [ ] **RESM-01**: User can view all resumes as a card grid (Resume Bank)
-- [ ] **RESM-02**: User can create a new resume (upload or template)
-- [ ] **RESM-03**: User can duplicate, edit, or delete a resume from the card grid
+- [x] **RESM-01**: User can view all resumes as a card grid (Resume Bank)
+- [x] **RESM-02**: User can create a new resume (upload or template)
+- [x] **RESM-03**: User can duplicate, edit, or delete a resume from the card grid
 - [ ] **RESM-04**: User can switch between open resumes via tabs in the editor
 
 ### Input & Parsing
 
-- [ ] **INPT-04**: User can upload a Word document (.docx) and have it parsed into structured data
+- [x] **INPT-04**: User can upload a Word document (.docx) and have it parsed into structured data
 
 ### Application Tracking
 
