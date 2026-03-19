@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ResumeCard } from '@/components/resumes/resume-card';
+import { useEditorTabsStore } from '@/lib/store/editor-tabs-store';
 import { ResumeCardGrid } from '@/components/resumes/resume-card-grid';
 import { NewResumeDialog } from '@/components/resumes/new-resume-dialog';
 import type { ResumeRow } from '@/lib/db/resume-repository';
@@ -110,6 +111,8 @@ export default function ResumesPage() {
     setResumes((prev) =>
       prev.map((r) => (r.id === id ? { ...r, name: newName, updatedAt: new Date().toISOString() } : r))
     );
+    // Sync tab name if this resume is open in a tab
+    useEditorTabsStore.getState().updateTabName(id, newName);
 
     try {
       const res = await fetch(`/api/resumes/${id}`, {
