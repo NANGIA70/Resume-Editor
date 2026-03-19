@@ -1,0 +1,418 @@
+'use client';
+
+/**
+ * KanbanBoard component
+ *
+ * Main kanban board with drag-and-drop for the application tracker.
+ * Uses @dnd-kit's MultipleContainers pattern: single DndContext wrapping
+ * 6 SortableContext columns. Supports cross-column drag via onDragOver
+ * and within-column reorder via onDragEnd.
+ *
+ * Layout:
+ * - Desktop (md+): horizontal scroll with all 6 columns visible
+ * - Mobile (<md): tab bar at top, one column visible at a time
+ */
+
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import {
+  DndContext,
+  closestCorners,
+  DragOverlay,
+  PointerSensor,
+  KeyboardSensor,
+  useSensor,
+  useSensors,
+  type DragStartEvent,
+  type DragOverEvent,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import { arrayMove } from '@dnd-kit/sortable';
+import { useApplicationStore } from '@/lib/store/application-store';
+import { APPLICATION_STATUSES, type ApplicationStatus } from '@/lib/db/schema';
+import type { ApplicationRow } from '@/lib/db/application-repository';
+import { cn } from '@/lib/utils';
+import { KanbanColumn } from './kanban-column';
+import { ApplicationCard } from './application-card';
+import { EmptyBoardOverlay } from './empty-board-overlay';
+
+/**
+ * Column configuration with display names and accent colors.
+ */
+const COLUMN_CONFIG: {
+  id: ApplicationStatus;
+  name: string;
+  accentColor: string;
+}[] = [
+  { id: 'saved', name: 'Saved', accentColor: 'bg-blue-500' },
+  { id: 'applied', name: 'Applied', accentColor: 'bg-indigo-500' },
+  { id: 'phone_screen', name: 'Phone Screen', accentColor: 'bg-amber-500' },
+  { id: 'onsite', name: 'Onsite', accentColor: 'bg-purple-500' },
+  { id: 'offer', name: 'Offer', accentColor: 'bg-green-500' },
+  { id: 'rejected', name: 'Rejected', accentColor: 'bg-red-500' },
+];
+
+export function KanbanBoard() {
+  const {
+    applications,
+    loading,
+    fetchApplications,
+    moveApplication,
+    openDrawer,
+    deleteApplication,
+    getApplicationsByStatus,
+  } = useApplicationStore();
+
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [activeApplication, setActiveApplication] =
+    useState<ApplicationRow | null>(null);
+  const [activeTab, setActiveTab] = useState<ApplicationStatus>('saved');
+  const recentlyMovedToNewContainer = useRef(false);
+
+  // Sensors: distance threshold prevents accidental drags on click
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: { distance: 8 },
+    }),
+    useSensor(KeyboardSensor)
+  );
+
+  // Fetch applications on mount
+  useEffect(() => {
+    fetchApplications();
+  }, [fetchApplications]);
+
+  // Derive board state: grouped by status, sorted by sortOrder
+  const boardState = useMemo(
+    () => getApplicationsByStatus(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [applications]
+  );
+
+  // Build ID arrays per column for SortableContext
+  const columnItems = useMemo(() => {
+    const items: Record<string, string[]> = {};
+    for (const status of APPLICATION_STATUSES) {
+      items[status] = boardState[status].map((app) => app.id);
+    }
+    return items;
+  }, [boardState]);
+
+  /**
+   * Find which container (status column) holds a given item ID.
+   * If the ID itself is a container key, return it directly.
+   */
+  const findContainer = useCallback(
+    (id: string): ApplicationStatus | undefined => {
+      // Check if id is a column ID
+      if (APPLICATION_STATUSES.includes(id as ApplicationStatus)) {
+        return id as ApplicationStatus;
+      }
+      // Find which column contains this item
+      for (const status of APPLICATION_STATUSES) {
+        if (columnItems[status].includes(id)) {
+          return status;
+        }
+      }
+      return undefined;
+    },
+    [columnItems]
+  );
+
+  // --- Drag handlers ---
+
+  const handleDragStart = useCallback(
+    (event: DragStartEvent) => {
+      const { active } = event;
+      const id = active.id as string;
+      setActiveId(id);
+      const app = applications.find((a) => a.id === id) ?? null;
+      setActiveApplication(app);
+    },
+    [applications]
+  );
+
+  const handleDragOver = useCallback(
+    (event: DragOverEvent) => {
+      const { active, over } = event;
+      if (!over) return;
+
+      const activeContainer = findContainer(active.id as string);
+      const overContainer = findContainer(over.id as string);
+
+      if (!activeContainer || !overContainer || activeContainer === overContainer) {
+        return;
+      }
+
+      // Cross-container movement is handled optimistically via moveApplication
+      // in onDragEnd. onDragOver only tracks the intent.
+      recentlyMovedToNewContainer.current = true;
+      requestAnimationFrame(() => {
+        recentlyMovedToNewContainer.current = false;
+      });
+    },
+    [findContainer]
+  );
+
+  const handleDragEnd = useCallback(
+    (event: DragEndEvent) => {
+      const { active, over } = event;
+      setActiveId(null);
+      setActiveApplication(null);
+
+      if (!over) return;
+
+      const activeContainer = findContainer(active.id as string);
+      const overContainer = findContainer(over.id as string);
+
+      if (!activeContainer || !overContainer) return;
+
+      const activeItemId = active.id as string;
+
+      if (activeContainer === overContainer) {
+        // Reorder within same column
+        const items = columnItems[activeContainer];
+        const oldIndex = items.indexOf(activeItemId);
+        const newIndex = items.indexOf(over.id as string);
+
+        if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
+          const reordered = arrayMove(items, oldIndex, newIndex);
+          // Calculate new sortOrder based on neighbors
+          const apps = boardState[activeContainer];
+          const sortOrder = calculateSortOrder(reordered, activeItemId, apps);
+          moveApplication(activeItemId, activeContainer, sortOrder);
+        }
+      } else {
+        // Move to new column
+        const overItems = columnItems[overContainer];
+        const overIndex = overItems.indexOf(over.id as string);
+
+        // Insert at the over position, or at end if dropping on the column itself
+        const targetApps = boardState[overContainer];
+        let sortOrder: number;
+
+        if (overItems.length === 0) {
+          sortOrder = 0;
+        } else if (overIndex === -1 || over.id === overContainer) {
+          // Dropping on the column droppable itself -- place at end
+          const lastApp = targetApps[targetApps.length - 1];
+          sortOrder = lastApp ? lastApp.sortOrder + 1000 : 0;
+        } else {
+          sortOrder = calculateSortOrder(overItems, activeItemId, targetApps, overIndex);
+        }
+
+        moveApplication(activeItemId, overContainer, sortOrder);
+      }
+    },
+    [findContainer, columnItems, boardState, moveApplication]
+  );
+
+  const handleDragCancel = useCallback(() => {
+    setActiveId(null);
+    setActiveApplication(null);
+  }, []);
+
+  // --- Card action handlers ---
+
+  const handleCardClick = useCallback(
+    (id: string) => {
+      openDrawer(id);
+    },
+    [openDrawer]
+  );
+
+  const handleEdit = useCallback(
+    (id: string) => {
+      openDrawer(id);
+    },
+    [openDrawer]
+  );
+
+  const handleDelete = useCallback(
+    (id: string) => {
+      deleteApplication(id);
+    },
+    [deleteApplication]
+  );
+
+  const handleOpenResume = useCallback((resumeId: string) => {
+    window.open(`/editor/${resumeId}`, '_blank');
+  }, []);
+
+  const handleOpenJD = useCallback((_jdId: string) => {
+    // JD viewer not yet implemented -- placeholder for future plan
+  }, []);
+
+  const handleNewApplication = useCallback(() => {
+    // New application dialog will be wired in Plan 03
+  }, []);
+
+  // --- Empty state ---
+  const isEmpty = applications.length === 0 && !loading;
+
+  // --- Render helpers ---
+
+  const renderColumn = useCallback(
+    (col: (typeof COLUMN_CONFIG)[number]) => {
+      const apps = boardState[col.id];
+      return (
+        <KanbanColumn
+          key={col.id}
+          id={col.id}
+          name={col.name}
+          count={apps.length}
+          accentColor={col.accentColor}
+          items={columnItems[col.id]}
+        >
+          {apps.map((app) => (
+            <ApplicationCard
+              key={app.id}
+              application={app}
+              onCardClick={handleCardClick}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+              onOpenResume={handleOpenResume}
+              onOpenJD={handleOpenJD}
+            />
+          ))}
+        </KanbanColumn>
+      );
+    },
+    [
+      boardState,
+      columnItems,
+      handleCardClick,
+      handleEdit,
+      handleDelete,
+      handleOpenResume,
+      handleOpenJD,
+    ]
+  );
+
+  return (
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCorners}
+      onDragStart={handleDragStart}
+      onDragOver={handleDragOver}
+      onDragEnd={handleDragEnd}
+      onDragCancel={handleDragCancel}
+    >
+      <div className="relative flex flex-1 flex-col">
+        {/* Mobile tab bar -- hidden on md+ */}
+        <div className="flex border-b border-border md:hidden">
+          {COLUMN_CONFIG.map((col) => {
+            const isActive = col.id === activeTab;
+            const count = boardState[col.id].length;
+            return (
+              <button
+                key={col.id}
+                onClick={() => setActiveTab(col.id)}
+                className={cn(
+                  'relative flex-1 py-2.5 text-xs font-medium transition-colors',
+                  isActive
+                    ? 'border-b-2 border-primary bg-primary/5 text-primary'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                <span className="truncate">
+                  {col.name}
+                  {count > 0 && (
+                    <span className="ml-1 text-[10px] opacity-60">
+                      ({count})
+                    </span>
+                  )}
+                </span>
+                {/* Active accent dot */}
+                {isActive && (
+                  <span
+                    className={cn(
+                      'absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full',
+                      col.accentColor
+                    )}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Mobile single-column view -- hidden on md+ */}
+        <div className="flex-1 p-4 md:hidden">
+          {COLUMN_CONFIG.map((col) => (
+            <div
+              key={col.id}
+              className={col.id === activeTab ? 'block' : 'hidden'}
+            >
+              {renderColumn(col)}
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop horizontal scroll -- hidden below md */}
+        <div className="hidden flex-1 gap-4 overflow-x-auto p-4 md:flex">
+          {COLUMN_CONFIG.map((col) => renderColumn(col))}
+        </div>
+
+        {/* Empty board overlay */}
+        {isEmpty && (
+          <EmptyBoardOverlay onNewApplication={handleNewApplication} />
+        )}
+
+        {/* Drag overlay: the lifted card following the cursor */}
+        <DragOverlay>
+          {activeApplication ? (
+            <ApplicationCard
+              application={activeApplication}
+              isDragOverlay
+            />
+          ) : null}
+        </DragOverlay>
+      </div>
+    </DndContext>
+  );
+}
+
+/**
+ * Calculate sortOrder for an item at a given position within a column.
+ *
+ * Uses midpoint between neighbors for gap-based ordering.
+ * - First item: 0
+ * - Last item: previous + 1000
+ * - Between two items: midpoint
+ */
+function calculateSortOrder(
+  orderedIds: string[],
+  activeId: string,
+  apps: ApplicationRow[],
+  insertIndex?: number
+): number {
+  const appMap = new Map(apps.map((a) => [a.id, a]));
+  const idx = insertIndex ?? orderedIds.indexOf(activeId);
+
+  if (idx <= 0) {
+    // First position
+    const next = orderedIds.find((id) => id !== activeId);
+    const nextApp = next ? appMap.get(next) : undefined;
+    return nextApp ? Math.max(0, nextApp.sortOrder - 1000) : 0;
+  }
+
+  if (idx >= orderedIds.length - 1) {
+    // Last position
+    const prevId = orderedIds[orderedIds.length - (insertIndex !== undefined ? 1 : 2)];
+    const prevApp = prevId ? appMap.get(prevId) : undefined;
+    return prevApp ? prevApp.sortOrder + 1000 : 0;
+  }
+
+  // Between two items
+  const prevId = orderedIds[idx - 1] === activeId ? orderedIds[idx - 2] : orderedIds[idx - 1];
+  const nextId = orderedIds[idx + 1] === activeId ? orderedIds[idx + 2] : orderedIds[idx + 1];
+  const prevApp = prevId ? appMap.get(prevId) : undefined;
+  const nextApp = nextId ? appMap.get(nextId) : undefined;
+
+  if (prevApp && nextApp) {
+    return Math.floor((prevApp.sortOrder + nextApp.sortOrder) / 2);
+  }
+  if (prevApp) return prevApp.sortOrder + 1000;
+  if (nextApp) return Math.max(0, nextApp.sortOrder - 1000);
+  return 0;
+}

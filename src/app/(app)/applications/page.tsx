@@ -1,21 +1,33 @@
-import { Kanban } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
+/**
+ * Applications page
+ *
+ * Renders the kanban board for tracking job applications.
+ * Uses dynamic import with SSR disabled to avoid @dnd-kit hydration
+ * mismatch (DndContext generates auto-incrementing IDs that differ
+ * between server and client renders).
+ */
+
+import dynamic from 'next/dynamic';
+
+const KanbanBoard = dynamic(
+  () =>
+    import('@/components/applications/kanban-board').then((m) => ({
+      default: m.KanbanBoard,
+    })),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex flex-1 flex-col gap-4 p-4">
+        <div className="animate-pulse h-96 rounded-lg bg-muted" />
+      </div>
+    ),
+  }
+);
 
 export default function ApplicationsPage() {
   return (
-    <div className="flex flex-1 items-center justify-center p-8">
-      <Card className="max-w-md text-center">
-        <CardContent className="pt-8 pb-8">
-          <Kanban className="mx-auto h-12 w-12 text-muted-foreground/50" />
-          <h2 className="mt-4 text-xl font-semibold text-foreground">
-            Application Tracker
-          </h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Your application tracker is coming soon. Visualize your job search
-            pipeline from saved to offer.
-          </p>
-        </CardContent>
-      </Card>
+    <div className="flex flex-1 flex-col">
+      <KanbanBoard />
     </div>
   );
 }
