@@ -23,6 +23,7 @@
     "diff": "^8.0.3",
     "drizzle-orm": "^0.45.1",
     "escape-latex": "^1.2.0",
+    "fuzzball": "^2.2.3",
     "jszip": "^3.10.1",
     "lodash.debounce": "^4.0.8",
     "lodash.throttle": "^4.1.1",
