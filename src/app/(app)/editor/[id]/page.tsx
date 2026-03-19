@@ -10,14 +10,16 @@
  * in a client component (see 08-RESEARCH.md Pitfall 5).
  */
 
-import { use, useState, useEffect } from 'react';
+import { use, useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { BookOpen, FileText, ArrowLeft } from 'lucide-react';
 import { useResumeStore } from '@/lib/store/resume-store';
 import { useTailoringStore } from '@/lib/store/tailoring-store';
 import { useAutoSave } from '@/lib/hooks/use-auto-save';
+import { useEditorTabsStore } from '@/lib/store/editor-tabs-store';
 import { SaveIndicator } from '@/components/editor/save-indicator';
+import { EditorTabs } from '@/components/editor/editor-tabs';
 import { EditorLayout } from '@/components/editor/editor-layout';
 import { BankSeedDialog } from '@/components/bank/bank-seed-dialog';
 
@@ -40,7 +42,49 @@ export default function EditorPage({
   const [downloadError, setDownloadError] = useState<string | null>(null);
 
   // Hook up auto-save (watches store changes, debounces PUT to API)
-  const { status: saveStatus } = useAutoSave(id);
+  const { status: saveStatus, flush } = useAutoSave(id);
+
+  // Tab management
+  const openTab = useEditorTabsStore((s) => s.openTab);
+  const closeTab = useEditorTabsStore((s) => s.closeTab);
+  const setActiveTab = useEditorTabsStore((s) => s.setActiveTab);
+  const updateTabName = useEditorTabsStore((s) => s.updateTabName);
+
+  // Handle tab switch: flush current resume, navigate to new tab
+  const handleTabChange = useCallback(
+    async (tabId: string) => {
+      if (tabId === id) return; // Already on this tab
+      await flush(); // Save current resume before switching
+      setActiveTab(tabId);
+      router.push(`/editor/${tabId}`);
+    },
+    [id, flush, setActiveTab, router]
+  );
+
+  // Handle tab close: flush the closing resume, close tab, navigate
+  const handleTabClose = useCallback(
+    async (tabId: string) => {
+      // If closing the current tab, flush its data first
+      if (tabId === id) {
+        await flush();
+      }
+      closeTab(tabId);
+
+      // Navigate to the new active tab, or /resumes if none remain
+      const { activeTabId, tabs } = useEditorTabsStore.getState();
+      if (activeTabId && tabs.length > 0) {
+        if (tabId === id) {
+          // We closed our own tab, navigate to the new active
+          router.push(`/editor/${activeTabId}`);
+        }
+        // If we closed a different tab, stay where we are
+      } else {
+        // No tabs remain, go back to resumes list
+        router.push('/resumes');
+      }
+    },
+    [id, flush, closeTab, router]
+  );
 
   // Load resume from API on mount
   useEffect(() => {
@@ -71,7 +115,9 @@ export default function EditorPage({
 
         if (!cancelled) {
           setDocument(JSON.parse(resume.documentJson));
-          setResumeName(resume.name || 'Untitled Resume');
+          const name = resume.name || 'Untitled Resume';
+          setResumeName(name);
+          openTab(id, name);
           setLoading(false);
         }
       } catch {
@@ -87,7 +133,7 @@ export default function EditorPage({
     return () => {
       cancelled = true;
     };
-  }, [id, setDocument, router]);
+  }, [id, setDocument, router, openTab]);
 
   // Pick up pending tailoring from sessionStorage (set by /jd page)
   useEffect(() => {
@@ -178,6 +224,7 @@ export default function EditorPage({
     if (!trimmed || trimmed === resumeName) return;
 
     setResumeName(trimmed);
+    updateTabName(id, trimmed);
     try {
       await fetch(`/api/resumes/${id}`, {
         method: 'PUT',
@@ -332,6 +379,9 @@ export default function EditorPage({
           </div>
         </div>
       </header>
+
+      {/* Tab bar */}
+      <EditorTabs onTabChange={handleTabChange} onTabClose={handleTabClose} />
 
       {/* Split-pane editor */}
       <EditorLayout />

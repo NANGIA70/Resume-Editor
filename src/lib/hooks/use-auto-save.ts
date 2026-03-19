@@ -119,5 +119,14 @@ export function useAutoSave(resumeId: string) {
     return () => window.removeEventListener('beforeunload', handler);
   }, []);
 
-  return { status };
+  // Flush: cancel debounce timer and immediately save current state.
+  // Used by editor tabs to ensure data is saved before switching/closing tabs.
+  const flush = useCallback(async () => {
+    debouncedSave.cancel();
+    // Only flush if there was an initialization (i.e., we've loaded a document)
+    if (!initialized.current) return;
+    debouncedSave.flush();
+  }, [debouncedSave]);
+
+  return { status, flush };
 }

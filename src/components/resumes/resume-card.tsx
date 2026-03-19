@@ -9,8 +9,9 @@
  */
 
 import { useState, useRef, useEffect, useCallback } from 'react';
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { MoreHorizontal, Pencil, Copy, Trash2 } from 'lucide-react';
+import { useEditorTabsStore } from '@/lib/store/editor-tabs-store';
 import { Card, CardHeader, CardTitle, CardAction, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -86,11 +87,36 @@ function AtsScoreBadge({ score }: { score: number | null }) {
 }
 
 export function ResumeCard({ resume, onRename, onDuplicate, onDelete }: ResumeCardProps) {
+  const router = useRouter();
+  const openTab = useEditorTabsStore((s) => s.openTab);
   const [isRenaming, setIsRenaming] = useState(false);
   const [renameValue, setRenameValue] = useState(resume.name);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const renameInputRef = useRef<HTMLInputElement>(null);
+
+  /**
+   * Card click handler with Cmd+Click support for multi-tab editing.
+   * - Regular click: navigate to /editor/[id] (opens in current/only tab)
+   * - Cmd+Click (Mac) / Ctrl+Click (Windows): pre-register tab and navigate
+   * - Middle-click: same as Cmd+Click
+   */
+  const handleCardClick = useCallback(
+    (e: React.MouseEvent) => {
+      // Don't navigate if clicking on interactive elements (menu, rename input)
+      if ((e.target as HTMLElement).closest('[data-no-navigate]')) return;
+
+      const isModified = e.metaKey || e.ctrlKey || e.button === 1;
+
+      if (isModified) {
+        // Cmd+Click or middle-click: pre-register tab so it appears alongside existing tabs
+        openTab(resume.id, resume.name);
+      }
+      // Both paths navigate to the editor — the editor page's openTab handles the rest
+      router.push(`/editor/${resume.id}`);
+    },
+    [resume.id, resume.name, openTab, router]
+  );
 
   useEffect(() => {
     if (isRenaming && renameInputRef.current) {
@@ -130,12 +156,26 @@ export function ResumeCard({ resume, onRename, onDuplicate, onDelete }: ResumeCa
 
   return (
     <>
-      <Card className="group/resume-card relative transition-shadow hover:shadow-md hover:ring-foreground/20">
-        <Link
-          href={`/editor/${resume.id}`}
-          className="absolute inset-0 z-0 rounded-xl"
-          aria-label={`Open ${resume.name}`}
-        />
+      <Card
+        className="group/resume-card relative cursor-pointer transition-shadow hover:shadow-md hover:ring-foreground/20"
+        onClick={handleCardClick}
+        onMouseDown={(e) => {
+          // Middle-click: prevent default scroll behavior, handle as tab open
+          if (e.button === 1) {
+            e.preventDefault();
+            handleCardClick(e);
+          }
+        }}
+        role="button"
+        tabIndex={0}
+        aria-label={`Open ${resume.name}`}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            router.push(`/editor/${resume.id}`);
+          }
+        }}
+      >
 
         <CardHeader>
           <CardTitle>
@@ -147,7 +187,8 @@ export function ResumeCard({ resume, onRename, onDuplicate, onDelete }: ResumeCa
                 onBlur={handleRenameSubmit}
                 onKeyDown={handleRenameKeyDown}
                 className="relative z-10 h-7 text-sm font-medium"
-                onClick={(e) => e.preventDefault()}
+                data-no-navigate
+                onClick={(e) => e.stopPropagation()}
               />
             ) : (
               <span className="line-clamp-1 font-serif text-base font-medium text-foreground">
@@ -156,7 +197,7 @@ export function ResumeCard({ resume, onRename, onDuplicate, onDelete }: ResumeCa
             )}
           </CardTitle>
 
-          <CardAction>
+          <CardAction data-no-navigate>
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
