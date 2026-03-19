@@ -137,18 +137,35 @@ export function KanbanBoard() {
 
       // Sort by selected key
       const sortKey = columnSorts[status];
-      if (sortKey === 'recent') {
-        apps = [...apps].sort(
-          (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
-        );
-      } else if (sortKey === 'company') {
-        apps = [...apps].sort((a, b) =>
-          a.companyName.localeCompare(b.companyName)
-        );
-      } else if (sortKey === 'role') {
-        apps = [...apps].sort((a, b) =>
-          a.roleTitle.localeCompare(b.roleTitle)
-        );
+      apps = [...apps];
+      switch (sortKey) {
+        case 'recent':
+          apps.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+          break;
+        case 'created_newest':
+          apps.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+          break;
+        case 'created_oldest':
+          apps.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+          break;
+        case 'company_asc':
+          apps.sort((a, b) => a.companyName.localeCompare(b.companyName));
+          break;
+        case 'company_desc':
+          apps.sort((a, b) => b.companyName.localeCompare(a.companyName));
+          break;
+        case 'role_asc':
+          apps.sort((a, b) => a.roleTitle.localeCompare(b.roleTitle));
+          break;
+        case 'role_desc':
+          apps.sort((a, b) => b.roleTitle.localeCompare(a.roleTitle));
+          break;
+        case 'score_high':
+          apps.sort((a, b) => (b.matchScore ?? 0) - (a.matchScore ?? 0));
+          break;
+        case 'score_low':
+          apps.sort((a, b) => (a.matchScore ?? 0) - (b.matchScore ?? 0));
+          break;
       }
 
       result[status] = apps;
@@ -398,10 +415,10 @@ export function KanbanBoard() {
       onDragEnd={handleDragEnd}
       onDragCancel={handleDragCancel}
     >
-      <div className="relative flex flex-1 flex-col">
+      <div className="relative flex min-h-0 flex-1 flex-col">
         {/* Page-level "New Application" button */}
         {!isEmpty && (
-          <div className="flex items-center justify-end px-4 pt-3">
+          <div className="flex flex-shrink-0 items-center justify-end px-4 py-2">
             <Button size="sm" onClick={handleNewApplication}>
               <Plus className="mr-1 h-4 w-4" />
               New Application
@@ -461,7 +478,7 @@ export function KanbanBoard() {
         </div>
 
         {/* Desktop horizontal scroll -- hidden below md */}
-        <div className="hidden min-h-0 flex-1 gap-4 overflow-x-auto p-4 pb-3 md:flex">
+        <div className="hidden min-h-0 flex-1 gap-4 overflow-x-auto px-4 py-2 md:flex">
           {COLUMN_CONFIG.map((col) => renderColumn(col))}
         </div>
 

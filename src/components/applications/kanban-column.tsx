@@ -14,11 +14,29 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { Search, ArrowUpDown, X } from 'lucide-react';
+import { Search, ArrowUpDown, X, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import type { ApplicationStatus } from '@/lib/db/schema';
 
-export type ColumnSortKey = 'recent' | 'company' | 'role';
+export type ColumnSortKey = 'recent' | 'company_asc' | 'company_desc' | 'role_asc' | 'role_desc' | 'created_newest' | 'created_oldest' | 'score_high' | 'score_low';
+
+const SORT_OPTIONS: { key: ColumnSortKey; label: string }[] = [
+  { key: 'recent', label: 'Recently Updated' },
+  { key: 'created_newest', label: 'Date Created (Newest)' },
+  { key: 'created_oldest', label: 'Date Created (Oldest)' },
+  { key: 'company_asc', label: 'Company A → Z' },
+  { key: 'company_desc', label: 'Company Z → A' },
+  { key: 'role_asc', label: 'Role A → Z' },
+  { key: 'role_desc', label: 'Role Z → A' },
+  { key: 'score_high', label: 'Match Score (Highest)' },
+  { key: 'score_low', label: 'Match Score (Lowest)' },
+];
 
 interface KanbanColumnProps {
   id: ApplicationStatus;
@@ -32,14 +50,6 @@ interface KanbanColumnProps {
   sortKey: ColumnSortKey;
   onSortChange: (key: ColumnSortKey) => void;
 }
-
-const SORT_LABELS: Record<ColumnSortKey, string> = {
-  recent: 'Recent',
-  company: 'Company',
-  role: 'Role',
-};
-
-const SORT_CYCLE: ColumnSortKey[] = ['recent', 'company', 'role'];
 
 export function KanbanColumn({
   id,
@@ -55,11 +65,6 @@ export function KanbanColumn({
 }: KanbanColumnProps) {
   const { isOver, setNodeRef } = useDroppable({ id });
   const [showSearch, setShowSearch] = useState(false);
-
-  const cycleSort = () => {
-    const idx = SORT_CYCLE.indexOf(sortKey);
-    onSortChange(SORT_CYCLE[(idx + 1) % SORT_CYCLE.length]);
-  };
 
   return (
     <div
@@ -89,15 +94,35 @@ export function KanbanColumn({
           >
             <Search className="h-3.5 w-3.5" />
           </button>
-          <button
-            type="button"
-            onClick={cycleSort}
-            className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            aria-label={`Sort by ${SORT_LABELS[sortKey]}`}
-            title={`Sort: ${SORT_LABELS[sortKey]}`}
-          >
-            <ArrowUpDown className="h-3.5 w-3.5" />
-          </button>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <button
+                  type="button"
+                  className={cn(
+                    'rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
+                    sortKey !== 'recent' && 'bg-muted text-foreground'
+                  )}
+                  aria-label="Sort column"
+                  title="Sort"
+                />
+              }
+            >
+              <ArrowUpDown className="h-3.5 w-3.5" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" sideOffset={4}>
+              {SORT_OPTIONS.map((opt) => (
+                <DropdownMenuItem
+                  key={opt.key}
+                  onClick={() => onSortChange(opt.key)}
+                  className="flex items-center justify-between gap-4 text-xs"
+                >
+                  {opt.label}
+                  {sortKey === opt.key && <Check className="h-3 w-3 text-primary" />}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
