@@ -33,6 +33,7 @@ export function EditorLayout() {
         <ResizablePanelGroup
           orientation="horizontal"
           id="resume-editor-layout"
+          className="h-full"
         >
           <ResizablePanel defaultSize={55} minSize={30}>
             <EditorPanel />
