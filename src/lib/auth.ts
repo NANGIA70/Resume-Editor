@@ -30,6 +30,11 @@ export const auth = betterAuth({
     minPasswordLength: 8,
     autoSignIn: false, // Must verify email first
   },
+  user: {
+    changeEmail: {
+      enabled: true,
+    },
+  },
   emailVerification: {
     sendOnSignUp: true,
     autoSignInAfterVerification: true,

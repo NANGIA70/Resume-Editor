@@ -1,11 +1,14 @@
 /**
- * Anthropic SDK Client (Singleton)
+ * Anthropic SDK Client (Singleton + Per-User)
  *
  * Provides a cached Anthropic client instance for making Claude API calls.
- * Reads the API key from process.env.ANTHROPIC_API_KEY.
+ * - getAnthropicClient(): Uses process.env.ANTHROPIC_API_KEY (singleton)
+ * - getAnthropicClientForUser(userId): Prefers user's DB-stored key, falls back to env var
  */
 
 import Anthropic from '@anthropic-ai/sdk';
+import { settingsRepository } from '@/lib/db/settings-repository';
+import { decryptApiKey } from '@/lib/crypto/api-key-encryption';
 
 let cachedClient: Anthropic | null = null;
 
@@ -53,4 +56,36 @@ export function getAnthropicClient(): Anthropic {
  */
 export function resetAnthropicClient(): void {
   cachedClient = null;
+}
+
+/**
+ * Get an Anthropic client for a specific user.
+ *
+ * Checks if the user has a stored (encrypted) API key in the database.
+ * If yes: decrypts it and creates a NEW (non-cached) Anthropic instance.
+ * If no: falls back to the shared singleton (env var key).
+ *
+ * @param userId - The user ID to look up
+ * @returns Anthropic client instance (user-specific or shared singleton)
+ */
+export async function getAnthropicClientForUser(userId: string): Promise<Anthropic> {
+  const settings = await settingsRepository.getByUserId(userId);
+
+  if (settings?.encryptedApiKey) {
+    try {
+      const userApiKey = decryptApiKey(settings.encryptedApiKey);
+      return new Anthropic({
+        apiKey: userApiKey,
+        baseURL: 'https://api.anthropic.com',
+      });
+    } catch (err) {
+      console.error(
+        `[ai/client] Failed to decrypt API key for user ${userId}, falling back to env var:`,
+        err
+      );
+    }
+  }
+
+  // Fall back to the shared singleton using env var
+  return getAnthropicClient();
 }
