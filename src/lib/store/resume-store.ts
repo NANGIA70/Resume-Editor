@@ -243,7 +243,7 @@ export const useResumeStore = create<ResumeStore>()(
               ),
             });
 
-            // Patch rawLatex: insert empty \item after the last bullet of this entry
+            // Patch rawLatex: insert new bullet after the last bullet of this entry
             const rawLatex = (updatedDoc as unknown as Record<string, unknown>).rawLatex;
             if (typeof rawLatex === 'string') {
               const entry = state.document.sections
@@ -251,13 +251,16 @@ export const useResumeStore = create<ResumeStore>()(
                 .find((e) => e.id === entryId);
               const lastBullet = entry?.bullets.filter((b) => b.visible).slice(-1)[0];
               if (lastBullet?.text) {
-                // Find the last bullet's text in rawLatex and insert a new \item after that line
                 const escapedText = lastBullet.text.slice(0, 40).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                const regex = new RegExp(`(\\\\item[^\\n]*${escapedText}[^\\n]*)`, 'm');
+                // Match both \item and \resumeItem{...} formats
+                const regex = new RegExp(`([^\\n]*(?:\\\\item|\\\\resumeItem\\{)[^\\n]*${escapedText}[^\\n]*)`, 'm');
                 const match = regex.exec(rawLatex as string);
                 if (match) {
                   const insertPos = (match.index ?? 0) + match[0].length;
-                  const patched = (rawLatex as string).slice(0, insertPos) + '\n  \\item ' + (rawLatex as string).slice(insertPos);
+                  // Detect which format is used and insert matching format
+                  const usesResumeItem = /\\resumeItem\{/.test(rawLatex as string);
+                  const newItem = usesResumeItem ? '\n    \\resumeItem{ }' : '\n  \\item ';
+                  const patched = (rawLatex as string).slice(0, insertPos) + newItem + (rawLatex as string).slice(insertPos);
                   (updatedDoc as unknown as Record<string, string>).rawLatex = patched;
                 }
               }
@@ -295,12 +298,12 @@ export const useResumeStore = create<ResumeStore>()(
               ),
             });
 
-            // Patch rawLatex: remove the \item line containing this bullet's text
+            // Patch rawLatex: remove the bullet line containing this bullet's text
             const rawLatex = (updatedDoc as unknown as Record<string, unknown>).rawLatex;
             if (typeof rawLatex === 'string' && bulletText) {
               const escapedText = bulletText.slice(0, 40).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-              // Match the entire \item line containing this text
-              const regex = new RegExp(`[ \t]*\\\\item[^\\n]*${escapedText}[^\\n]*\\n?`, 'm');
+              // Match both \item and \resumeItem{...} formats
+              const regex = new RegExp(`[ \t]*(?:\\\\item|\\\\resumeItem\\{)[^\\n]*${escapedText}[^\\n]*\\n?`, 'm');
               const patched = (rawLatex as string).replace(regex, '');
               if (patched !== rawLatex) {
                 (updatedDoc as unknown as Record<string, string>).rawLatex = patched;
