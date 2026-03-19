@@ -70,7 +70,7 @@ export function KanbanColumn({
     <div
       ref={setNodeRef}
       className={cn(
-        'flex h-full w-72 flex-shrink-0 flex-col rounded-lg border-2 border-dashed border-border bg-muted/30 p-2 transition-colors',
+        'flex min-h-0 w-72 flex-shrink-0 flex-col rounded-lg border-2 border-dashed border-border bg-muted/30 p-2 transition-colors',
         isOver && 'border-solid border-primary/50 bg-primary/5'
       )}
     >
