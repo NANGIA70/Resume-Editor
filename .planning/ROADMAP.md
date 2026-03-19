@@ -119,9 +119,9 @@ Plans:
   4. Each application card displays company name, role title, match score badge, and last activity timestamp
 **Plans:** 3 plans
 Plans:
-- [ ] 07-01-PLAN.md — Theme infrastructure, route restructuring into (app)/(auth) groups
-- [ ] 07-02-PLAN.md — Landing page, sidebar navigation, empty-state pages (checkpoint)
-- [ ] 07-03-PLAN.md — Color token migration across 36 component files
+- [ ] 09-01-PLAN.md — DB schema, repository, API routes, Zustand store (backend foundation)
+- [ ] 09-02-PLAN.md — Kanban board UI with DnD columns, cards, drag feedback
+- [ ] 09-03-PLAN.md — CRUD dialogs, detail drawer, timeline, post-tailoring prompt (checkpoint)
 
 ### Phase 10: Dashboard & Settings
 **Goal**: Users have a central hub showing their job search progress at a glance and can configure all personal preferences
@@ -169,7 +169,7 @@ Plans:
 | 7. UI Shell & Theme System | v2.0 | 0/3 | Planned | - |
 | 07.1 Design Polish | 3/3 | Complete   | 2026-03-19 | - |
 | 8. Resume Management | 2/4 | In Progress|  | - |
-| 9. Application Tracker | v2.0 | 0/? | Not started | - |
+| 9. Application Tracker | v2.0 | 0/3 | Planned | - |
 | 10. Dashboard & Settings | v2.0 | 0/? | Not started | - |
 | 11. Experience Bank Dedup & AI Enhancement | v2.0 | 0/? | Not started | - |
 
@@ -275,4 +275,5 @@ Phase 11: Experience Bank Dedup & AI Enhancement
 *v2.0 roadmap added: 2026-03-16*
 *Phase 07.1 planned: 2026-03-18*
 *Phase 08 planned: 2026-03-18*
+*Phase 09 planned: 2026-03-19*
 *Derived from: REQUIREMENTS.md, research/SUMMARY.md*
