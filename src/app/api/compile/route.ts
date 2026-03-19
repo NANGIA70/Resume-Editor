@@ -68,14 +68,15 @@ export async function POST(request: Request) {
     const pdfBuffer = await compileLatex(texSource);
 
     // Sanitize filename: strip non-alphanumeric chars except underscores
-    const firstName = document.metadata.firstName.replace(/[^a-zA-Z0-9]/g, '');
-    const lastName = document.metadata.lastName.replace(/[^a-zA-Z0-9]/g, '');
+    const firstName = (document.metadata.firstName || 'Resume').replace(/[^a-zA-Z0-9]/g, '');
+    const lastName = (document.metadata.lastName || '').replace(/[^a-zA-Z0-9]/g, '');
+    const fileNameBase = [firstName, lastName].filter(Boolean).join('_');
 
     return new NextResponse(new Uint8Array(pdfBuffer), {
       status: 200,
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `attachment; filename="${firstName}_${lastName}_Resume.pdf"`,
+        'Content-Disposition': `attachment; filename="${fileNameBase}_Resume.pdf"`,
         'Content-Length': pdfBuffer.length.toString(),
       },
     });

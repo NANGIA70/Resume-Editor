@@ -46,14 +46,14 @@ export function DeleteResumeDialog({
         <DialogFooter>
           <Button
             variant="outline"
-            onClick={() => onOpenChange(false)}
+            onClick={(e) => { e.stopPropagation(); onOpenChange(false); }}
             disabled={loading}
           >
             Cancel
           </Button>
           <Button
             variant="destructive"
-            onClick={onConfirm}
+            onClick={(e) => { e.stopPropagation(); onConfirm(); }}
             disabled={loading}
           >
             {loading ? 'Deleting...' : 'Delete'}

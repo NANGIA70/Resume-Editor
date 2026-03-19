@@ -9,7 +9,7 @@
  * Returns null when no issues exist (no visual noise).
  */
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { ATSDetailPanel } from './ats-detail-panel';
 import type { ATSIssue, ATSSeverity } from '@/lib/analysis/analysis-types';
@@ -48,6 +48,19 @@ function getWorstSeverity(issues: ATSIssue[]): ATSSeverity {
 
 export function ATSIndicator({ sectionId, issues }: ATSIndicatorProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Close on click outside
+  useEffect(() => {
+    if (!isOpen) return;
+    function handleClickOutside(e: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setIsOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isOpen]);
 
   // No issues = no visual noise
   if (issues.length === 0) return null;
@@ -56,7 +69,7 @@ export function ATSIndicator({ sectionId, issues }: ATSIndicatorProps) {
   const issueCountLabel = issues.length === 1 ? '1 ATS issue' : `${issues.length} ATS issues`;
 
   return (
-    <div data-testid="ats-indicator" className="inline-flex flex-col">
+    <div ref={containerRef} data-testid="ats-indicator" className="relative inline-flex">
       <span
         role="button"
         tabIndex={0}
@@ -71,7 +84,11 @@ export function ATSIndicator({ sectionId, issues }: ATSIndicatorProps) {
           className={cn('inline-block h-2 w-2 rounded-full', SEVERITY_DOT_COLOR[worstSeverity])}
         />
       </span>
-      {isOpen && <ATSDetailPanel issues={issues} isOpen={isOpen} />}
+      {isOpen && (
+        <div className="absolute left-0 top-full z-50 w-72">
+          <ATSDetailPanel issues={issues} isOpen={isOpen} />
+        </div>
+      )}
     </div>
   );
 }

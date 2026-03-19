@@ -55,8 +55,8 @@ export const resumeSectionSchema = z.object({
 });
 
 export const resumeMetadataSchema = z.object({
-  firstName: z.string().min(1),
-  lastName: z.string().min(1),
+  firstName: z.string(),
+  lastName: z.string(),
   // Allow empty string for email (Claude returns "" when not found in resume)
   // but validate format when a non-empty value is provided
   email: z.string().refine(

@@ -147,7 +147,7 @@ export function ResumeCard({ resume, onRename, onDuplicate, onDelete }: ResumeCa
   const handleDeleteConfirm = async () => {
     setDeleteLoading(true);
     try {
-      onDelete(resume.id);
+      await Promise.resolve(onDelete(resume.id));
     } finally {
       setDeleteLoading(false);
       setDeleteOpen(false);
@@ -216,6 +216,7 @@ export function ResumeCard({ resume, onRename, onDuplicate, onDelete }: ResumeCa
                 <DropdownMenuItem
                   onClick={(e) => {
                     e.preventDefault();
+                    e.stopPropagation();
                     setIsRenaming(true);
                   }}
                 >
@@ -225,6 +226,7 @@ export function ResumeCard({ resume, onRename, onDuplicate, onDelete }: ResumeCa
                 <DropdownMenuItem
                   onClick={(e) => {
                     e.preventDefault();
+                    e.stopPropagation();
                     onDuplicate(resume.id);
                   }}
                 >
@@ -236,6 +238,7 @@ export function ResumeCard({ resume, onRename, onDuplicate, onDelete }: ResumeCa
                   variant="destructive"
                   onClick={(e) => {
                     e.preventDefault();
+                    e.stopPropagation();
                     setDeleteOpen(true);
                   }}
                 >

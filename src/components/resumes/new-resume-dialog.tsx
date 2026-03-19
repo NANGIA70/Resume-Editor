@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { ResumeDropzone, ALL_ACCEPT } from '@/components/upload/resume-dropzone';
+import { useResumeStore } from '@/lib/store/resume-store';
 import { templates } from '@/lib/latex/templates/index';
 import { sampleResume } from '@/lib/resume/fixtures';
 import type { ResumeRow } from '@/lib/db/resume-repository';
@@ -117,10 +118,19 @@ export function NewResumeDialog({ open, onOpenChange, onCreated }: NewResumeDial
   };
 
   const handleUploadComplete = () => {
-    // The ResumeDropzone pushes parsed data into Zustand store.
-    // We need to create a DB resume from that store data.
-    // For now, close dialog -- the dropzone handles the flow.
-    handleClose(false);
+    // The ResumeDropzone pushes parsed data into Zustand store via startReview().
+    // Read the parsed document from the store and create a DB record.
+    const parsedDoc = useResumeStore.getState().document;
+    const firstName = parsedDoc.metadata?.firstName || '';
+    const lastName = parsedDoc.metadata?.lastName || '';
+    const name = [firstName, lastName].filter(Boolean).join(' ');
+    const resumeName = name ? `${name}'s Resume` : 'Uploaded Resume';
+
+    createResume({
+      name: resumeName,
+      documentJson: JSON.stringify(parsedDoc),
+      templateId: parsedDoc.templateId || 'classic',
+    });
   };
 
   return (

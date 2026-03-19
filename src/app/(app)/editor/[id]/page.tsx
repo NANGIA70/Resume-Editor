@@ -325,10 +325,10 @@ export default function EditorPage({
       {/* Header */}
       <header className="flex-shrink-0 border-b border-border bg-card">
         <div className="flex items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/resumes"
-              className="text-muted-foreground hover:text-foreground transition-colors"
+              className="shrink-0 text-muted-foreground hover:text-foreground transition-colors"
               title="Back to Resumes"
             >
               <ArrowLeft className="h-5 w-5" />
@@ -343,7 +343,7 @@ export default function EditorPage({
                   (e.target as HTMLInputElement).blur();
                 }
               }}
-              className="bg-transparent text-xl font-bold text-foreground border-none outline-none focus:ring-0 min-w-0 max-w-[300px]"
+              className="bg-transparent text-xl font-bold text-foreground border-none outline-none focus:ring-0 min-w-[120px] max-w-[50vw]"
               aria-label="Resume name"
             />
             <SaveIndicator status={saveStatus} />
