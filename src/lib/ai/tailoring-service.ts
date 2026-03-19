@@ -54,7 +54,7 @@ const JSON_SCHEMAS: Record<IntensityLevel, typeof tailorKeywordJsonSchema> = {
  * @throws Error if the Claude API call fails entirely
  */
 export async function tailorResume(request: TailoringRequest): Promise<TailoringResult> {
-  const { document, jdAnalysis, jdContent, intensity, bankEntries = [] } = request;
+  const { document, jdAnalysis, jdContent, intensity, bankEntries = [], deepAnalysisContext } = request;
 
   try {
     const client = getAnthropicClient();
@@ -64,6 +64,11 @@ export async function tailorResume(request: TailoringRequest): Promise<Tailoring
 
     // Build user message with data-first ordering
     const userMessageParts: string[] = [];
+
+    // 0. Deep analysis context (if provided from multi-persona pipeline)
+    if (deepAnalysisContext) {
+      userMessageParts.push(`## Deep Analysis Context\n\n${deepAnalysisContext}`);
+    }
 
     // 1. JD content
     userMessageParts.push(`## Job Description\n\n${jdContent}`);

@@ -75,6 +75,7 @@ const tailorRequestSchema = z.object({
   jdContent: z.string().min(1, 'Job description content is required'),
   intensity: z.enum(['keyword', 'minor', 'balanced', 'restart']),
   bankEntries: z.array(bankEntrySchema).optional(),
+  deepAnalysisContext: z.string().optional(),
 });
 
 /**
@@ -108,12 +109,14 @@ export async function POST(request: Request) {
       jdContent: parsed.data.jdContent,
       intensity: parsed.data.intensity,
       bankEntries: parsed.data.bankEntries,
+      deepAnalysisContext: parsed.data.deepAnalysisContext,
     };
 
     console.log(
       `[tailor-api] POST /api/tailor: intensity=${parsed.data.intensity}, ` +
       `sections=${parsed.data.document.sections.length}, ` +
-      `bankEntries=${parsed.data.bankEntries?.length ?? 0}`
+      `bankEntries=${parsed.data.bankEntries?.length ?? 0}, ` +
+      `deepAnalysis=${!!parsed.data.deepAnalysisContext}`
     );
 
     const result = await tailorResume(tailoringRequest);

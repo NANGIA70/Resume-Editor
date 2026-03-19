@@ -89,6 +89,8 @@ export interface TailoringRequest {
   intensity: IntensityLevel;
   /** Optional experience bank entries for swap suggestions */
   bankEntries?: ExperienceBankEntry[];
+  /** Optional deep analysis synthesis context to enrich tailoring */
+  deepAnalysisContext?: string;
 }
 
 /**

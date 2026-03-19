@@ -29,6 +29,7 @@ import {
   revertSuggestion,
 } from '@/lib/ai/suggestion-applier';
 import { useResumeStore } from '@/lib/store/resume-store';
+import type { DeepAnalysisResult } from '@/lib/ai/deep-analysis-service';
 
 // --- Types ---
 
@@ -46,6 +47,15 @@ function findSuggestionByKey(
   key: string
 ): BulletSuggestion | undefined {
   return suggestions.find((s) => suggestionKey(s) === key);
+}
+
+/** Deep analysis progress tracker for each persona step */
+export interface DeepAnalysisProgress {
+  recruiter: boolean;
+  hiringManager: boolean;
+  domainExpert: boolean;
+  ats: boolean;
+  synthesis: boolean;
 }
 
 export interface TailoringStoreState {
@@ -72,6 +82,12 @@ export interface TailoringStoreState {
 
   // Original rawLatex captured before any suggestions are applied (for LaTeX diff)
   originalRawLatex: string | null;
+
+  // Deep analysis state
+  deepAnalysisEnabled: boolean;
+  deepAnalysisResult: DeepAnalysisResult | null;
+  isRunningDeepAnalysis: boolean;
+  deepAnalysisProgress: DeepAnalysisProgress;
 }
 
 export interface TailoringStoreActions {
@@ -103,11 +119,25 @@ export interface TailoringStoreActions {
   toggleLatexDiff: () => void;
   setOriginalRawLatex: (latex: string | null) => void;
 
+  // Deep analysis
+  setDeepAnalysisEnabled: (enabled: boolean) => void;
+  setDeepAnalysisResult: (result: DeepAnalysisResult) => void;
+  setIsRunningDeepAnalysis: (v: boolean) => void;
+  setDeepAnalysisProgress: (step: keyof DeepAnalysisProgress, done: boolean) => void;
+
   // Reset
   clearTailoring: () => void;
 }
 
 type TailoringStore = TailoringStoreState & TailoringStoreActions;
+
+const initialDeepAnalysisProgress: DeepAnalysisProgress = {
+  recruiter: false,
+  hiringManager: false,
+  domainExpert: false,
+  ats: false,
+  synthesis: false,
+};
 
 const initialState: TailoringStoreState = {
   currentJd: null,
@@ -122,6 +152,10 @@ const initialState: TailoringStoreState = {
   tailoringError: null,
   showLatexDiff: false,
   originalRawLatex: null,
+  deepAnalysisEnabled: false,
+  deepAnalysisResult: null,
+  isRunningDeepAnalysis: false,
+  deepAnalysisProgress: { ...initialDeepAnalysisProgress },
 };
 
 export const useTailoringStore = create<TailoringStore>()((set, get) => ({
@@ -278,6 +312,22 @@ export const useTailoringStore = create<TailoringStore>()((set, get) => ({
   toggleLatexDiff: () => set((state) => ({ showLatexDiff: !state.showLatexDiff })),
 
   setOriginalRawLatex: (latex) => set({ originalRawLatex: latex }),
+
+  // --- Deep Analysis ---
+
+  setDeepAnalysisEnabled: (enabled) => set({ deepAnalysisEnabled: enabled }),
+
+  setDeepAnalysisResult: (result) => set({ deepAnalysisResult: result }),
+
+  setIsRunningDeepAnalysis: (v) => set({ isRunningDeepAnalysis: v }),
+
+  setDeepAnalysisProgress: (step, done) =>
+    set((state) => ({
+      deepAnalysisProgress: {
+        ...state.deepAnalysisProgress,
+        [step]: done,
+      },
+    })),
 
   // --- Reset ---
 
