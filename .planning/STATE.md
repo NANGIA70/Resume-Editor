@@ -2,24 +2,24 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Product Experience
-current_phase: Phase 08 — Resume Management
-current_plan: 08-04
-status: unknown
-stopped_at: Phase 9 context gathered
-last_updated: "2026-03-19T17:37:31.101Z"
+current_phase: Phase 09 — Application Tracker
+current_plan: 09-02
+status: in-progress
+stopped_at: Completed 09-01-PLAN.md
+last_updated: "2026-03-19T18:12:27Z"
 progress:
   total_phases: 8
   completed_phases: 4
-  total_plans: 15
-  completed_plans: 14
+  total_plans: 16
+  completed_plans: 15
 ---
 
 # Project State: ResumeForge
 
 **Last updated:** 2026-03-19
-**Current phase:** Phase 08 — Resume Management
-**Current plan:** 08-04
-**Overall status:** Phase 08 in progress (3/4 plans)
+**Current phase:** Phase 09 — Application Tracker
+**Current plan:** 09-02
+**Overall status:** Phase 09 in progress (1/? plans)
 
 ## Phase Status
 
@@ -29,7 +29,7 @@ progress:
 | 7 | UI Shell & Theme System | Complete | 3/3 |
 | 07.1 | Design Polish | Complete | 3/3 |
 | 8 | Resume Management | In progress | 3/4 |
-| 9 | Application Tracker | Not started | 0/? |
+| 9 | Application Tracker | In progress | 1/? |
 | 10 | Dashboard & Settings | Not started | 0/? |
 | 11 | Experience Bank Dedup & AI Enhancement | Not started | 0/? |
 
@@ -54,9 +54,11 @@ progress:
 
 - Plan 08-03: Editor DB integration -- useAutoSave hook with 2s debounce, SaveIndicator, /editor/[id] dynamic route, Zustand store migration from localStorage to in-memory
 
+- Plan 09-01: Application tracker backend -- applications/applicationEvents tables, repository with CRUD + status transitions + timeline, 4 API route files, Zustand board store
+
 ## What Is Next
 
-- Plan 08-04: Editor tabs
+- Plan 09-02: Kanban board UI
 
 ## Decisions Made
 
@@ -92,6 +94,9 @@ progress:
 - [Phase 07.2]: Zustand subscribe for structural change detection instead of modifying form components
 - [Phase 07.2]: Claude Sonnet for LaTeX patching instead of regex
 - [Phase 07.2]: Compile route simplified to no AI calls for fast compilation
+| z.input for CreateApplicationInput | 2026-03-19 | status has default, z.infer gives output type where it's always present |
+| Hard-delete applications with manual event cascade | 2026-03-19 | SQLite FK cascade not reliable; explicit delete in repository |
+| Separate occurredAt (editable) + createdAt (immutable) on events | 2026-03-19 | Users can adjust dates; system audit trail preserved |
 
 ## Roadmap Evolution
 
@@ -123,6 +128,7 @@ progress:
 | 08-02 | 4min | 2 | 5 |
 | 08-03 | 5min | 2 | 8 |
 | Phase 07.2 P01 | 5min | 2 tasks | 6 files |
+| 09-01 | 5min | 2 | 10 |
 
 ## Blockers
 
@@ -130,8 +136,8 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Phase 9 context gathered
-- **Resume with:** 08-04-PLAN.md (Editor tabs)
+- **Stopped at:** Completed 09-01-PLAN.md
+- **Resume with:** 09-02-PLAN.md (Kanban board UI)
 
 ---
 *State initialized: 2026-03-09*

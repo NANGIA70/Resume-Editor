@@ -62,10 +62,10 @@
 
 ### Application Tracking
 
-- [ ] **APPL-01**: User can create an application linked to a resume and JD
-- [ ] **APPL-02**: User can view applications as a kanban board (Saved/Applied/Phone Screen/Onsite/Offer/Rejected)
-- [ ] **APPL-03**: User can drag applications between kanban columns to update status
-- [ ] **APPL-04**: Application cards display company, role, match score badge, and last activity
+- [x] **APPL-01**: User can create an application linked to a resume and JD
+- [x] **APPL-02**: User can view applications as a kanban board (Saved/Applied/Phone Screen/Onsite/Offer/Rejected)
+- [x] **APPL-03**: User can drag applications between kanban columns to update status
+- [x] **APPL-04**: Application cards display company, role, match score badge, and last activity
 
 ### Dashboard
 
