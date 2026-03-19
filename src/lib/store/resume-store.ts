@@ -90,6 +90,7 @@ const sectionTitleDefaults: Record<ResumeSectionType, string> = {
 };
 
 function touchUpdatedAt(doc: ResumeDocument): ResumeDocument {
+  // IMPORTANT: spread preserves rawLatex — never strip it
   return { ...doc, updatedAt: new Date().toISOString() };
 }
 
