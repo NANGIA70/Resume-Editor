@@ -15,6 +15,13 @@
       "when": 1773894289171,
       "tag": "0001_illegal_corsair",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1773943694337,
+      "tag": "0002_tan_wolfpack",
+      "breakpoints": true
     }
   ]
 }

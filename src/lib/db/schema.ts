@@ -120,6 +120,49 @@ export const resumes = sqliteTable('resumes', {
 });
 
 // ---------------------------------------------------------------------------
+// Application statuses
+// ---------------------------------------------------------------------------
+
+export const APPLICATION_STATUSES = [
+  'saved',
+  'applied',
+  'phone_screen',
+  'onsite',
+  'offer',
+  'rejected',
+] as const;
+
+export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
+
+// ---------------------------------------------------------------------------
+// Applications
+// ---------------------------------------------------------------------------
+
+export const applications = sqliteTable('applications', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull(),
+  companyName: text('company_name').notNull(),
+  roleTitle: text('role_title').notNull(),
+  status: text('status').notNull().default('saved'),
+  resumeId: text('resume_id'),
+  jdId: text('jd_id'),
+  matchScore: integer('match_score'),
+  notes: text('notes'),
+  sortOrder: integer('sort_order').notNull().default(0),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const applicationEvents = sqliteTable('application_events', {
+  id: text('id').primaryKey(),
+  applicationId: text('application_id').notNull(),
+  fromStatus: text('from_status'),
+  toStatus: text('to_status').notNull(),
+  occurredAt: text('occurred_at').notNull(),
+  createdAt: text('created_at').notNull(),
+});
+
+// ---------------------------------------------------------------------------
 // User settings
 // ---------------------------------------------------------------------------
 
