@@ -16,8 +16,8 @@
 
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import Anthropic from '@anthropic-ai/sdk';
 import { requireAuth } from '@/lib/auth-helpers';
+import { getAnthropicClient } from '@/lib/ai/client';
 import { resumeDocumentSchema } from '@/lib/resume/schema';
 import { generateLatex, templates } from '@/lib/latex/templates/index';
 import { compileLatex } from '@/lib/latex/compiler';
@@ -29,11 +29,10 @@ const MAX_CLAUDE_RETRIES = 2;
  */
 async function askClaudeToFixLatex(
   texSource: string,
-  compilationError: string,
-  apiKey: string
+  compilationError: string
 ): Promise<string | null> {
   try {
-    const client = new Anthropic({ apiKey });
+    const client = getAnthropicClient();
 
     const response = await client.messages.create({
       model: 'claude-sonnet-4-20250514',
@@ -132,11 +131,10 @@ export async function POST(request: Request) {
   }
 
   // Attempts 2-3: Ask Claude to fix the LaTeX (max 2 retries)
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (apiKey) {
+  try {
     for (let retry = 1; retry <= MAX_CLAUDE_RETRIES; retry++) {
       console.log(`[compile] Claude fix attempt ${retry}/${MAX_CLAUDE_RETRIES}...`);
-      const fixedLatex = await askClaudeToFixLatex(texSource, lastError, apiKey);
+      const fixedLatex = await askClaudeToFixLatex(texSource, lastError);
 
       if (!fixedLatex) {
         console.warn(`[compile] Claude returned no fix on attempt ${retry}`);
@@ -154,8 +152,8 @@ export async function POST(request: Request) {
         console.warn(`[compile] Claude fix attempt ${retry} still failed: ${sanitizeError(lastError)}`);
       }
     }
-  } else {
-    console.warn('[compile] No ANTHROPIC_API_KEY — skipping Claude fix attempts');
+  } catch (clientErr) {
+    console.warn('[compile] Claude client unavailable:', clientErr instanceof Error ? clientErr.message : clientErr);
   }
 
   // Last resort: template rendering (only if rawLatex was the problem)
