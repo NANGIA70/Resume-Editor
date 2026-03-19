@@ -90,10 +90,7 @@ const sectionTitleDefaults: Record<ResumeSectionType, string> = {
 };
 
 function touchUpdatedAt(doc: ResumeDocument): ResumeDocument {
-  // Clear rawLatex when structured data is edited — the template renderer
-  // should use the structured data as source of truth, not stale rawLatex
-  const { rawLatex: _discard, ...rest } = doc as ResumeDocument & { rawLatex?: string };
-  return { ...rest, updatedAt: new Date().toISOString() } as ResumeDocument;
+  return { ...doc, updatedAt: new Date().toISOString() };
 }
 
 export const useResumeStore = create<ResumeStore>()(
@@ -218,8 +215,8 @@ export const useResumeStore = create<ResumeStore>()(
           })),
 
         addBullet: (sectionId, entryId) =>
-          set((state) => ({
-            document: touchUpdatedAt({
+          set((state) => {
+            const updatedDoc = touchUpdatedAt({
               ...state.document,
               sections: state.document.sections.map((sec) =>
                 sec.id === sectionId
@@ -243,12 +240,40 @@ export const useResumeStore = create<ResumeStore>()(
                     }
                   : sec
               ),
-            }),
-          })),
+            });
+
+            // Patch rawLatex: insert empty \item after the last bullet of this entry
+            const rawLatex = (updatedDoc as unknown as Record<string, unknown>).rawLatex;
+            if (typeof rawLatex === 'string') {
+              const entry = state.document.sections
+                .find((s) => s.id === sectionId)?.entries
+                .find((e) => e.id === entryId);
+              const lastBullet = entry?.bullets.filter((b) => b.visible).slice(-1)[0];
+              if (lastBullet?.text) {
+                // Find the last bullet's text in rawLatex and insert a new \item after that line
+                const escapedText = lastBullet.text.slice(0, 40).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const regex = new RegExp(`(\\\\item[^\\n]*${escapedText}[^\\n]*)`, 'm');
+                const match = regex.exec(rawLatex as string);
+                if (match) {
+                  const insertPos = (match.index ?? 0) + match[0].length;
+                  const patched = (rawLatex as string).slice(0, insertPos) + '\n  \\item ' + (rawLatex as string).slice(insertPos);
+                  (updatedDoc as unknown as Record<string, string>).rawLatex = patched;
+                }
+              }
+            }
+
+            return { document: updatedDoc };
+          }),
 
         removeBullet: (sectionId, entryId, bulletId) =>
-          set((state) => ({
-            document: touchUpdatedAt({
+          set((state) => {
+            // Find the bullet text before removing (for rawLatex patching)
+            const bulletText = state.document.sections
+              .find((s) => s.id === sectionId)?.entries
+              .find((e) => e.id === entryId)?.bullets
+              .find((b) => b.id === bulletId)?.text;
+
+            const updatedDoc = touchUpdatedAt({
               ...state.document,
               sections: state.document.sections.map((sec) =>
                 sec.id === sectionId
@@ -267,8 +292,22 @@ export const useResumeStore = create<ResumeStore>()(
                     }
                   : sec
               ),
-            }),
-          })),
+            });
+
+            // Patch rawLatex: remove the \item line containing this bullet's text
+            const rawLatex = (updatedDoc as unknown as Record<string, unknown>).rawLatex;
+            if (typeof rawLatex === 'string' && bulletText) {
+              const escapedText = bulletText.slice(0, 40).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+              // Match the entire \item line containing this text
+              const regex = new RegExp(`[ \t]*\\\\item[^\\n]*${escapedText}[^\\n]*\\n?`, 'm');
+              const patched = (rawLatex as string).replace(regex, '');
+              if (patched !== rawLatex) {
+                (updatedDoc as unknown as Record<string, string>).rawLatex = patched;
+              }
+            }
+
+            return { document: updatedDoc };
+          }),
 
         updateBullet: (sectionId, entryId, bulletId, text) =>
           set((state) => {
