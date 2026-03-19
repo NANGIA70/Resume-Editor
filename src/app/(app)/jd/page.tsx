@@ -15,17 +15,23 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight, Sparkles, FileText } from 'lucide-react';
+import { useSession } from '@/lib/auth-client';
 import { Button } from '@/components/ui/button';
 import { JDInputForm } from '@/components/jd/jd-input-form';
 import { KeywordTagEditor } from '@/components/jd/keyword-tag-editor';
 import { IntensitySelector } from '@/components/jd/intensity-selector';
+import { DeepAnalysisToggle } from '@/components/jd/deep-analysis-toggle';
 import { SavedJDList } from '@/components/jd/saved-jd-list';
+import { CoverLetterDialog } from '@/components/jd/cover-letter-dialog';
+import { CoverLetterPreview } from '@/components/jd/cover-letter-preview';
 import { useLoadJds, useDeleteJd } from '@/hooks/use-jd-api';
 import type { JobDescription, IntensityLevel } from '@/types/job-description';
+import type { CoverLetterResult } from '@/lib/ai/cover-letter-service';
 
 export default function JDPage() {
   const router = useRouter();
+  const { data: session } = useSession();
   const { jds, isLoading, refresh } = useLoadJds();
   const { deleteJd, isDeleting } = useDeleteJd();
 
@@ -33,6 +39,14 @@ export default function JDPage() {
   const [currentJd, setCurrentJd] = useState<JobDescription | null>(null);
   const [keywords, setKeywords] = useState<string[]>([]);
   const [intensity, setIntensity] = useState<IntensityLevel>('keyword');
+  const [deepAnalysis, setDeepAnalysis] = useState(false);
+
+  // Cover letter state
+  const [showCoverLetterDialog, setShowCoverLetterDialog] = useState(false);
+  const [coverLetterResult, setCoverLetterResult] = useState<CoverLetterResult | null>(null);
+  const [clCompanyName, setClCompanyName] = useState('');
+  const [clRecipientName, setClRecipientName] = useState('Hiring Manager');
+  const [clUserPhone, setClUserPhone] = useState('');
 
   // Form initial values (set when loading a saved JD)
   const [formKey, setFormKey] = useState(0);
@@ -151,6 +165,7 @@ export default function JDPage() {
       keywords,
       intensity,
       analysis: currentJd.analysis,
+      deepAnalysis,
     };
     sessionStorage.setItem(
       'pendingTailoring',
@@ -158,7 +173,7 @@ export default function JDPage() {
     );
 
     router.push('/editor');
-  }, [currentJd, keywords, intensity, router]);
+  }, [currentJd, keywords, intensity, deepAnalysis, router]);
 
   const isReadyToTailor = currentJd !== null && currentJd.analysis !== null;
 
@@ -209,6 +224,16 @@ export default function JDPage() {
               </section>
             )}
 
+            {/* Deep Analysis Toggle (shown after analysis) */}
+            {currentJd && currentJd.analysis && (
+              <section>
+                <DeepAnalysisToggle
+                  enabled={deepAnalysis}
+                  onChange={setDeepAnalysis}
+                />
+              </section>
+            )}
+
             {/* Intensity Selector (shown after analysis) */}
             {currentJd && currentJd.analysis && (
               <section>
@@ -225,9 +250,19 @@ export default function JDPage() {
               </section>
             )}
 
-            {/* Start Tailoring */}
+            {/* Action Buttons */}
             {isReadyToTailor && (
-              <div className="flex justify-end pt-2">
+              <div className="flex items-center justify-end gap-3 pt-2">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="gap-2"
+                  onClick={() => setShowCoverLetterDialog(true)}
+                  data-testid="generate-cover-letter-btn"
+                >
+                  <FileText className="h-4 w-4" />
+                  Generate Cover Letter
+                </Button>
                 <Button
                   onClick={handleStartTailoring}
                   size="lg"
@@ -260,6 +295,33 @@ export default function JDPage() {
           </div>
         </div>
       </main>
+
+      {/* Cover Letter Dialog */}
+      {currentJd && (
+        <CoverLetterDialog
+          open={showCoverLetterDialog}
+          onOpenChange={setShowCoverLetterDialog}
+          jd={currentJd}
+          onGenerated={(result) => {
+            setCoverLetterResult(result);
+            // Track the values used during generation for preview rebuild
+            setClCompanyName(currentJd.companyName ?? '');
+          }}
+        />
+      )}
+
+      {/* Cover Letter Preview (full-screen overlay) */}
+      {coverLetterResult && (
+        <CoverLetterPreview
+          result={coverLetterResult}
+          userName={session?.user?.name ?? 'Applicant'}
+          userEmail={session?.user?.email ?? ''}
+          userPhone={clUserPhone}
+          companyName={clCompanyName || currentJd?.companyName || ''}
+          recipientName={clRecipientName}
+          onClose={() => setCoverLetterResult(null)}
+        />
+      )}
     </div>
   );
 }
