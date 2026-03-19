@@ -672,23 +672,24 @@ export default function LandingPage() {
             with the right keywords, quantified impact, and a higher ATS score.
           </p>
 
-          {/* Hero CTAs */}
+          {/* Hero CTA */}
           <div
-            className="animate-fade-in-up mt-12 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4"
+            className="animate-fade-in-up mt-12 flex flex-col items-center gap-4"
             style={{ animationDelay: '0.35s' }}
           >
             <Link
               href="/auth"
-              className="group inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand px-7 text-sm font-medium text-brand-foreground shadow-lg shadow-brand/25 transition-all duration-300 hover:shadow-xl hover:shadow-brand/35 hover:brightness-110 active:translate-y-px"
+              className="group inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand px-8 text-sm font-semibold text-brand-foreground shadow-lg shadow-brand/25 transition-all duration-300 hover:shadow-xl hover:shadow-brand/35 hover:brightness-110 active:translate-y-px"
             >
               Start Tailoring for Free
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
             <a
               href="#how-it-works"
-              className="inline-flex h-12 items-center justify-center rounded-xl border border-border bg-card/80 px-7 text-sm font-medium text-foreground/80 transition-all duration-300 hover:border-brand/30 hover:bg-accent dark:border-input dark:bg-input/20 dark:hover:bg-input/40"
+              className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              See How It Works
+              See how it works
+              <ArrowRight className="h-3 w-3" />
             </a>
           </div>
 
@@ -820,17 +821,13 @@ export default function LandingPage() {
                 className="reveal-on-scroll relative text-center sm:text-left"
                 style={{ transitionDelay: `${0.12 * i}s` }}
               >
-                {/* Connector between steps (desktop only) */}
+                {/* Connector dashes between steps (desktop only) */}
                 {i < 2 && (
-                  <div
-                    className="pointer-events-none absolute top-6 hidden h-px sm:block"
-                    style={{
-                      left: 'calc(100% - 1rem)',
-                      width: 'calc(var(--spacing) * 8)',
-                      background: 'linear-gradient(to right, var(--brand) 30%, transparent)',
-                      opacity: 0.2,
-                    }}
-                  />
+                  <div className="pointer-events-none absolute top-6 hidden sm:flex items-center gap-1.5" style={{ left: 'calc(100% + 0.75rem)', width: 'calc(100% / 3 - 3rem)' }}>
+                    {Array.from({ length: 4 }).map((_, d) => (
+                      <div key={d} className="h-[2px] flex-1 rounded-full bg-brand/30" />
+                    ))}
+                  </div>
                 )}
 
                 {/* Step icon + number */}
