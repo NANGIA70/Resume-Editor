@@ -3,9 +3,9 @@ import { AppSidebar } from '@/components/app-sidebar';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <SidebarProvider>
+    <SidebarProvider className="!h-svh !min-h-0 overflow-hidden">
       <AppSidebar />
-      <SidebarInset>
+      <SidebarInset className="min-h-0 overflow-hidden">
         {children}
       </SidebarInset>
     </SidebarProvider>
