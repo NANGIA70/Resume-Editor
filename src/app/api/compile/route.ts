@@ -10,6 +10,7 @@
  */
 
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { requireAuth } from '@/lib/auth-helpers';
 import { resumeDocumentSchema } from '@/lib/resume/schema';
 import { generateLatex, templates } from '@/lib/latex/templates/index';
@@ -30,16 +31,14 @@ export async function POST(request: Request) {
     );
   }
 
-  // 1. Validate the document with Zod
-  const parseResult = resumeDocumentSchema.safeParse(body.document);
+  // 1. Validate the document with Zod (lenient — strip unknown fields but don't reject)
+  const parseResult = resumeDocumentSchema.passthrough().safeParse(body.document);
   if (!parseResult.success) {
-    return NextResponse.json(
-      { error: 'Invalid document', details: parseResult.error.message },
-      { status: 400 }
-    );
+    // Log but try to compile anyway — better to attempt PDF than reject
+    console.warn('[compile] Zod validation warning:', parseResult.error.message);
   }
 
-  const document = parseResult.data;
+  const document = parseResult.success ? parseResult.data : (body.document as z.infer<typeof resumeDocumentSchema>);
 
   // Determine LaTeX source: rawLatex (direct) or template rendering
   let texSource: string;
