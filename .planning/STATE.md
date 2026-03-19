@@ -3,23 +3,23 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Product Experience
 current_phase: Phase 07.1 — Design Polish
-current_plan: 07.1-02
-status: checkpoint
-stopped_at: "07.1-02 Task 2 checkpoint: human-verify landing page"
-last_updated: "2026-03-19T02:30:00Z"
+current_plan: 07.1-03
+status: complete
+stopped_at: Completed 07.1-03-PLAN.md
+last_updated: "2026-03-19T03:26:00Z"
 progress:
-  total_phases: 6
-  completed_phases: 2
+  total_phases: 7
+  completed_phases: 3
   total_plans: 10
-  completed_plans: 8
+  completed_plans: 10
 ---
 
 # Project State: ResumeForge
 
 **Last updated:** 2026-03-19
 **Current phase:** Phase 07.1 — Design Polish
-**Current plan:** 07.1-02
-**Overall status:** Phase 07.1 in progress (1/3 plans complete, 07.1-02 at checkpoint)
+**Current plan:** 07.1-03
+**Overall status:** Phase 07.1 complete (3/3 plans)
 
 ## Phase Status
 
@@ -27,7 +27,7 @@ progress:
 |-------|------|--------|----------|
 | 6 | Auth & Database Foundation | Complete | 4/4 |
 | 7 | UI Shell & Theme System | Complete | 3/3 |
-| 07.1 | Design Polish | Checkpoint | 1/3 |
+| 07.1 | Design Polish | Complete | 3/3 |
 | 8 | Resume Management | Not started | 0/? |
 | 9 | Application Tracker | Not started | 0/? |
 | 10 | Dashboard & Settings | Not started | 0/? |
@@ -46,11 +46,12 @@ progress:
 - Plan 07-01: Theme infrastructure (next-themes, ThemeProvider, ThemeToggle), route groups (app)/(auth), shadcn sidebar, CSS specificity fix
 - Plan 07-03: Color token migration -- 39 files migrated from hardcoded Tailwind colors to semantic tokens with dark: variant overrides
 - Plan 07.1-01: Logo redesign -- hammer+anvil+resume SVG with sparks, shared component
-- Plan 07.1-02: Landing page redesign -- Instrument Serif + DM Sans fonts, editorial aesthetic, staggered animations, atmospheric backgrounds (awaiting human verification)
+- Plan 07.1-02: Landing page redesign -- Instrument Serif + DM Sans fonts, editorial aesthetic, staggered animations, atmospheric backgrounds
+- Plan 07.1-03: Editor sidebar fix -- flex-based sizing within SidebarInset, semantic error tokens
 
 ## What Is Next
 
-- Plan 07.1-02: Complete human verification checkpoint, then Plan 07.1-03 (editor sidebar fix)
+- Phase 8: Resume Management (next phase in v2.0 roadmap)
 
 ## Decisions Made
 
@@ -72,6 +73,8 @@ progress:
 | Instrument Serif + DM Sans font pair | 2026-03-19 | Distinctive serif display + refined sans body, avoiding generic AI aesthetics |
 | fill-background for logo document body | 2026-03-19 | Ensures contrast against brand-colored anvil in both themes |
 | Warm off-white light mode base (#f8f7f4) | 2026-03-19 | Premium feel, not cold white; Stripe-inspired |
+| h-full min-h-0 for editor page | 2026-03-19 | Inherits from SidebarInset flex context, no viewport assumptions |
+| flex-1 min-h-0 replaces calc(100vh-57px) | 2026-03-19 | Decouples editor height from header pixel height |
 
 ## Roadmap Evolution
 
@@ -98,6 +101,7 @@ progress:
 | 07-03 | 17min | 2 | 40 |
 | 07.1-01 | 3min | 1 | 1 |
 | 07.1-02 | 8min | 1/2 | 3 |
+| 07.1-03 | 3min | 1 | 2 |
 
 ## Blockers
 
@@ -105,8 +109,8 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** 07.1-02 Task 2 checkpoint: human-verify landing page
-- **Resume with:** Continue 07.1-02 after user verification, then 07.1-03
+- **Stopped at:** Completed 07.1-03-PLAN.md
+- **Resume with:** Phase 8 (Resume Management)
 
 ---
 *State initialized: 2026-03-09*
