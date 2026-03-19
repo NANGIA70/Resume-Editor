@@ -820,19 +820,17 @@ export default function LandingPage() {
                 className="reveal-on-scroll relative text-center sm:text-left"
                 style={{ transitionDelay: `${0.12 * i}s` }}
               >
-                {/* Connector dots between steps (desktop only) */}
+                {/* Connector between steps (desktop only) */}
                 {i < 2 && (
-                  <div className="pointer-events-none absolute top-[1.5rem] left-[calc(50%+2.5rem)] hidden items-center sm:flex" style={{ width: 'calc(100% - 5rem)' }}>
-                    <div className="flex w-full items-center gap-1.5">
-                      {Array.from({ length: 8 }).map((_, dotIdx) => (
-                        <div
-                          key={dotIdx}
-                          className="h-1 flex-1 rounded-full bg-brand"
-                          style={{ opacity: 0.3 - dotIdx * 0.03 }}
-                        />
-                      ))}
-                    </div>
-                  </div>
+                  <div
+                    className="pointer-events-none absolute top-6 hidden h-px sm:block"
+                    style={{
+                      left: 'calc(100% - 1rem)',
+                      width: 'calc(var(--spacing) * 8)',
+                      background: 'linear-gradient(to right, var(--brand) 30%, transparent)',
+                      opacity: 0.2,
+                    }}
+                  />
                 )}
 
                 {/* Step icon + number */}
