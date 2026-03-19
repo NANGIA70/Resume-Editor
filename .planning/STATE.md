@@ -3,23 +3,23 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Product Experience
 current_phase: Phase 08 — Resume Management
-current_plan: 08-03
+current_plan: 08-04
 status: in-progress
-stopped_at: Completed 08-02-PLAN.md
-last_updated: "2026-03-19T04:37:11.000Z"
+stopped_at: Completed 08-03-PLAN.md
+last_updated: "2026-03-19T04:38:27.000Z"
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 14
-  completed_plans: 11
+  completed_plans: 12
 ---
 
 # Project State: ResumeForge
 
 **Last updated:** 2026-03-19
 **Current phase:** Phase 08 — Resume Management
-**Current plan:** 08-03
-**Overall status:** Phase 08 in progress (2/4 plans)
+**Current plan:** 08-04
+**Overall status:** Phase 08 in progress (3/4 plans)
 
 ## Phase Status
 
@@ -28,7 +28,7 @@ progress:
 | 6 | Auth & Database Foundation | Complete | 4/4 |
 | 7 | UI Shell & Theme System | Complete | 3/3 |
 | 07.1 | Design Polish | Complete | 3/3 |
-| 8 | Resume Management | In progress | 2/4 |
+| 8 | Resume Management | In progress | 3/4 |
 | 9 | Application Tracker | Not started | 0/? |
 | 10 | Dashboard & Settings | Not started | 0/? |
 | 11 | Experience Bank Dedup & AI Enhancement | Not started | 0/? |
@@ -52,9 +52,11 @@ progress:
 - Plan 08-01: Resume CRUD backend — resumes table, resume-repository with userId-scoped CRUD, 6 API route handlers, DOCX extraction via mammoth, ALL_ACCEPT dropzone constant
 - Plan 08-02: Resume list page UI — card grid with ATS score badges, three-dot CRUD menu, New Resume dialog (Upload/Template/Blank), localStorage migration
 
+- Plan 08-03: Editor DB integration -- useAutoSave hook with 2s debounce, SaveIndicator, /editor/[id] dynamic route, Zustand store migration from localStorage to in-memory
+
 ## What Is Next
 
-- Plan 08-03: Editor migration to /editor/[id]
+- Plan 08-04: Editor tabs
 
 ## Decisions Made
 
@@ -83,6 +85,10 @@ progress:
 | Dialog for delete confirmation (not AlertDialog) | 2026-03-19 | Project uses base-ui not Radix; AlertDialog unavailable |
 | Optimistic CRUD with revert on failure | 2026-03-19 | Immediate UI feedback, full refetch on API error |
 | localStorage migration guards meaningful content | 2026-03-19 | Only imports if firstName/lastName/email present |
+| Zustand subscribe() over useEffect for auto-save | 2026-03-19 | Fires on store mutations directly, avoids React re-render overhead |
+| getState() inside debounce callback | 2026-03-19 | Prevents stale closure pitfall when saving after 2s delay |
+| initialized ref skips first setDocument | 2026-03-19 | Prevents auto-saving sample/default state on editor mount |
+| Server component redirect for /editor | 2026-03-19 | Next.js redirect() is simpler, works without client JS |
 
 ## Roadmap Evolution
 
@@ -112,6 +118,7 @@ progress:
 | 07.1-03 | 3min | 1 | 2 |
 | 08-01 | 6min | 2 | 15 |
 | 08-02 | 4min | 2 | 5 |
+| 08-03 | 5min | 2 | 8 |
 
 ## Blockers
 
@@ -119,8 +126,8 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 08-02-PLAN.md
-- **Resume with:** 08-03-PLAN.md (Editor migration to /editor/[id])
+- **Stopped at:** Completed 08-03-PLAN.md
+- **Resume with:** 08-04-PLAN.md (Editor tabs)
 
 ---
 *State initialized: 2026-03-09*
