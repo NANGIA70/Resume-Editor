@@ -118,10 +118,10 @@ export async function POST(request: Request) {
     texSource = generateLatex(document);
   }
 
-  // 3. Compile with fallback chain: rawLatex -> template -> Claude fix (x2)
+  // 3. Compile with Claude fix fallback (no template forcing)
   let lastError = '';
 
-  // Attempt 1: compile current source
+  // Attempt 1: compile current source as-is
   try {
     console.log(`[compile] Attempt 1: Compiling ${texSource.length} chars...`);
     const pdfBuffer = await compileLatex(texSource);
@@ -131,22 +131,7 @@ export async function POST(request: Request) {
     console.warn(`[compile] Attempt 1 failed: ${sanitizeError(lastError)}`);
   }
 
-  // Attempt 2: if rawLatex failed, try template rendering
-  if (usedRawLatex) {
-    try {
-      const fallbackTemplate = templates[document.templateId] ? document.templateId : 'classic';
-      texSource = generateLatex({ ...document, templateId: fallbackTemplate });
-      console.log(`[compile] Attempt 2: Template fallback (${texSource.length} chars)...`);
-      const pdfBuffer = await compileLatex(texSource);
-      console.log('[compile] Template fallback succeeded');
-      return pdfResponse(pdfBuffer, document);
-    } catch (err) {
-      lastError = err instanceof Error ? err.message : String(err);
-      console.warn(`[compile] Attempt 2 (template fallback) failed: ${sanitizeError(lastError)}`);
-    }
-  }
-
-  // Attempts 3-4: Ask Claude to fix the LaTeX (max 2 retries)
+  // Attempts 2-3: Ask Claude to fix the LaTeX (max 2 retries)
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (apiKey) {
     for (let retry = 1; retry <= MAX_CLAUDE_RETRIES; retry++) {
@@ -171,6 +156,20 @@ export async function POST(request: Request) {
     }
   } else {
     console.warn('[compile] No ANTHROPIC_API_KEY — skipping Claude fix attempts');
+  }
+
+  // Last resort: template rendering (only if rawLatex was the problem)
+  if (usedRawLatex && templates[document.templateId || 'classic']) {
+    try {
+      const fallbackTemplate = templates[document.templateId] ? document.templateId : 'classic';
+      const templateSource = generateLatex({ ...document, templateId: fallbackTemplate });
+      console.log(`[compile] Last resort: template rendering (${templateSource.length} chars)...`);
+      const pdfBuffer = await compileLatex(templateSource);
+      console.log('[compile] Template last resort succeeded');
+      return pdfResponse(pdfBuffer, document);
+    } catch {
+      // Even template failed — give up
+    }
   }
 
   // All attempts exhausted
