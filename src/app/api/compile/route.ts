@@ -42,11 +42,13 @@ export async function POST(request: Request) {
 
   // Determine LaTeX source: rawLatex (direct) or template rendering
   let texSource: string;
+  let usedRawLatex = false;
 
   if (document.rawLatex) {
     // Raw LaTeX path: compile user's original LaTeX directly
     console.log(`[compile] Using raw LaTeX source (${document.rawLatex.length} chars)`);
     texSource = document.rawLatex;
+    usedRawLatex = true;
   } else {
     // Template rendering path: check template exists and generate LaTeX
     // 2. Check template exists
@@ -61,10 +63,24 @@ export async function POST(request: Request) {
     texSource = generateLatex(document);
   }
 
-  // 4. Compile to PDF
+  // 4. Compile to PDF (with rawLatex fallback to template if compilation fails)
   try {
     console.log(`[compile] Compiling ${texSource.length} chars of LaTeX...`);
-    const pdfBuffer = await compileLatex(texSource);
+    let pdfBuffer: Buffer;
+    try {
+      pdfBuffer = await compileLatex(texSource);
+    } catch (rawErr) {
+      if (usedRawLatex) {
+        // rawLatex failed — fall back to template rendering
+        console.warn('[compile] Raw LaTeX failed, falling back to template rendering:', rawErr instanceof Error ? rawErr.message : rawErr);
+        const fallbackTemplate = templates[document.templateId] ? document.templateId : 'classic';
+        texSource = generateLatex({ ...document, templateId: fallbackTemplate });
+        pdfBuffer = await compileLatex(texSource);
+        console.log('[compile] Template fallback succeeded');
+      } else {
+        throw rawErr;
+      }
+    }
 
     // Sanitize filename: strip non-alphanumeric chars except underscores
     const firstName = (document.metadata.firstName || 'Resume').replace(/[^a-zA-Z0-9]/g, '');
