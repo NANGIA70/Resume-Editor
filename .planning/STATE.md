@@ -2,31 +2,32 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Product Experience
-current_phase: Phase 7 — UI Shell & Theme System
-current_plan: 07-04
-status: executing
-stopped_at: Completed 07-03-PLAN.md
-last_updated: "2026-03-18T21:51:59Z"
+current_phase: Phase 07.1 — Design Polish
+current_plan: 07.1-02
+status: checkpoint
+stopped_at: "07.1-02 Task 2 checkpoint: human-verify landing page"
+last_updated: "2026-03-19T02:30:00Z"
 progress:
   total_phases: 6
   completed_phases: 2
-  total_plans: 7
-  completed_plans: 7
+  total_plans: 10
+  completed_plans: 8
 ---
 
 # Project State: ResumeForge
 
-**Last updated:** 2026-03-18
-**Current phase:** Phase 7 — UI Shell & Theme System
-**Current plan:** 07-04
-**Overall status:** Executing Phase 7 (3/3 plans complete)
+**Last updated:** 2026-03-19
+**Current phase:** Phase 07.1 — Design Polish
+**Current plan:** 07.1-02
+**Overall status:** Phase 07.1 in progress (1/3 plans complete, 07.1-02 at checkpoint)
 
 ## Phase Status
 
 | Phase | Name | Status | Progress |
 |-------|------|--------|----------|
 | 6 | Auth & Database Foundation | Complete | 4/4 |
-| 7 | UI Shell & Theme System | In progress | 3/3 |
+| 7 | UI Shell & Theme System | Complete | 3/3 |
+| 07.1 | Design Polish | Checkpoint | 1/3 |
 | 8 | Resume Management | Not started | 0/? |
 | 9 | Application Tracker | Not started | 0/? |
 | 10 | Dashboard & Settings | Not started | 0/? |
@@ -44,10 +45,12 @@ progress:
 - Plan 06-04: Auth UI with Login/Sign Up tabs, Google OAuth, verify page
 - Plan 07-01: Theme infrastructure (next-themes, ThemeProvider, ThemeToggle), route groups (app)/(auth), shadcn sidebar, CSS specificity fix
 - Plan 07-03: Color token migration -- 39 files migrated from hardcoded Tailwind colors to semantic tokens with dark: variant overrides
+- Plan 07.1-01: Logo redesign -- hammer+anvil+resume SVG with sparks, shared component
+- Plan 07.1-02: Landing page redesign -- Instrument Serif + DM Sans fonts, editorial aesthetic, staggered animations, atmospheric backgrounds (awaiting human verification)
 
 ## What Is Next
 
-- Phase 8: Resume Management (multi-resume support)
+- Plan 07.1-02: Complete human verification checkpoint, then Plan 07.1-03 (editor sidebar fix)
 
 ## Decisions Made
 
@@ -66,6 +69,9 @@ progress:
 | / exact-match public in proxy | 2026-03-18 | startsWith('//') prevents wildcard match for all paths |
 | Info severity dot uses bg-primary | 2026-03-18 | Semantic token adapts to theme instead of hardcoded blue |
 | LaTeX diff view uses zinc not gray | 2026-03-18 | Always-dark code block shouldn't follow theme system |
+| Instrument Serif + DM Sans font pair | 2026-03-19 | Distinctive serif display + refined sans body, avoiding generic AI aesthetics |
+| fill-background for logo document body | 2026-03-19 | Ensures contrast against brand-colored anvil in both themes |
+| Warm off-white light mode base (#f8f7f4) | 2026-03-19 | Premium feel, not cold white; Stripe-inspired |
 
 ## Roadmap Evolution
 
@@ -90,6 +96,8 @@ progress:
 | 06-04 | 2min | 1/2 | 5 |
 | 07-01 | 12min | 2 | 34 |
 | 07-03 | 17min | 2 | 40 |
+| 07.1-01 | 3min | 1 | 1 |
+| 07.1-02 | 8min | 1/2 | 3 |
 
 ## Blockers
 
@@ -97,8 +105,8 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 07-03-PLAN.md
-- **Resume with:** Next phase (08)
+- **Stopped at:** 07.1-02 Task 2 checkpoint: human-verify landing page
+- **Resume with:** Continue 07.1-02 after user verification, then 07.1-03
 
 ---
 *State initialized: 2026-03-09*
