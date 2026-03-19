@@ -57,24 +57,24 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
+  --background: oklch(0.98 0.002 80);
   --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
+  --card: oklch(0.995 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
   --primary: oklch(0.205 0 0);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
+  --secondary: oklch(0.96 0.003 80);
   --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
+  --muted: oklch(0.96 0.003 80);
+  --muted-foreground: oklch(0.40 0 0);
+  --accent: oklch(0.95 0.003 80);
   --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.58 0.22 27);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --destructive: oklch(0.50 0.22 27);
+  --border: oklch(0.88 0.005 80);
+  --input: oklch(0.90 0.005 80);
+  --ring: oklch(0.60 0 0);
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
   --chart-3: oklch(0.546 0.245 262.881);
@@ -89,15 +89,15 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
-  /* Brand accent tokens — light mode */
-  --brand: oklch(0.488 0.243 264.376);
+  /* Brand accent tokens -- light mode */
+  --brand: oklch(0.45 0.24 264);
   --brand-foreground: oklch(0.985 0 0);
-  --brand-muted: oklch(0.546 0.245 262.881 / 12%);
-  --brand-subtle: oklch(0.546 0.245 262.881 / 6%);
-  --brand-text: oklch(0.40 0.18 262);
-  --brand-glow: oklch(0.546 0.245 262.881 / 8%);
-  --success-muted: oklch(0.52 0.17 155 / 10%);
-  --success-text: oklch(0.40 0.17 155);
+  --brand-muted: oklch(0.50 0.24 262 / 14%);
+  --brand-subtle: oklch(0.50 0.24 262 / 7%);
+  --brand-text: oklch(0.35 0.20 262);
+  --brand-glow: oklch(0.546 0.245 262.881 / 10%);
+  --success-muted: oklch(0.45 0.17 155 / 12%);
+  --success-text: oklch(0.35 0.17 155);
 }
 
 .dark {
@@ -235,4 +235,77 @@
 
 .animate-glow-pulse {
   animation: glow-pulse 4s ease-in-out infinite;
+}
+
+/* ========================================================================== */
+/*  Scroll-triggered reveal (Intersection Observer adds .is-visible)          */
+/* ========================================================================== */
+
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ========================================================================== */
+/*  Carousel snap scroll                                                       */
+/* ========================================================================== */
+
+.carousel-scroll {
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.carousel-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.carousel-item {
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+/* ========================================================================== */
+/*  Score ring animation                                                       */
+/* ========================================================================== */
+
+@keyframes score-fill {
+  from { stroke-dashoffset: var(--score-circumference, 251); }
+  to { stroke-dashoffset: var(--score-offset, 0); }
+}
+
+.animate-score-fill {
+  animation: score-fill 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 0.4s;
+}
+
+/* ========================================================================== */
+/*  Reduced motion support                                                     */
+/* ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in-up,
+  .animate-fade-in,
+  .animate-slide-in-left,
+  .animate-slide-in-right,
+  .animate-scale-in,
+  .animate-glow-pulse,
+  .animate-score-fill {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .reveal-on-scroll {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
