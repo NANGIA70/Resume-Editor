@@ -133,8 +133,8 @@ describe('POST /api/parse', () => {
     expect(body.error).toMatch(/no file/i);
   });
 
-  it('returns 400 for unsupported file type (not .pdf)', async () => {
-    const formData = createPdfFormData('content', 'resume.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  it('returns 400 for unsupported file type (not .pdf/.tex/.zip/.docx)', async () => {
+    const formData = createPdfFormData('content', 'resume.exe', 'application/octet-stream');
     const request = createRequest(formData);
 
     const response = await POST(request);

@@ -36,7 +36,7 @@ import { enrichParseResult } from '@/lib/ai/enrichment';
 import type { ClaudeParseResult } from '@/lib/ai/enrichment';
 
 /** Supported file extensions */
-const SUPPORTED_EXTENSIONS = ['.pdf', '.tex', '.zip'];
+const SUPPORTED_EXTENSIONS = ['.pdf', '.tex', '.zip', '.docx'];
 
 /** MIME types that .tex files may arrive as */
 const TEX_MIME_TYPES = [
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
   if (!file || !(file instanceof File)) {
     console.error('[parse] No file in FormData. Keys:', [...formData.keys()]);
     return NextResponse.json(
-      { error: 'No file provided. Please upload a PDF, .tex, or .zip file.' },
+      { error: 'No file provided. Please upload a PDF, .tex, .zip, or .docx file.' },
       { status: 400 }
     );
   }
@@ -82,7 +82,7 @@ export async function POST(request: Request) {
   const extension = SUPPORTED_EXTENSIONS.find((ext) => filename.endsWith(ext));
   if (!extension) {
     return NextResponse.json(
-      { error: 'Unsupported file type. Please upload a .pdf, .tex, or .zip file.' },
+      { error: 'Unsupported file type. Please upload a .pdf, .tex, .zip, or .docx file.' },
       { status: 400 }
     );
   }
@@ -133,6 +133,12 @@ export async function POST(request: Request) {
         { status: 422 }
       );
     }
+  } else if (extension === '.docx') {
+    // --- .docx file path ---
+    const { extractTextFromDocx } = await import('@/lib/docx/extractor');
+    textForClaude = await extractTextFromDocx(buffer);
+    console.log(`[parse] DOCX extracted: ${textForClaude.length} chars`);
+    // No rawLatex for DOCX uploads (same as PDF)
   } else {
     // --- .pdf file path (existing behavior) ---
     let extractedText: string;

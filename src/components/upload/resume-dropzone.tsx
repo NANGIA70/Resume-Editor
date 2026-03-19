@@ -20,6 +20,17 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
 const DEFAULT_ACCEPT: Record<string, string[]> = { 'application/pdf': ['.pdf'] };
 
+/** Accept map including all supported resume file types */
+export const ALL_ACCEPT: Record<string, string[]> = {
+  'application/pdf': ['.pdf'],
+  'application/x-tex': ['.tex'],
+  'text/x-tex': ['.tex'],
+  'text/plain': ['.tex'],
+  'application/zip': ['.zip'],
+  'application/x-zip-compressed': ['.zip'],
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
+};
+
 /** Build a human-readable "Supports:" label from the accept map */
 function buildSupportsLabel(accept: Record<string, string[]>): string {
   const extensions = new Set<string>();
@@ -30,6 +41,7 @@ function buildSupportsLabel(accept: Record<string, string[]>): string {
   if (extensions.has('.pdf')) labels.push('PDF');
   if (extensions.has('.tex')) labels.push('LaTeX (.tex)');
   if (extensions.has('.zip')) labels.push('ZIP');
+  if (extensions.has('.docx')) labels.push('Word (.docx)');
   return labels.length > 0 ? labels.join(', ') + ' (max 10MB)' : 'max 10MB';
 }
 
