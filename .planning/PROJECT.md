@@ -12,16 +12,28 @@ Given a resume and a job description, produce a meaningfully better-targeted res
 
 **Goal:** Transform ResumeForge from a single-resume tool into a complete job application platform with authentication, multi-resume management, application tracking, and a premium redesigned UI.
 
-**Target features:**
-- Landing page with marketing and CTA
-- Email + Google OAuth authentication
-- Dashboard with activity feed, stats, and application pipeline
-- Resume Bank (multiple base resumes)
-- Application Tracker (kanban board: Saved → Applied → Interview → Offer/Rejected)
-- Resume tabs in editor for quick-switching
-- Full frontend redesign (premium, dark+light mode, WCAG accessible)
-- Settings page (profile, API key, theme, defaults)
-- Experience bank dedup + bullet merging across versions
+**Progress:** 18/30 requirements complete (Phases 6-9 shipped). Phases 10-11 remaining.
+
+**Shipped in v2.0 so far:**
+- ✓ Landing page with marketing, before/after carousel, and CTA (Instrument Serif + DM Sans fonts, editorial aesthetic)
+- ✓ User authentication (email + Google OAuth via Better Auth, email verification via Resend)
+- ✓ Sidebar navigation with collapsible icon rail (Dashboard, Resumes, Applications, Experience Bank, Settings)
+- ✓ Dark and light mode with system detection (next-themes, 3-state toggle)
+- ✓ Resume Bank — multiple resumes as card grid, CRUD (create/rename/duplicate/delete), DOCX upload
+- ✓ Resume tabs in editor for quick-switching between open resumes
+- ✓ Editor DB integration — auto-save (2s debounce), dynamic /editor/[id] routes
+- ✓ Application Tracker — 6-column kanban board with drag-and-drop, detail drawer, status timeline
+- ✓ Per-column search and sort (9 sort options), interview round tracking in timeline
+- ✓ Post-tailoring "Track this application?" prompt after PDF download
+- ✓ Full color token migration (39 files) for dark/light mode consistency
+- ✓ Resume+anvil logo, premium landing page design
+
+**Remaining:**
+- [ ] Dashboard with stats cards, pipeline summary, quick actions
+- [ ] Settings page (profile, API key, theme, defaults)
+- [ ] Experience bank dedup + bullet merging across versions
+- [ ] Deep Analysis mode (multi-persona AI review)
+- [ ] Cover letter generation
 
 ## Requirements
 
@@ -43,64 +55,84 @@ Given a resume and a job description, produce a meaningfully better-targeted res
 - ✓ Real-time score updates with animated counters
 - ✓ Comprehensive resume writing rules powering all AI prompts
 
-### Active (v2.0)
+### Shipped (v2.0 — Phases 6-9)
 
-- [ ] Landing page with value proposition and CTA
-- [ ] User authentication (email + Google OAuth)
-- [ ] Dashboard with activity feed, stats, and application pipeline
-- [ ] Resume Bank (multiple base resumes as cards)
-- [ ] Application Tracker (kanban board with drag-and-drop)
-- [ ] Resume tabs in editor for quick-switching
-- [ ] Full frontend design overhaul (premium, dark+light mode)
-- [ ] Settings page (profile, API key, theme, defaults)
-- [ ] Experience bank dedup + bullet merging across versions
-- [ ] Dark mode across all screens
+- ✓ Email + Google OAuth authentication with email verification
+- ✓ Session persistence, route protection, defense-in-depth auth
+- ✓ Landing page with value proposition, before/after examples, and CTA
+- ✓ Sidebar navigation with collapsible icon rail
+- ✓ Dark and light mode with system detection and theme toggle
+- ✓ All 39 files migrated to semantic color tokens
+- ✓ Resume card grid (Resume Bank) with CRUD operations
+- ✓ DOCX upload and parsing via mammoth
+- ✓ Editor tabs for multi-resume quick-switching
+- ✓ Auto-save to database (2s debounce)
+- ✓ Application kanban board with 6 columns and drag-and-drop
+- ✓ Application detail drawer with timeline, notes, interview rounds
+- ✓ Post-tailoring application tracking prompt
+
+### Active (v2.0 — Phases 10-11)
+
+- [ ] Dashboard with stats cards, pipeline summary, quick actions
+- [ ] Settings page (profile, API key management, theme, defaults)
+- [ ] Experience bank dedup + bullet merging
+- [ ] Deep Analysis mode (multi-persona AI review)
+- [ ] Cover letter generation (table format)
 
 ### Out of Scope
 
-- Chatbot interface for iterative refinement — future
-- Multiple output suggestions/variations side-by-side — future
-- Payment/billing — defer until public launch
+- Chatbot interface for iterative refinement — future (priority 1)
+- Raw LaTeX editor for power users — future (priority 2)
+- LinkedIn profile import — future (priority 3)
+- Multiple output variations side-by-side — future (priority 4)
+- Payment/billing — defer until public launch (priority 5)
 - Mobile-native app — web-first
-- Overleaf direct integration — build our own LaTeX editor instead
-- Word/DOCX file upload — future
-- Multi-agent persona-based tailoring — future architecture
+- Overleaf direct integration — build our own LaTeX editor
 
 ## Context
 
 - v1.0 complete: 5 phases, 28 plans, 15 requirements, 714+ tests
-- Target audience expanding from builder+friends to public users (hence auth)
+- v2.0 in progress: 5 of 8 phases complete (6, 7, 07.1, 8, 9), 18 plans shipped
+- Target audience expanding from builder+friends to public users
 - Premium/exclusive meets friendly SaaS design direction
-- Dark AND light mode required
+- Instrument Serif (display) + DM Sans (body) font pairing
+- Dark AND light mode with warm off-white (#f8f7f4) light base
 - Accessibility: WCAG compliant (contrast, color usage, link purpose)
 - User journey mapped in .planning/USER-JOURNEY.md
-- All design skills available: frontend-design, ui-ux-pro-max, contrast-checker, web-design-guidelines, composition-patterns, react-best-practices
+- All design skills available: frontend-design, ui-ux-pro-max, contrast-checker, web-design-guidelines
 
 ## Constraints
 
-- **AI Provider**: Claude (Anthropic) API for all analysis and rewriting
-- **Tech Stack**: Next.js + React + Tailwind + shadcn/ui
-- **LaTeX**: Server-side LaTeX compilation via pdflatex (BasicTeX)
-- **Database**: SQLite + Drizzle ORM (experience bank, JDs, applications)
-- **Auth**: NextAuth or similar for email + Google OAuth
+- **AI Provider**: Claude (Anthropic) API — Haiku for extraction, Sonnet for generation
+- **Tech Stack**: Next.js 16 + React 19 + Tailwind v4 + shadcn/ui (base-ui, NOT Radix)
+- **LaTeX**: Server-side compilation via pdflatex (BasicTeX)
+- **Database**: SQLite + Drizzle ORM with Drizzle Kit migrations
+- **Auth**: Better Auth (email+password, Google OAuth, email verification via Resend)
+- **State**: Zustand stores (resume, tailoring, analysis, editor tabs, application)
 - **Design**: Must use installed design skills for quality and accessibility
+- **Components**: Use render prop pattern (NOT asChild) for base-ui components
 
 ## Key Decisions
 
-| Decision | Rationale | Outcome |
-|----------|-----------|---------|
-| Claude API over OpenAI | User preference, strong at structured writing tasks | ✓ Good |
-| Next.js + React | Full-stack capability, SSR for performance, large ecosystem | ✓ Good |
-| Build own LaTeX editor vs Overleaf | More control, simpler architecture, no dependency | ✓ Good |
-| Four intensity levels | Fine-grained control, covers spectrum from light to full rebuild | ✓ Good |
-| Experience bank as core feature | Differentiator — AI knows full inventory | ✓ Good |
-| LaTeX-first approach (rawLatex) | Users keep their own formatting, broader template support | ✓ Good |
-| SQLite + Drizzle ORM | Simple, server-side, queryable, no external DB needed | ✓ Good |
-| Deduction-based scoring | More accurate than additive — penalizes issues vs rewarding good | ✓ Good |
-| Premium design with dark+light mode | Appeals to both technical and non-technical users | — Pending |
-| Email + Google OAuth | Covers most users, standard auth flow | — Pending |
-| Kanban for application tracking | Visual, intuitive, familiar pattern | — Pending |
-| Resume tabs in editor | Quick-switching without leaving editor context | — Pending |
+| Decision | Rationale | Status |
+|----------|-----------|--------|
+| Claude API over OpenAI | Strong at structured writing tasks | ✓ Shipped |
+| Next.js + React | Full-stack, SSR, large ecosystem | ✓ Shipped |
+| Build own LaTeX editor vs Overleaf | More control, no dependency | ✓ Shipped |
+| Four intensity levels | Fine-grained control | ✓ Shipped |
+| Experience bank as core feature | Differentiator — AI knows full inventory | ✓ Shipped |
+| LaTeX-first approach (rawLatex) | Users keep formatting | ✓ Shipped |
+| SQLite + Drizzle ORM | Simple, queryable, no external DB | ✓ Shipped |
+| Deduction-based scoring | More accurate than additive | ✓ Shipped |
+| Better Auth over Auth.js | Native Drizzle+SQLite, Auth.js team joined | ✓ Shipped |
+| Premium design dark+light mode | Competitive differentiator | ✓ Shipped |
+| Instrument Serif + DM Sans fonts | Distinctive, avoids generic AI aesthetics | ✓ Shipped |
+| Email + Google OAuth | Covers most users | ✓ Shipped |
+| Kanban for application tracking | Visual, intuitive, 6 fixed columns | ✓ Shipped |
+| Resume tabs in editor | Quick-switching without leaving context | ✓ Shipped |
+| CSS Grid for kanban columns | Flex scroll doesn't constrain cross-axis height | ✓ Shipped |
+| Deep Analysis mode (multi-persona AI) | Premium toggle before tailoring intensity | — Pending |
+| Cover letter generation (table format) | Leverage experience bank + JD | — Pending |
 
 ---
-*Last updated: 2026-03-16 after v2.0 milestone start*
+*Last updated: 2026-03-19 after Phase 9 complete*
