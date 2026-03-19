@@ -10,17 +10,6 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-// Mock the Anthropic SDK
-vi.mock('@anthropic-ai/sdk', () => {
-  const mockCreate = vi.fn();
-  return {
-    default: vi.fn().mockImplementation(() => ({
-      messages: { create: mockCreate },
-    })),
-    __mockCreate: mockCreate,
-  };
-});
-
 // Mock auth helpers for API route tests
 vi.mock('@/lib/auth-helpers', () => ({
   requireAuth: vi.fn().mockResolvedValue({
@@ -29,14 +18,19 @@ vi.mock('@/lib/auth-helpers', () => ({
   }),
 }));
 
-// Mock getAnthropicClientForUser
+// Mock getAnthropicClientForUser for API route tests
 vi.mock('@/lib/ai/client', () => ({
-  getAnthropicClientForUser: vi.fn().mockResolvedValue({
-    messages: { create: vi.fn() },
-  }),
+  getAnthropicClientForUser: vi.fn(),
 }));
 
-import Anthropic from '@anthropic-ai/sdk';
+// Mock runDeepAnalysis for API route tests
+vi.mock('@/lib/ai/deep-analysis-service', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/ai/deep-analysis-service')>();
+  return {
+    ...actual,
+    runDeepAnalysis: vi.fn(actual.runDeepAnalysis),
+  };
+});
 
 /** Helper to create a mock persona review response */
 function makePersonaResponse(persona: string, score: number) {
@@ -77,19 +71,20 @@ function makeSynthesisResponse() {
   };
 }
 
+/** Create a mock Anthropic client with a controllable messages.create */
+function makeMockClient(mockCreate: ReturnType<typeof vi.fn>) {
+  return { messages: { create: mockCreate } } as any;
+}
+
 describe('Deep Analysis Service', () => {
   let mockCreate: ReturnType<typeof vi.fn>;
 
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.clearAllMocks();
-    // Get the mock create function from the mock module
-    const mod = await import('@anthropic-ai/sdk');
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    mockCreate = (mod as any).__mockCreate;
+    mockCreate = vi.fn();
   });
 
   it('calls all 4 personas in parallel', async () => {
-    // Setup: 4 persona calls + 1 synthesis call
     mockCreate
       .mockResolvedValueOnce(makePersonaResponse('Recruiter', 75))
       .mockResolvedValueOnce(makePersonaResponse('Hiring Manager', 80))
@@ -98,7 +93,7 @@ describe('Deep Analysis Service', () => {
       .mockResolvedValueOnce(makeSynthesisResponse());
 
     const { runDeepAnalysis } = await import('@/lib/ai/deep-analysis-service');
-    const client = new Anthropic({ apiKey: 'test' });
+    const client = makeMockClient(mockCreate);
 
     const result = await runDeepAnalysis(
       client,
@@ -122,7 +117,7 @@ describe('Deep Analysis Service', () => {
       .mockResolvedValueOnce(makeSynthesisResponse());
 
     const { runDeepAnalysis } = await import('@/lib/ai/deep-analysis-service');
-    const client = new Anthropic({ apiKey: 'test' });
+    const client = makeMockClient(mockCreate);
 
     const result = await runDeepAnalysis(
       client,
@@ -150,7 +145,7 @@ describe('Deep Analysis Service', () => {
       .mockResolvedValueOnce(makeSynthesisResponse());
 
     const { runDeepAnalysis } = await import('@/lib/ai/deep-analysis-service');
-    const client = new Anthropic({ apiKey: 'test' });
+    const client = makeMockClient(mockCreate);
 
     const result = await runDeepAnalysis(
       client,
@@ -175,7 +170,7 @@ describe('Deep Analysis Service', () => {
       .mockResolvedValueOnce(makeSynthesisResponse());
 
     const { runDeepAnalysis } = await import('@/lib/ai/deep-analysis-service');
-    const client = new Anthropic({ apiKey: 'test' });
+    const client = makeMockClient(mockCreate);
 
     const result = await runDeepAnalysis(
       client,
@@ -260,21 +255,25 @@ describe('POST /api/deep-analysis', () => {
   });
 
   it('returns 200 with valid request', async () => {
-    // Mock runDeepAnalysis to return a valid result
-    vi.doMock('@/lib/ai/deep-analysis-service', () => ({
-      runDeepAnalysis: vi.fn().mockResolvedValue({
-        reviews: [
-          { persona: 'Recruiter', findings: ['Good'], suggestions: ['Better'], score: 80 },
-        ],
-        synthesis: {
-          summary: 'Good overall',
-          prioritizedImprovements: ['More keywords'],
-          perfectVersions: [],
-        },
-      }),
-    }));
+    // Mock the service to return a valid result directly
+    const { runDeepAnalysis } = await import('@/lib/ai/deep-analysis-service');
+    vi.mocked(runDeepAnalysis).mockResolvedValueOnce({
+      reviews: [
+        { persona: 'Recruiter', findings: ['Good'], suggestions: ['Better'], score: 80 },
+      ],
+      synthesis: {
+        summary: 'Good overall',
+        prioritizedImprovements: ['More keywords'],
+        perfectVersions: [],
+      },
+    });
 
-    // Re-import to pick up the mock
+    // Mock the client factory
+    const { getAnthropicClientForUser } = await import('@/lib/ai/client');
+    vi.mocked(getAnthropicClientForUser).mockResolvedValueOnce({
+      messages: { create: vi.fn() },
+    } as any);
+
     const { POST } = await import('@/app/api/deep-analysis/route');
     const response = await POST(makeRequest(makeValidBody()));
 
