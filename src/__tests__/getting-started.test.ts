@@ -71,20 +71,13 @@ describe('Resume Store - Onboarding State', () => {
     expect(useResumeStore.getState().onboardingComplete).toBe(false);
   });
 
-  it('onboardingComplete is included in persist partialize', () => {
+  it('onboardingComplete is in-memory state (no longer persisted to localStorage)', () => {
     act(() => useResumeStore.getState().setOnboardingComplete(true));
     vi.advanceTimersByTime(600);
 
-    // Verify localStorage was updated with onboardingComplete
-    const calls = localStorageMock.setItem.mock.calls;
-    const lastPersistedCall = calls.filter(
-      (c: string[]) => c[0] === 'resume-forge-storage'
-    );
-    expect(lastPersistedCall.length).toBeGreaterThan(0);
-    const lastValue = JSON.parse(
-      lastPersistedCall[lastPersistedCall.length - 1][1]
-    );
-    expect(lastValue.state.onboardingComplete).toBe(true);
+    // Store no longer uses localStorage persist -- onboardingComplete
+    // is in-memory only (irrelevant in new flow where /resumes is entry point)
+    expect(useResumeStore.getState().onboardingComplete).toBe(true);
   });
 });
 

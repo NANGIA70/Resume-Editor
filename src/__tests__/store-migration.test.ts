@@ -1,66 +1,56 @@
 /**
- * Tests for Zustand persist store version migration.
+ * Tests for Zustand resume store configuration.
  *
- * Verifies that the resume store has version: 1 and a migrate
- * function that handles pre-versioned (version 0) state correctly.
+ * Verifies that the resume store no longer uses persist middleware
+ * (persistence moved to DB via useAutoSave hook in plan 08-03)
+ * and that the temporal (undo/redo) middleware is still functional.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
+import { act } from '@testing-library/react';
 
-/**
- * We test the persist config by extracting it from the store.
- * Zustand stores with persist expose an `persist` API on the store itself.
- */
-describe('Zustand persist store migration', () => {
+describe('Zustand resume store (no persist, temporal only)', () => {
   beforeEach(() => {
     // Clear any cached modules to get fresh store state
     vi.resetModules();
   });
 
-  it('persist options include version: 1', async () => {
+  it('store does NOT have persist API (localStorage removed)', async () => {
     const { useResumeStore } = await import('@/lib/store/resume-store');
-    // Zustand persist stores expose persist.getOptions()
-    const options = useResumeStore.persist.getOptions();
-    expect(options.version).toBe(1);
+    // Zustand persist stores expose a .persist property
+    // Our store should NOT have it since persist middleware was removed
+    expect((useResumeStore as Record<string, unknown>).persist).toBeUndefined();
   });
 
-  it('migrate function handles version 0 (pre-versioned) state by returning it unchanged', async () => {
+  it('store still has temporal (undo/redo) support', async () => {
     const { useResumeStore } = await import('@/lib/store/resume-store');
-    const options = useResumeStore.persist.getOptions();
-    const migrate = options.migrate;
-    expect(migrate).toBeDefined();
-
-    // Simulate pre-versioned (version 0) state
-    const preVersionedState = {
-      document: { metadata: { name: 'Test Resume' }, sections: [] },
-      onboardingComplete: true,
-    };
-
-    const migrated = migrate!(preVersionedState, 0);
-    expect(migrated).toEqual(preVersionedState);
+    // Temporal middleware adds temporal property to the store
+    expect(useResumeStore.temporal).toBeDefined();
+    expect(useResumeStore.temporal.getState).toBeDefined();
   });
 
-  it('existing persisted data shape (document + onboardingComplete) survives version migration', async () => {
+  it('store initializes with sampleResume document', async () => {
     const { useResumeStore } = await import('@/lib/store/resume-store');
-    const options = useResumeStore.persist.getOptions();
-    const migrate = options.migrate;
+    const { sampleResume } = await import('@/lib/resume/fixtures');
+    const doc = useResumeStore.getState().document;
+    expect(doc).toEqual(sampleResume);
+  });
 
-    const existingData = {
-      document: {
-        metadata: { name: 'My Resume', email: 'test@example.com' },
-        sections: [
-          { id: 'sec-1', type: 'experience', title: 'Work', entries: [] },
-        ],
-        updatedAt: '2024-01-01T00:00:00Z',
+  it('setDocument replaces the document in-memory', async () => {
+    const { useResumeStore } = await import('@/lib/store/resume-store');
+    const newDoc = {
+      ...useResumeStore.getState().document,
+      metadata: {
+        ...useResumeStore.getState().document.metadata,
+        firstName: 'Test',
+        lastName: 'User',
       },
-      onboardingComplete: true,
     };
 
-    // Migrate from version 0 to 1
-    const result = migrate!(existingData, 0);
+    act(() => {
+      useResumeStore.getState().setDocument(newDoc);
+    });
 
-    // All data should be preserved
-    expect(result).toHaveProperty('document');
-    expect(result).toHaveProperty('onboardingComplete', true);
-    expect((result as Record<string, unknown>).document).toEqual(existingData.document);
+    expect(useResumeStore.getState().document.metadata.firstName).toBe('Test');
+    expect(useResumeStore.getState().document.metadata.lastName).toBe('User');
   });
 });

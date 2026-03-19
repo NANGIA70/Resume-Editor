@@ -380,20 +380,12 @@ describe('Resume Store - showSeedDialog', () => {
     expect(useResumeStore.getState().showSeedDialog).toBe(true);
   });
 
-  it('showSeedDialog is NOT persisted to localStorage', () => {
+  it('showSeedDialog is ephemeral in-memory state', () => {
     act(() => useResumeStore.getState().setShowSeedDialog(true));
     vi.advanceTimersByTime(600);
 
-    // Check that localStorage does not contain showSeedDialog
-    const calls = localStorageMock.setItem.mock.calls;
-    const lastPersistedCall = calls.filter(
-      (c: string[]) => c[0] === 'resume-forge-storage'
-    );
-    if (lastPersistedCall.length > 0) {
-      const lastValue = JSON.parse(
-        lastPersistedCall[lastPersistedCall.length - 1][1]
-      );
-      expect(lastValue.state.showSeedDialog).toBeUndefined();
-    }
+    // Store no longer uses localStorage persist, so showSeedDialog
+    // is inherently ephemeral (resets on page reload)
+    expect(useResumeStore.getState().showSeedDialog).toBe(true);
   });
 });

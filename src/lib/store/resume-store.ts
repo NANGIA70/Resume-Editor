@@ -1,21 +1,19 @@
 'use client';
 
 /**
- * Zustand store for ResumeDocument state with localStorage persistence
- * and undo/redo support via zundo temporal middleware.
+ * Zustand store for ResumeDocument state with undo/redo support
+ * via zundo temporal middleware.
  *
- * Middleware order: persist(temporal(store))
- * - temporal wraps the base store to track history (undo/redo)
- * - persist wraps temporal to save current state to localStorage
- * - persist partialize ensures only document is saved, not temporal history
+ * The store is an in-memory working copy. Persistence is handled
+ * by the useAutoSave hook which debounces PUT requests to the
+ * /api/resumes/[id] endpoint.
  *
  * Provides all CRUD operations for the resume document including
  * metadata, sections, entries, and bullets. Initializes with the
- * sample resume fixture for easy testing.
+ * sample resume fixture as a default (overwritten on editor mount).
  */
 
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
 import { temporal } from 'zundo';
 import throttle from 'lodash.throttle';
 import { nanoid } from 'nanoid';
@@ -96,7 +94,6 @@ function touchUpdatedAt(doc: ResumeDocument): ResumeDocument {
 }
 
 export const useResumeStore = create<ResumeStore>()(
-  persist(
     temporal(
       (set) => ({
         document: sampleResume,
@@ -463,20 +460,5 @@ export const useResumeStore = create<ResumeStore>()(
         handleSet: (handleSet) =>
           throttle<typeof handleSet>(handleSet, 500),
       }
-    ),
-    {
-      name: 'resume-forge-storage',
-      version: 1,
-      partialize: (state) => ({ document: state.document, onboardingComplete: state.onboardingComplete }),
-      migrate: (persistedState: unknown, version: number) => {
-        const state = persistedState as Record<string, unknown>;
-        if (version === 0) {
-          // Pre-versioning users: shape is already correct, return as-is
-          return state;
-        }
-        return state;
-      },
-      // reviewMode and previousDocument are intentionally excluded from persistence
-    }
-  )
+    )
 );
