@@ -792,7 +792,8 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="grid gap-16 sm:grid-cols-3 sm:gap-6 lg:gap-10">
+          {/* Steps as flex row with explicit connectors between them */}
+          <div className="flex flex-col gap-16 sm:flex-row sm:gap-0">
             {[
               {
                 step: '01',
@@ -815,39 +816,50 @@ export default function LandingPage() {
                 description:
                   'Review AI-suggested rewrites with keyword highlights and ATS scoring. Accept, edit, or regenerate.',
               },
-            ].map((item, i) => (
-              <div
-                key={item.step}
-                className="reveal-on-scroll relative text-center sm:text-left"
-                style={{ transitionDelay: `${0.12 * i}s` }}
-              >
-                {/* Connector dashes between steps (desktop only) */}
-                {i < 2 && (
-                  <div className="pointer-events-none absolute top-6 hidden sm:flex items-center gap-1.5" style={{ left: 'calc(100% + 0.75rem)', width: 'calc(100% / 3 - 3rem)' }}>
-                    {Array.from({ length: 4 }).map((_, d) => (
-                      <div key={d} className="h-[2px] flex-1 rounded-full bg-brand/30" />
-                    ))}
+            ].flatMap((item, i, arr) => {
+              const step = (
+                <div
+                  key={item.step}
+                  className="reveal-on-scroll flex-1 text-center sm:text-left"
+                  style={{ transitionDelay: `${0.12 * i}s` }}
+                >
+                  {/* Step icon + number */}
+                  <div className="mb-5 flex flex-col items-center gap-3 sm:flex-row">
+                    <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-muted">
+                      <item.icon className="h-5 w-5 text-brand-text" aria-hidden="true" />
+                    </div>
+                    <span className="font-display text-4xl tracking-tighter text-brand/20 sm:text-5xl">
+                      {item.step}
+                    </span>
                   </div>
-                )}
 
-                {/* Step icon + number */}
-                <div className="mb-5 flex flex-col items-center gap-3 sm:flex-row">
-                  <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-muted">
-                    <item.icon className="h-5 w-5 text-brand-text" aria-hidden="true" />
-                  </div>
-                  <span className="font-display text-4xl tracking-tighter text-brand/20 sm:text-5xl">
-                    {item.step}
-                  </span>
+                  <h3 className="font-display text-xl tracking-tight">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-foreground/65">
+                    {item.description}
+                  </p>
                 </div>
+              );
 
-                <h3 className="font-display text-xl tracking-tight">
-                  {item.title}
-                </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-foreground/65">
-                  {item.description}
-                </p>
-              </div>
-            ))}
+              // Add connector dashes between steps (not after the last one)
+              if (i < arr.length - 1) {
+                const connector = (
+                  <div
+                    key={`connector-${i}`}
+                    className="hidden shrink-0 items-center gap-1 self-start pt-6 sm:flex"
+                    style={{ width: '2.5rem' }}
+                    aria-hidden="true"
+                  >
+                    <div className="h-[2px] flex-1 rounded-full bg-brand/25" />
+                    <div className="h-[2px] flex-1 rounded-full bg-brand/20" />
+                    <div className="h-[2px] flex-1 rounded-full bg-brand/15" />
+                  </div>
+                );
+                return [step, connector];
+              }
+              return [step];
+            })}
           </div>
         </div>
       </section>
