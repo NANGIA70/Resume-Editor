@@ -56,6 +56,7 @@ export interface ResumeStore {
   reorderSections: (activeId: string, overId: string) => void;
   reorderEntries: (sectionId: string, activeId: string, overId: string) => void;
   reorderBullets: (sectionId: string, entryId: string, activeId: string, overId: string) => void;
+  updateRawLatex: (rawLatex: string) => void;
   setTemplateId: (templateId: string) => void;
   resetToSample: () => void;
 
@@ -467,6 +468,13 @@ export const useResumeStore = create<ResumeStore>()(
               }),
             }),
           })),
+
+        updateRawLatex: (rawLatex) =>
+          set((state) => {
+            const updatedDoc = touchUpdatedAt({ ...state.document });
+            (updatedDoc as unknown as Record<string, unknown>).rawLatex = rawLatex;
+            return { document: updatedDoc };
+          }),
 
         setTemplateId: (templateId) =>
           set((state) => ({
