@@ -39,22 +39,22 @@
 - [x] **AUTH-01**: User can sign up with email and password
 - [x] **AUTH-02**: User can sign in with Google OAuth
 - [x] **AUTH-03**: User session persists across browser refresh
-- [ ] **AUTH-04**: Unauthenticated users are redirected to login from protected routes
+- [x] **AUTH-04**: Unauthenticated users are redirected to login from protected routes
 - [x] **AUTH-05**: User can log out
 
 ### UI Shell & Theme
 
-- [ ] **SHELL-01**: Landing page with value proposition, before/after example, and CTA
-- [ ] **SHELL-02**: Sidebar navigation with Dashboard, Resumes, Applications, Experience Bank, Settings
+- [x] **SHELL-01**: Landing page with value proposition, before/after example, and CTA
+- [x] **SHELL-02**: Sidebar navigation with Dashboard, Resumes, Applications, Experience Bank, Settings
 - [x] **SHELL-03**: Dark and light mode with system theme detection
-- [ ] **SHELL-04**: Theme toggle accessible from navigation
+- [x] **SHELL-04**: Theme toggle accessible from navigation
 
 ### Resume Management
 
 - [x] **RESM-01**: User can view all resumes as a card grid (Resume Bank)
 - [x] **RESM-02**: User can create a new resume (upload or template)
 - [x] **RESM-03**: User can duplicate, edit, or delete a resume from the card grid
-- [ ] **RESM-04**: User can switch between open resumes via tabs in the editor
+- [x] **RESM-04**: User can switch between open resumes via tabs in the editor
 
 ### Input & Parsing
 
@@ -146,24 +146,24 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Phase Name | Status |
 |-------------|-------|------------|--------|
-| AUTH-01 | 6 | Auth & Database Foundation | Pending |
-| AUTH-02 | 6 | Auth & Database Foundation | Pending |
-| AUTH-03 | 6 | Auth & Database Foundation | Pending |
-| AUTH-04 | 6 | Auth & Database Foundation | Pending |
-| AUTH-05 | 6 | Auth & Database Foundation | Pending |
-| SHELL-01 | 7 | UI Shell & Theme System | Pending |
-| SHELL-02 | 7 | UI Shell & Theme System | Pending |
+| AUTH-01 | 6 | Auth & Database Foundation | Complete |
+| AUTH-02 | 6 | Auth & Database Foundation | Complete |
+| AUTH-03 | 6 | Auth & Database Foundation | Complete |
+| AUTH-04 | 6 | Auth & Database Foundation | Complete |
+| AUTH-05 | 6 | Auth & Database Foundation | Complete |
+| SHELL-01 | 7 | UI Shell & Theme System | Complete |
+| SHELL-02 | 7 | UI Shell & Theme System | Complete |
 | SHELL-03 | 7 | UI Shell & Theme System | Complete |
-| SHELL-04 | 7 | UI Shell & Theme System | Pending |
-| RESM-01 | 8 | Resume Management | Pending |
-| RESM-02 | 8 | Resume Management | Pending |
-| RESM-03 | 8 | Resume Management | Pending |
-| RESM-04 | 8 | Resume Management | Pending |
-| INPT-04 | 8 | Resume Management | Pending |
-| APPL-01 | 9 | Application Tracker | Pending |
-| APPL-02 | 9 | Application Tracker | Pending |
-| APPL-03 | 9 | Application Tracker | Pending |
-| APPL-04 | 9 | Application Tracker | Pending |
+| SHELL-04 | 7 | UI Shell & Theme System | Complete |
+| RESM-01 | 8 | Resume Management | Complete |
+| RESM-02 | 8 | Resume Management | Complete |
+| RESM-03 | 8 | Resume Management | Complete |
+| RESM-04 | 8 | Resume Management | Complete |
+| INPT-04 | 8 | Resume Management | Complete |
+| APPL-01 | 9 | Application Tracker | Complete |
+| APPL-02 | 9 | Application Tracker | Complete |
+| APPL-03 | 9 | Application Tracker | Complete |
+| APPL-04 | 9 | Application Tracker | Complete |
 | DASH-01 | 10 | Dashboard & Settings | Pending |
 | DASH-02 | 10 | Dashboard & Settings | Pending |
 | DASH-03 | 10 | Dashboard & Settings | Pending |

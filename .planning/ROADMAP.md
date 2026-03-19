@@ -52,7 +52,7 @@ Plans:
 - [x] 06-01-PLAN.md — Schema, migrations, encryption module, Zustand persist versioning
 - [x] 06-02-PLAN.md — Better Auth server config, client hooks, route handler, proxy, email template
 - [x] 06-03-PLAN.md — API route auth-wrapping, repository userId scoping, backfill
-- [ ] 06-04-PLAN.md — Auth UI (login/signup page, verify page, checkpoint) — Task 1 complete, human-verify pending
+- [x] 06-04-PLAN.md — Auth UI (login/signup page, verify page, checkpoint)
 
 ### Phase 7: UI Shell & Theme System
 **Goal**: The application has a polished public-facing landing page and all authenticated pages share a consistent sidebar layout with full dark/light mode support
@@ -65,9 +65,9 @@ Plans:
   4. All existing v1 components and all new v2 pages render correctly in both dark and light mode (no hardcoded colors breaking contrast)
 **Plans:** 3 plans
 Plans:
-- [ ] 07-01-PLAN.md — Theme infrastructure, route restructuring into (app)/(auth) groups
-- [ ] 07-02-PLAN.md — Landing page, sidebar navigation, empty-state pages (checkpoint)
-- [ ] 07-03-PLAN.md — Color token migration across 36 component files
+- [x] 07-01-PLAN.md — Theme infrastructure, route restructuring into (app)/(auth) groups
+- [x] 07-02-PLAN.md — Landing page, sidebar navigation, empty-state pages
+- [x] 07-03-PLAN.md — Color token migration across 39 component files
 
 ### Phase 07.1: Design Polish — Landing Page, Logo, Theme Quality (INSERTED)
 
@@ -78,8 +78,8 @@ Plans:
 
 Plans:
 - [x] 07.1-01-PLAN.md — Shared LogoMark component (resume+anvil SVG, used in sidebar and landing page)
-- [ ] 07.1-02-PLAN.md — Landing page redesign with distinctive typography, bold aesthetic, staggered animations (checkpoint — Task 1 complete, awaiting human verify)
-- [ ] 07.1-03-PLAN.md — Editor sidebar resize conflict fix and dark mode verification
+- [x] 07.1-02-PLAN.md — Landing page redesign with distinctive typography, bold aesthetic, staggered animations
+- [x] 07.1-03-PLAN.md — Editor sidebar resize conflict fix and dark mode verification
 
 ### Phase 07.2: AI-Assisted rawLatex Editing (INSERTED)
 
@@ -101,12 +101,12 @@ Plans:
   3. User can duplicate, rename, and delete a resume from the card grid without leaving the page
   4. User can open multiple resumes and switch between them via tabs in the editor without losing unsaved changes
   5. Editor loads a specific resume by URL and auto-saves changes to the database (not localStorage)
-**Plans:** 2/4 plans executed
+**Plans:** 4/4 plans complete
 Plans:
-- [ ] 08-01-PLAN.md — DB schema, repository, API routes, DOCX extraction
-- [ ] 08-02-PLAN.md — Resume card grid page, new resume dialog, CRUD actions
-- [ ] 08-03-PLAN.md — Editor migration to /editor/[id], auto-save, store changes
-- [ ] 08-04-PLAN.md — Editor tabs (tab bar, tab store, wiring) + human verification
+- [x] 08-01-PLAN.md — DB schema, repository, API routes, DOCX extraction
+- [x] 08-02-PLAN.md — Resume card grid page, new resume dialog, CRUD actions
+- [x] 08-03-PLAN.md — Editor migration to /editor/[id], auto-save, store changes
+- [x] 08-04-PLAN.md — Editor tabs (tab bar, tab store, wiring)
 
 ### Phase 9: Application Tracker
 **Goal**: Users can track job applications through a visual kanban board from initial save through final outcome
@@ -117,11 +117,11 @@ Plans:
   2. User can view all applications as a kanban board with 6 columns: Saved, Applied, Phone Screen, Onsite, Offer, Rejected
   3. User can drag an application card between columns and the status change persists after page refresh
   4. Each application card displays company name, role title, match score badge, and last activity timestamp
-**Plans:** 2/3 plans executed
+**Plans:** 3/3 plans complete
 Plans:
-- [ ] 09-01-PLAN.md — DB schema, repository, API routes, Zustand store (backend foundation)
-- [ ] 09-02-PLAN.md — Kanban board UI with DnD columns, cards, drag feedback
-- [ ] 09-03-PLAN.md — CRUD dialogs, detail drawer, timeline, post-tailoring prompt (checkpoint)
+- [x] 09-01-PLAN.md — DB schema, repository, API routes, Zustand store (backend foundation)
+- [x] 09-02-PLAN.md — Kanban board UI with DnD columns, cards, drag feedback, mobile tabs
+- [x] 09-03-PLAN.md — CRUD dialogs, detail drawer, timeline, post-tailoring prompt
 
 ### Phase 10: Dashboard & Settings
 **Goal**: Users have a central hub showing their job search progress at a glance and can configure all personal preferences
@@ -133,11 +133,7 @@ Plans:
   3. User can click quick action buttons on the dashboard to create a new resume or new application
   4. User can view and edit their profile name and email on the settings page
   5. User can manage their Claude API key with encrypted server-side storage and masked display in the UI
-**Plans:** 3 plans
-Plans:
-- [ ] 07-01-PLAN.md — Theme infrastructure, route restructuring into (app)/(auth) groups
-- [ ] 07-02-PLAN.md — Landing page, sidebar navigation, empty-state pages (checkpoint)
-- [ ] 07-03-PLAN.md — Color token migration across 36 component files
+**Plans**: TBD
 
 ### Phase 11: Experience Bank Dedup & AI Enhancement
 **Goal**: The experience bank intelligently detects and merges duplicate entries, and users can access advanced AI features including multi-persona deep analysis and cover letter generation
@@ -148,11 +144,7 @@ Plans:
   2. User can review duplicate pairs in a side-by-side comparison and merge them into a single canonical entry
   3. User can toggle "Deep Analysis" mode before tailoring, which runs multi-persona review (recruiter, hiring manager, ATS, domain expert) and produces richer suggestions
   4. User can generate a cover letter from their resume, experience bank, and target JD, formatted in their personal table template
-**Plans:** 3 plans
-Plans:
-- [ ] 07-01-PLAN.md — Theme infrastructure, route restructuring into (app)/(auth) groups
-- [ ] 07-02-PLAN.md — Landing page, sidebar navigation, empty-state pages (checkpoint)
-- [ ] 07-03-PLAN.md — Color token migration across 36 component files
+**Plans**: TBD
 
 ## Progress
 
@@ -165,11 +157,12 @@ Plans:
 | 3. PDF Ingestion & Experience Bank | v1.0 | 6/6 | Complete | 2026-03-11 |
 | 4. AI Tailoring | v1.0 | 7/7 | Complete | 2026-03-12 |
 | 5. Analysis & Feedback | v1.0 | 6/6 | Complete | 2026-03-16 |
-| 6. Auth & Database Foundation | v2.0 | 3/4 | Checkpoint | - |
-| 7. UI Shell & Theme System | v2.0 | 0/3 | Planned | - |
-| 07.1 Design Polish | 3/3 | Complete   | 2026-03-19 | - |
-| 8. Resume Management | 2/4 | In Progress|  | - |
-| 9. Application Tracker | 2/3 | In Progress|  | - |
+| 6. Auth & Database Foundation | v2.0 | 4/4 | Complete | 2026-03-18 |
+| 7. UI Shell & Theme System | v2.0 | 3/3 | Complete | 2026-03-18 |
+| 07.1 Design Polish | v2.0 | 3/3 | Complete | 2026-03-19 |
+| 07.2 AI-Assisted rawLatex Editing | v2.0 | 1/1 | Complete | 2026-03-19 |
+| 8. Resume Management | v2.0 | 4/4 | Complete | 2026-03-19 |
+| 9. Application Tracker | v2.0 | 3/3 | Complete | 2026-03-19 |
 | 10. Dashboard & Settings | v2.0 | 0/? | Not started | - |
 | 11. Experience Bank Dedup & AI Enhancement | v2.0 | 0/? | Not started | - |
 
