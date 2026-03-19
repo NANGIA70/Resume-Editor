@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 
 import { useSession, signOut } from '@/lib/auth-client';
+import { LogoMark } from '@/components/logo';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -61,30 +62,6 @@ function SidebarAutoCollapse() {
   }, [pathname, setOpen]);
 
   return null;
-}
-
-/* ---------- Logo mark ---------- */
-
-function LogoMark({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 28 28"
-      className={className}
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      {/* Resume/document shape */}
-      <rect x="6" y="2" width="16" height="20" rx="2" className="fill-brand/15 stroke-brand" strokeWidth="1.5" />
-      <path d="M17 2v4a1 1 0 001 1h4" className="stroke-brand" strokeWidth="1.5" strokeLinecap="round" />
-      {/* Resume lines */}
-      <line x1="10" y1="9" x2="18" y2="9" className="stroke-brand/60" strokeWidth="1" strokeLinecap="round" />
-      <line x1="10" y1="12" x2="16" y2="12" className="stroke-brand/40" strokeWidth="1" strokeLinecap="round" />
-      <line x1="10" y1="15" x2="17" y2="15" className="stroke-brand/40" strokeWidth="1" strokeLinecap="round" />
-      {/* Anvil shape at bottom */}
-      <path d="M4 24h20l-2-3H6l-2 3z" className="fill-brand" />
-      <rect x="10" y="21" width="8" height="3" rx="0.5" className="fill-brand/80" />
-    </svg>
-  );
 }
 
 /* ---------- AppSidebar ---------- */
