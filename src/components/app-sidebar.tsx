@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 
 import { useSession, signOut } from '@/lib/auth-client';
+import { useDedupStore } from '@/lib/store/dedup-store';
 import { LogoMark } from '@/components/logo';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -35,6 +36,7 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
@@ -103,6 +105,13 @@ export function AppSidebar() {
     .toUpperCase()
     .slice(0, 2);
 
+  const duplicateCount = useDedupStore((s) => s.duplicateCount);
+
+  // Scan for duplicates once on mount
+  React.useEffect(() => {
+    useDedupStore.getState().scanForDuplicates();
+  }, []);
+
   const handleLogout = async () => {
     await signOut();
     router.push('/auth');
@@ -154,6 +163,11 @@ export function AppSidebar() {
                       <item.icon />
                       <span>{item.title}</span>
                     </SidebarMenuButton>
+                    {item.href === '/bank' && duplicateCount > 0 && (
+                      <SidebarMenuBadge className="bg-amber-500 text-white">
+                        {duplicateCount}
+                      </SidebarMenuBadge>
+                    )}
                   </SidebarMenuItem>
                 );
               })}
