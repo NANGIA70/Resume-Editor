@@ -81,7 +81,7 @@ Plans:
 - [ ] 07.1-02-PLAN.md — Landing page redesign with distinctive typography, bold aesthetic, staggered animations (checkpoint — Task 1 complete, awaiting human verify)
 - [ ] 07.1-03-PLAN.md — Editor sidebar resize conflict fix and dark mode verification
 
-### Phase 07.1.1: AI-Assisted rawLatex Editing (INSERTED)
+### Phase 07.2: AI-Assisted rawLatex Editing (INSERTED)
 
 **Goal:** [Urgent work - to be planned]
 **Requirements**: TBD
@@ -89,7 +89,7 @@ Plans:
 **Plans:** 0 plans
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 07.1.1 to break down)
+- [ ] TBD (run /gsd:plan-phase 07.2 to break down)
 
 ### Phase 8: Resume Management
 **Goal**: Users can manage multiple base resumes as a card collection, upload DOCX files, and switch between open resumes via tabs in the editor
