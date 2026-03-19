@@ -133,7 +133,11 @@ Plans:
   3. User can click quick action buttons on the dashboard to create a new resume or new application
   4. User can view and edit their profile name and email on the settings page
   5. User can manage their Claude API key with encrypted server-side storage and masked display in the UI
-**Plans**: TBD
+**Plans:** 3 plans
+Plans:
+- [ ] 10-01-PLAN.md — Schema migration, settings repository, all API routes (dashboard + settings + profile + API key), per-user Anthropic client
+- [ ] 10-02-PLAN.md — Settings page UI (profile, API key, appearance, defaults sections)
+- [ ] 10-03-PLAN.md — Dashboard page UI (bento grid, stats, pipeline bar, quick actions, recent activity, onboarding)
 
 ### Phase 11: Experience Bank Dedup & AI Enhancement
 **Goal**: The experience bank intelligently detects and merges duplicate entries, and users can access advanced AI features including multi-persona deep analysis and cover letter generation
@@ -163,7 +167,7 @@ Plans:
 | 07.2 AI-Assisted rawLatex Editing | v2.0 | 1/1 | Complete | 2026-03-19 |
 | 8. Resume Management | v2.0 | 4/4 | Complete | 2026-03-19 |
 | 9. Application Tracker | v2.0 | 3/3 | Complete | 2026-03-19 |
-| 10. Dashboard & Settings | v2.0 | 0/? | Not started | - |
+| 10. Dashboard & Settings | v2.0 | 0/3 | Planned | - |
 | 11. Experience Bank Dedup & AI Enhancement | v2.0 | 0/? | Not started | - |
 
 ## Dependency Graph
@@ -269,4 +273,5 @@ Phase 11: Experience Bank Dedup & AI Enhancement
 *Phase 07.1 planned: 2026-03-18*
 *Phase 08 planned: 2026-03-18*
 *Phase 09 planned: 2026-03-19*
+*Phase 10 planned: 2026-03-19*
 *Derived from: REQUIREMENTS.md, research/SUMMARY.md*
