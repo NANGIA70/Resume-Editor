@@ -91,7 +91,7 @@ Plans:
   3. User can duplicate, rename, and delete a resume from the card grid without leaving the page
   4. User can open multiple resumes and switch between them via tabs in the editor without losing unsaved changes
   5. Editor loads a specific resume by URL and auto-saves changes to the database (not localStorage)
-**Plans:** 4 plans
+**Plans:** 2/4 plans executed
 Plans:
 - [ ] 08-01-PLAN.md — DB schema, repository, API routes, DOCX extraction
 - [ ] 08-02-PLAN.md — Resume card grid page, new resume dialog, CRUD actions
@@ -158,7 +158,7 @@ Plans:
 | 6. Auth & Database Foundation | v2.0 | 3/4 | Checkpoint | - |
 | 7. UI Shell & Theme System | v2.0 | 0/3 | Planned | - |
 | 07.1 Design Polish | 3/3 | Complete   | 2026-03-19 | - |
-| 8. Resume Management | v2.0 | 0/4 | Planned | - |
+| 8. Resume Management | 2/4 | In Progress|  | - |
 | 9. Application Tracker | v2.0 | 0/? | Not started | - |
 | 10. Dashboard & Settings | v2.0 | 0/? | Not started | - |
 | 11. Experience Bank Dedup & AI Enhancement | v2.0 | 0/? | Not started | - |
