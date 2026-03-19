@@ -26,7 +26,7 @@ export const updateEventDateSchema = z.object({
   occurredAt: z.string().min(1),
 });
 
-export type CreateApplicationInput = z.infer<typeof createApplicationSchema>;
+export type CreateApplicationInput = z.input<typeof createApplicationSchema>;
 export type UpdateApplicationInput = z.infer<typeof updateApplicationSchema>;
 export type UpdateStatusInput = z.infer<typeof updateStatusSchema>;
 export type UpdateEventDateInput = z.infer<typeof updateEventDateSchema>;
