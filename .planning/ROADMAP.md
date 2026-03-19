@@ -148,7 +148,12 @@ Plans:
   2. User can review duplicate pairs in a side-by-side comparison and merge them into a single canonical entry
   3. User can toggle "Deep Analysis" mode before tailoring, which runs multi-persona review (recruiter, hiring manager, ATS, domain expert) and produces richer suggestions
   4. User can generate a cover letter from their resume, experience bank, and target JD, formatted in their personal table template
-**Plans**: TBD
+**Plans:** 4 plans
+Plans:
+- [ ] 11-01-PLAN.md — Dedup detection backend (fuzzball), merge API, dedup store, sidebar badge
+- [ ] 11-02-PLAN.md — Dedup merge UI (side-by-side comparison, bullet-level controls, AI merge)
+- [ ] 11-03-PLAN.md — Deep Analysis multi-persona pipeline, toggle UI, progress stepper, insights panel
+- [ ] 11-04-PLAN.md — Cover letter generation (table + prose formats), LaTeX compilation, editable preview
 
 ## Progress
 
@@ -168,7 +173,7 @@ Plans:
 | 8. Resume Management | v2.0 | 4/4 | Complete | 2026-03-19 |
 | 9. Application Tracker | v2.0 | 3/3 | Complete | 2026-03-19 |
 | 10. Dashboard & Settings | v2.0 | 3/3 | Complete | 2026-03-19 |
-| 11. Experience Bank Dedup & AI Enhancement | v2.0 | 0/? | Not started | - |
+| 11. Experience Bank Dedup & AI Enhancement | v2.0 | 0/4 | Planning complete | - |
 
 ## Dependency Graph
 
@@ -274,4 +279,5 @@ Phase 11: Experience Bank Dedup & AI Enhancement
 *Phase 08 planned: 2026-03-18*
 *Phase 09 planned: 2026-03-19*
 *Phase 10 planned: 2026-03-19*
+*Phase 11 planned: 2026-03-19*
 *Derived from: REQUIREMENTS.md, research/SUMMARY.md*
