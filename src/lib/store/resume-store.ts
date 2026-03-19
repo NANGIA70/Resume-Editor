@@ -217,8 +217,8 @@ export const useResumeStore = create<ResumeStore>()(
           })),
 
         addBullet: (sectionId, entryId) =>
-          set((state) => {
-            const updatedDoc = touchUpdatedAt({
+          set((state) => ({
+            document: touchUpdatedAt({
               ...state.document,
               sections: state.document.sections.map((sec) =>
                 sec.id === sectionId
@@ -242,43 +242,13 @@ export const useResumeStore = create<ResumeStore>()(
                     }
                   : sec
               ),
-            });
-
-            // Patch rawLatex: insert new bullet after the last bullet of this entry
-            const rawLatex = (updatedDoc as unknown as Record<string, unknown>).rawLatex;
-            if (typeof rawLatex === 'string') {
-              const entry = state.document.sections
-                .find((s) => s.id === sectionId)?.entries
-                .find((e) => e.id === entryId);
-              const lastBullet = entry?.bullets.filter((b) => b.visible).slice(-1)[0];
-              if (lastBullet?.text) {
-                const escapedText = lastBullet.text.slice(0, 40).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                // Match both \item and \resumeItem{...} formats
-                const regex = new RegExp(`([^\\n]*(?:\\\\item|\\\\resumeItem\\{)[^\\n]*${escapedText}[^\\n]*)`, 'm');
-                const match = regex.exec(rawLatex as string);
-                if (match) {
-                  const insertPos = (match.index ?? 0) + match[0].length;
-                  // Detect which format is used and insert matching format
-                  const usesResumeItem = /\\resumeItem\{/.test(rawLatex as string);
-                  const newItem = usesResumeItem ? '\n    \\resumeItem{ }' : '\n  \\item ';
-                  const patched = (rawLatex as string).slice(0, insertPos) + newItem + (rawLatex as string).slice(insertPos);
-                  (updatedDoc as unknown as Record<string, string>).rawLatex = patched;
-                }
-              }
-            }
-
-            return { document: updatedDoc };
-          }),
+            }),
+            // rawLatex patching is handled by useLatexSync hook (Claude AI)
+          })),
 
         removeBullet: (sectionId, entryId, bulletId) =>
-          set((state) => {
-            // Find the bullet text before removing (for rawLatex patching)
-            const bulletText = state.document.sections
-              .find((s) => s.id === sectionId)?.entries
-              .find((e) => e.id === entryId)?.bullets
-              .find((b) => b.id === bulletId)?.text;
-
-            const updatedDoc = touchUpdatedAt({
+          set((state) => ({
+            document: touchUpdatedAt({
               ...state.document,
               sections: state.document.sections.map((sec) =>
                 sec.id === sectionId
@@ -297,22 +267,9 @@ export const useResumeStore = create<ResumeStore>()(
                     }
                   : sec
               ),
-            });
-
-            // Patch rawLatex: remove the bullet line containing this bullet's text
-            const rawLatex = (updatedDoc as unknown as Record<string, unknown>).rawLatex;
-            if (typeof rawLatex === 'string' && bulletText) {
-              const escapedText = bulletText.slice(0, 40).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-              // Match both \item and \resumeItem{...} formats
-              const regex = new RegExp(`[ \t]*(?:\\\\item|\\\\resumeItem\\{)[^\\n]*${escapedText}[^\\n]*\\n?`, 'm');
-              const patched = (rawLatex as string).replace(regex, '');
-              if (patched !== rawLatex) {
-                (updatedDoc as unknown as Record<string, string>).rawLatex = patched;
-              }
-            }
-
-            return { document: updatedDoc };
-          }),
+            }),
+            // rawLatex patching is handled by useLatexSync hook (Claude AI)
+          })),
 
         updateBullet: (sectionId, entryId, bulletId, text) =>
           set((state) => {

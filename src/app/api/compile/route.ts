@@ -5,11 +5,13 @@
  * Validates the document with Zod, dispatches to the correct template,
  * compiles LaTeX to PDF, and returns the result.
  *
- * Compilation strategy (with fallbacks):
+ * Compilation strategy:
  * 1. Try rawLatex if present
  * 2. If rawLatex fails, fall back to template rendering
- * 3. If template rendering fails, ask Claude Sonnet to fix the LaTeX (max 2 retries)
- * 4. If all retries fail, return 500
+ * 3. If all fail, return 500
+ *
+ * Note: Claude-based LaTeX fixing has been moved to the patch-latex
+ * endpoint. This route is now fast (no AI calls).
  *
  * Requires authentication via requireAuth().
  */
@@ -17,55 +19,9 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireAuth } from '@/lib/auth-helpers';
-import { getAnthropicClient } from '@/lib/ai/client';
 import { resumeDocumentSchema } from '@/lib/resume/schema';
 import { generateLatex, templates } from '@/lib/latex/templates/index';
 import { compileLatex } from '@/lib/latex/compiler';
-
-const MAX_CLAUDE_RETRIES = 2;
-
-/**
- * Ask Claude Sonnet to fix broken LaTeX source based on the compilation error.
- */
-async function askClaudeToFixLatex(
-  texSource: string,
-  compilationError: string
-): Promise<string | null> {
-  try {
-    const client = getAnthropicClient();
-
-    const response = await client.messages.create({
-      model: 'claude-sonnet-4-20250514',
-      max_tokens: 16384,
-      messages: [
-        {
-          role: 'user',
-          content: `You are a LaTeX expert. The following LaTeX source failed to compile with pdflatex. Fix the LaTeX so it compiles successfully. Return ONLY the fixed LaTeX source code, nothing else. No markdown code fences, no explanations.
-
-COMPILATION ERROR:
-${compilationError}
-
-LATEX SOURCE:
-${texSource}`,
-        },
-      ],
-    });
-
-    const content = response.content[0];
-    if (content.type === 'text' && content.text.trim()) {
-      let fixed = content.text.trim();
-      // Strip markdown code fences if Claude added them despite instructions
-      if (fixed.startsWith('```')) {
-        fixed = fixed.replace(/^```(?:latex|tex)?\n?/, '').replace(/\n?```$/, '');
-      }
-      return fixed;
-    }
-    return null;
-  } catch (err) {
-    console.error('[compile] Claude fix request failed:', err instanceof Error ? err.message : err);
-    return null;
-  }
-}
 
 /**
  * Sanitize error messages: strip temp dir paths for security.
@@ -89,7 +45,7 @@ export async function POST(request: Request) {
     );
   }
 
-  // 1. Validate the document with Zod (lenient — don't reject on extra fields)
+  // 1. Validate the document with Zod (lenient -- don't reject on extra fields)
   const parseResult = resumeDocumentSchema.passthrough().safeParse(body.document);
   if (!parseResult.success) {
     console.warn('[compile] Zod validation warning:', parseResult.error.message);
@@ -117,56 +73,29 @@ export async function POST(request: Request) {
     texSource = generateLatex(document);
   }
 
-  // 3. Compile with Claude fix fallback (no template forcing)
+  // 3. Compile LaTeX to PDF
   let lastError = '';
 
-  // Attempt 1: compile current source as-is
   try {
-    console.log(`[compile] Attempt 1: Compiling ${texSource.length} chars...`);
+    console.log(`[compile] Compiling ${texSource.length} chars...`);
     const pdfBuffer = await compileLatex(texSource);
     return pdfResponse(pdfBuffer, document);
   } catch (err) {
     lastError = err instanceof Error ? err.message : String(err);
-    console.warn(`[compile] Attempt 1 failed: ${sanitizeError(lastError)}`);
+    console.warn(`[compile] Compilation failed: ${sanitizeError(lastError)}`);
   }
 
-  // Attempts 2-3: Ask Claude to fix the LaTeX (max 2 retries)
-  try {
-    for (let retry = 1; retry <= MAX_CLAUDE_RETRIES; retry++) {
-      console.log(`[compile] Claude fix attempt ${retry}/${MAX_CLAUDE_RETRIES}...`);
-      const fixedLatex = await askClaudeToFixLatex(texSource, lastError);
-
-      if (!fixedLatex) {
-        console.warn(`[compile] Claude returned no fix on attempt ${retry}`);
-        continue;
-      }
-
-      try {
-        console.log(`[compile] Compiling Claude-fixed LaTeX (${fixedLatex.length} chars)...`);
-        const pdfBuffer = await compileLatex(fixedLatex);
-        console.log(`[compile] Claude fix succeeded on attempt ${retry}`);
-        return pdfResponse(pdfBuffer, document);
-      } catch (err) {
-        lastError = err instanceof Error ? err.message : String(err);
-        texSource = fixedLatex; // Use Claude's version as input for next retry
-        console.warn(`[compile] Claude fix attempt ${retry} still failed: ${sanitizeError(lastError)}`);
-      }
-    }
-  } catch (clientErr) {
-    console.warn('[compile] Claude client unavailable:', clientErr instanceof Error ? clientErr.message : clientErr);
-  }
-
-  // Last resort: template rendering (only if rawLatex was the problem)
+  // 4. Fallback: template rendering (only if rawLatex was the source)
   if (usedRawLatex && templates[document.templateId || 'classic']) {
     try {
       const fallbackTemplate = templates[document.templateId] ? document.templateId : 'classic';
       const templateSource = generateLatex({ ...document, templateId: fallbackTemplate });
-      console.log(`[compile] Last resort: template rendering (${templateSource.length} chars)...`);
+      console.log(`[compile] Fallback: template rendering (${templateSource.length} chars)...`);
       const pdfBuffer = await compileLatex(templateSource);
-      console.log('[compile] Template last resort succeeded');
+      console.log('[compile] Template fallback succeeded');
       return pdfResponse(pdfBuffer, document);
     } catch {
-      // Even template failed — give up
+      // Even template failed -- give up
     }
   }
 

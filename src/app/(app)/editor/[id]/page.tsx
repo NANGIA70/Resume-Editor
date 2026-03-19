@@ -17,8 +17,10 @@ import { BookOpen, FileText, ArrowLeft } from 'lucide-react';
 import { useResumeStore } from '@/lib/store/resume-store';
 import { useTailoringStore } from '@/lib/store/tailoring-store';
 import { useAutoSave } from '@/lib/hooks/use-auto-save';
+import { useLatexSync } from '@/lib/hooks/use-latex-sync';
 import { useEditorTabsStore } from '@/lib/store/editor-tabs-store';
 import { SaveIndicator } from '@/components/editor/save-indicator';
+import { LatexSyncIndicator } from '@/components/editor/latex-sync-indicator';
 import { EditorTabs } from '@/components/editor/editor-tabs';
 import { EditorLayout } from '@/components/editor/editor-layout';
 import { BankSeedDialog } from '@/components/bank/bank-seed-dialog';
@@ -43,6 +45,9 @@ export default function EditorPage({
 
   // Hook up auto-save (watches store changes, debounces PUT to API)
   const { status: saveStatus, flush } = useAutoSave(id);
+
+  // Hook up LaTeX sync (detects structural changes, patches rawLatex via Claude)
+  const { isSyncing: isLatexSyncing } = useLatexSync(id);
 
   // Tab management
   const openTab = useEditorTabsStore((s) => s.openTab);
@@ -348,6 +353,7 @@ export default function EditorPage({
               aria-label="Resume name"
             />
             <SaveIndicator status={saveStatus} />
+            <LatexSyncIndicator syncing={isLatexSyncing} />
           </div>
           <div className="flex items-center gap-3">
             {downloadError && (
