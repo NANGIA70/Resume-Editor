@@ -177,14 +177,14 @@ export default function Home() {
   }
 
   return (
-    <div className="flex h-screen flex-col bg-background">
+    <div className="flex h-full min-h-0 flex-col bg-background">
       {/* Header */}
       <header className="flex-shrink-0 border-b border-border bg-card">
         <div className="flex items-center justify-between px-4 py-3">
           <h1 className="text-xl font-bold text-foreground">Resume Editor</h1>
           <div className="flex items-center gap-3">
             {error && (
-              <span className="text-xs text-red-600 dark:text-red-400">{error}</span>
+              <span className="text-xs text-destructive">{error}</span>
             )}
             <Link
               href="/jd"

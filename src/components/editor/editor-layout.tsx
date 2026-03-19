@@ -27,7 +27,7 @@ export function EditorLayout() {
     <>
       {/* Desktop: split pane (>=768px) */}
       <div
-        className="hidden h-[calc(100vh-57px)] md:block"
+        className="hidden flex-1 min-h-0 md:block"
         data-testid="editor-layout"
       >
         <ResizablePanelGroup
@@ -45,7 +45,7 @@ export function EditorLayout() {
       </div>
 
       {/* Mobile: tabbed view (<768px) */}
-      <div className="flex h-[calc(100vh-57px)] flex-col md:hidden">
+      <div className="flex flex-1 min-h-0 flex-col md:hidden">
         <div className="flex border-b bg-card" data-testid="mobile-tab-bar">
           <Button
             variant={mobileView === 'editor' ? 'default' : 'ghost'}
