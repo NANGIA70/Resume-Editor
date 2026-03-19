@@ -2,24 +2,24 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Product Experience
-current_phase: Phase 10 — Dashboard & Settings (not started)
-current_plan: —
-status: unknown
-stopped_at: Phase 10 context gathered
-last_updated: "2026-03-19T20:11:32.848Z"
+current_phase: Phase 10 — Dashboard & Settings (in progress)
+current_plan: Plan 2 of 3
+status: in_progress
+stopped_at: Completed 10-01-PLAN.md
+last_updated: "2026-03-19T20:47:31Z"
 progress:
   total_phases: 8
   completed_phases: 5
-  total_plans: 18
-  completed_plans: 17
+  total_plans: 20
+  completed_plans: 18
 ---
 
 # Project State: ResumeForge
 
 **Last updated:** 2026-03-19
-**Current phase:** Phase 10 — Dashboard & Settings (not started)
-**Current plan:** —
-**Overall status:** 5 of 8 v2 phases complete. Ready for Phase 10.
+**Current phase:** Phase 10 — Dashboard & Settings (in progress)
+**Current plan:** Plan 2 of 3
+**Overall status:** 5 of 8 v2 phases complete. Phase 10 plan 01 done.
 
 ## Phase Status
 
@@ -31,7 +31,7 @@ progress:
 | 07.2 | AI-Assisted rawLatex Editing | Complete | 1/1 |
 | 8 | Resume Management | Complete | 4/4 |
 | 9 | Application Tracker | Complete | 3/3 |
-| 10 | Dashboard & Settings | Not started | 0/? |
+| 10 | Dashboard & Settings | In progress | 1/3 |
 | 11 | Experience Bank Dedup & AI Enhancement | Not started | 0/? |
 
 ## What Has Been Done
@@ -93,6 +93,9 @@ progress:
 | Interview rounds as custom timeline events | 2026-03-19 | eventType column distinguishes status_change vs interview_round vs note |
 | Context-dependent initial status | 2026-03-19 | From kanban → Saved; from post-tailoring → Applied |
 | Sort dropdown over cycling button | 2026-03-19 | 9 labeled options with checkmark, not blind cycling |
+| getDashboardData extracted for testability | 2026-03-19 | Shared function callable from API route and tests, no HTTP mocking needed |
+| Profile route: name only, email via client-side | 2026-03-19 | Better Auth changeEmail handles verification flow; server route only updates name |
+| Per-user Anthropic: non-cached new instance | 2026-03-19 | Prevents key leakage between users; shared singleton as fallback |
 
 ## Roadmap Evolution
 
@@ -132,6 +135,7 @@ progress:
 | 09-01 | 5min | 2 | 10 |
 | 09-02 | 4min | 2 | 7 |
 | 09-03 | 7min | 3 | 9 |
+| 10-01 | 5min | 2 | 15 |
 
 ## Blockers
 
@@ -139,8 +143,8 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Phase 10 context gathered
-- **Resume with:** `/gsd:discuss-phase 10` for Dashboard & Settings
+- **Stopped at:** Completed 10-01-PLAN.md
+- **Resume with:** `/gsd:execute-phase 10` for Plan 10-02 (Dashboard UI)
 
 ## Future Ideas (captured during testing)
 

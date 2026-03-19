@@ -69,16 +69,16 @@
 
 ### Dashboard
 
-- [ ] **DASH-01**: Dashboard shows stats cards (total resumes, active applications, avg match score)
-- [ ] **DASH-02**: Dashboard shows application pipeline summary by stage
+- [x] **DASH-01**: Dashboard shows stats cards (total resumes, active applications, avg match score)
+- [x] **DASH-02**: Dashboard shows application pipeline summary by stage
 - [ ] **DASH-03**: Dashboard provides quick actions (New Resume, New Application)
 
 ### Settings
 
-- [ ] **SETT-01**: User can view and edit profile (name, email)
-- [ ] **SETT-02**: User can manage their Claude API key (encrypted storage, masked display)
-- [ ] **SETT-03**: User can set theme preference (dark/light/system) persisted to account
-- [ ] **SETT-04**: User can set default template and tailoring intensity
+- [x] **SETT-01**: User can view and edit profile (name, email)
+- [x] **SETT-02**: User can manage their Claude API key (encrypted storage, masked display)
+- [x] **SETT-03**: User can set theme preference (dark/light/system) persisted to account
+- [x] **SETT-04**: User can set default template and tailoring intensity
 
 ### Experience Bank Enhancement
 
