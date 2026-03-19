@@ -415,7 +415,7 @@ export function KanbanBoard() {
       onDragEnd={handleDragEnd}
       onDragCancel={handleDragCancel}
     >
-      <div className="relative flex min-h-0 flex-1 flex-col">
+      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
         {/* Page-level "New Application" button */}
         {!isEmpty && (
           <div className="flex flex-shrink-0 items-center justify-end px-4 py-2">
@@ -477,9 +477,12 @@ export function KanbanBoard() {
           ))}
         </div>
 
-        {/* Desktop horizontal scroll -- hidden below md */}
-        <div className="hidden min-h-0 flex-1 items-stretch gap-4 overflow-x-auto overflow-y-hidden px-4 py-2 md:flex">
-          {COLUMN_CONFIG.map((col) => renderColumn(col))}
+        {/* Desktop horizontal scroll -- hidden below md.
+             Grid with single row forces columns to match container height. */}
+        <div className="hidden min-h-0 flex-1 overflow-x-auto overflow-y-hidden px-4 py-2 md:block">
+          <div className="inline-grid h-full auto-cols-[18rem] grid-flow-col gap-4">
+            {COLUMN_CONFIG.map((col) => renderColumn(col))}
+          </div>
         </div>
 
         {/* Empty board overlay */}
