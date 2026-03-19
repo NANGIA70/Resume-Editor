@@ -9,6 +9,7 @@
  * LatexDiffView below the PDF preview.
  */
 
+import { useParams } from 'next/navigation';
 import { useResumeStore } from '@/lib/store/resume-store';
 import { useTailoringStore } from '@/lib/store/tailoring-store';
 import { useDebouncedCompile } from '@/hooks/use-debounced-compile';
@@ -16,9 +17,14 @@ import { LatexDiffView } from '@/components/tailoring/latex-diff-view';
 import { PreviewToolbar } from './preview-toolbar';
 
 export function PreviewPanel() {
+  const params = useParams<{ id: string }>();
+  const resumeId = params?.id ?? null;
+
   const document = useResumeStore((s) => s.document);
   const showLatexDiff = useTailoringStore((s) => s.showLatexDiff);
   const originalRawLatex = useTailoringStore((s) => s.originalRawLatex);
+  const currentJd = useTailoringStore((s) => s.currentJd);
+  const matchScore = useTailoringStore((s) => s.matchScore);
   const { pdfUrl, isCompiling, error } = useDebouncedCompile(document);
 
   const fileName = `${document.metadata.firstName || 'Resume'}_${document.metadata.lastName || ''}_Resume.pdf`.replace(/\s+/g, '_');
@@ -34,6 +40,11 @@ export function PreviewPanel() {
         error={error}
         pdfUrl={pdfUrl}
         fileName={fileName}
+        jdCompanyName={currentJd?.companyName ?? null}
+        jdRoleTitle={currentJd?.roleTitle ?? null}
+        resumeId={resumeId ?? null}
+        jdId={currentJd?.id ?? null}
+        matchScore={matchScore?.overall ?? null}
       />
       <div className="flex-1 overflow-auto bg-muted">
         {error ? (

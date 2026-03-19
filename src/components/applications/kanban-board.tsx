@@ -30,10 +30,15 @@ import { arrayMove } from '@dnd-kit/sortable';
 import { useApplicationStore } from '@/lib/store/application-store';
 import { APPLICATION_STATUSES, type ApplicationStatus } from '@/lib/db/schema';
 import type { ApplicationRow } from '@/lib/db/application-repository';
+import { Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 import { KanbanColumn } from './kanban-column';
 import { ApplicationCard } from './application-card';
 import { EmptyBoardOverlay } from './empty-board-overlay';
+import { CreateApplicationDialog } from './create-application-dialog';
+import { DeleteApplicationDialog } from './delete-application-dialog';
+import { ApplicationDrawer } from './application-drawer';
 
 /**
  * Column configuration with display names and accent colors.
@@ -67,6 +72,15 @@ export function KanbanBoard() {
     useState<ApplicationRow | null>(null);
   const [activeTab, setActiveTab] = useState<ApplicationStatus>('saved');
   const recentlyMovedToNewContainer = useRef(false);
+
+  // CRUD dialog state
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{
+    id: string;
+    companyName: string;
+    roleTitle: string;
+  } | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   // Sensors: distance threshold prevents accidental drags on click
   const sensors = useSensors(
@@ -229,21 +243,41 @@ export function KanbanBoard() {
 
   const handleDelete = useCallback(
     (id: string) => {
-      deleteApplication(id);
+      const app = applications.find((a) => a.id === id);
+      if (app) {
+        setDeleteTarget({
+          id: app.id,
+          companyName: app.companyName,
+          roleTitle: app.roleTitle,
+        });
+      }
     },
-    [deleteApplication]
+    [applications]
   );
+
+  const handleConfirmDelete = useCallback(async () => {
+    if (!deleteTarget) return;
+    setDeleteLoading(true);
+    await deleteApplication(deleteTarget.id);
+    setDeleteLoading(false);
+    setDeleteTarget(null);
+  }, [deleteTarget, deleteApplication]);
 
   const handleOpenResume = useCallback((resumeId: string) => {
     window.open(`/editor/${resumeId}`, '_blank');
   }, []);
 
-  const handleOpenJD = useCallback((_jdId: string) => {
-    // JD viewer not yet implemented -- placeholder for future plan
-  }, []);
+  const handleOpenJD = useCallback(
+    (jdId: string) => {
+      // Open the drawer for the application that has this JD
+      const app = applications.find((a) => a.jdId === jdId);
+      if (app) openDrawer(app.id);
+    },
+    [applications, openDrawer]
+  );
 
   const handleNewApplication = useCallback(() => {
-    // New application dialog will be wired in Plan 03
+    setCreateDialogOpen(true);
   }, []);
 
   // --- Empty state ---
@@ -298,6 +332,16 @@ export function KanbanBoard() {
       onDragCancel={handleDragCancel}
     >
       <div className="relative flex flex-1 flex-col">
+        {/* Page-level "New Application" button */}
+        {!isEmpty && (
+          <div className="flex items-center justify-end px-4 pt-3">
+            <Button size="sm" onClick={handleNewApplication}>
+              <Plus className="mr-1 h-4 w-4" />
+              New Application
+            </Button>
+          </div>
+        )}
+
         {/* Mobile tab bar -- hidden on md+ */}
         <div className="flex border-b border-border md:hidden">
           {COLUMN_CONFIG.map((col) => {
@@ -368,6 +412,30 @@ export function KanbanBoard() {
           ) : null}
         </DragOverlay>
       </div>
+
+      {/* Create application dialog */}
+      <CreateApplicationDialog
+        open={createDialogOpen}
+        onOpenChange={setCreateDialogOpen}
+        defaultStatus="saved"
+      />
+
+      {/* Delete confirmation dialog */}
+      {deleteTarget && (
+        <DeleteApplicationDialog
+          companyName={deleteTarget.companyName}
+          roleTitle={deleteTarget.roleTitle}
+          open={true}
+          onOpenChange={(open) => {
+            if (!open) setDeleteTarget(null);
+          }}
+          onConfirm={handleConfirmDelete}
+          loading={deleteLoading}
+        />
+      )}
+
+      {/* Application detail drawer */}
+      <ApplicationDrawer />
     </DndContext>
   );
 }

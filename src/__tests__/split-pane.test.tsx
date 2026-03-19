@@ -79,7 +79,7 @@ vi.mock('@/lib/store/resume-store', () => {
   return { useResumeStore };
 });
 
-// Mock next/navigation for TailoringToolbar (uses useRouter)
+// Mock next/navigation for TailoringToolbar (uses useRouter) and PreviewPanel (uses useParams)
 vi.mock('next/navigation', () => ({
   useRouter: () => ({
     push: vi.fn(),
@@ -91,6 +91,7 @@ vi.mock('next/navigation', () => ({
   }),
   usePathname: () => '/',
   useSearchParams: () => new URLSearchParams(),
+  useParams: () => ({ id: 'test-resume-id' }),
 }));
 
 // Mock the tailoring store for TailoringToolbar integration
@@ -99,10 +100,12 @@ vi.mock('@/lib/store/tailoring-store', () => ({
     const state = {
       matchScore: null,
       jdAnalysis: null,
+      currentJd: null,
       suggestions: [],
       swapSuggestions: [],
       suggestionDecisions: {},
       showLatexDiff: false,
+      originalRawLatex: null,
       tailoringIntensity: 'keyword',
       acceptAllSuggestions: vi.fn(),
       rejectAllSuggestions: vi.fn(),
