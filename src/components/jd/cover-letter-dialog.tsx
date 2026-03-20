@@ -6,9 +6,11 @@
  * Triggered by "Generate Cover Letter" button on the JD page.
  * Allows the user to:
  * 1. Select format (Table or Prose)
- * 2. Enter company name and recipient name
+ * 2. Enter company name, recipient name, phone, LinkedIn
  * 3. Select which resume to use
  * 4. Generate a cover letter via Claude
+ *
+ * The API returns structured content (not raw LaTeX) that populates the editor.
  */
 
 import { useState, useEffect, useCallback } from 'react';
@@ -45,7 +47,10 @@ interface CoverLetterDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   jd: JobDescription;
-  onGenerated: (result: CoverLetterResult) => void;
+  onGenerated: (
+    result: CoverLetterResult,
+    meta: { companyName: string; recipientName: string; userPhone: string; userLinkedin: string },
+  ) => void;
 }
 
 export function CoverLetterDialog({
@@ -61,6 +66,7 @@ export function CoverLetterDialog({
   const [companyName, setCompanyName] = useState(jd.companyName ?? '');
   const [recipientName, setRecipientName] = useState('Hiring Manager');
   const [userPhone, setUserPhone] = useState('');
+  const [userLinkedin, setUserLinkedin] = useState('');
   const [selectedResumeId, setSelectedResumeId] = useState<string>('');
 
   // Data state
@@ -90,7 +96,6 @@ export function CoverLetterDialog({
         if (res.ok) {
           const data = await res.json();
           if (!cancelled) {
-            // Sort by updatedAt desc, map to options
             const sorted = (data as Array<{ id: string; name: string; updatedAt: string }>)
               .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
             setResumes(sorted.map(r => ({ id: r.id, name: r.name, updatedAt: r.updatedAt })));
@@ -151,6 +156,7 @@ export function CoverLetterDialog({
           userName,
           userEmail,
           userPhone,
+          userLinkedin,
           companyName: companyName.trim(),
           recipientName: recipientName.trim() || 'Hiring Manager',
         }),
@@ -162,7 +168,12 @@ export function CoverLetterDialog({
       }
 
       const result = await res.json();
-      onGenerated(result as CoverLetterResult);
+      onGenerated(result as CoverLetterResult, {
+        companyName: companyName.trim(),
+        recipientName: recipientName.trim() || 'Hiring Manager',
+        userPhone,
+        userLinkedin,
+      });
       onOpenChange(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Generation failed');
@@ -170,7 +181,7 @@ export function CoverLetterDialog({
       setGenerating(false);
     }
   }, [
-    selectedResumeId, companyName, format, recipientName, userPhone,
+    selectedResumeId, companyName, format, recipientName, userPhone, userLinkedin,
     jd, session, onGenerated, onOpenChange,
   ]);
 
@@ -190,7 +201,7 @@ export function CoverLetterDialog({
           {/* Format selector */}
           <div className="space-y-1.5">
             <Label htmlFor="cl-format">Format</Label>
-            <Select value={format} onValueChange={(v) => setFormat(v as 'table' | 'prose')}>
+            <Select value={format} onValueChange={(v) => { if (v) setFormat(v as 'table' | 'prose'); }}>
               <SelectTrigger className="w-full" id="cl-format">
                 <SelectValue />
               </SelectTrigger>
@@ -206,7 +217,7 @@ export function CoverLetterDialog({
             <p className="text-xs text-muted-foreground">
               {format === 'table'
                 ? 'Two-column mapping of job requirements to your experience. Includes honest gap disclosure.'
-                : 'Traditional 3-4 paragraph professional cover letter.'}
+                : 'Traditional 4-paragraph professional cover letter.'}
             </p>
           </div>
 
@@ -218,7 +229,7 @@ export function CoverLetterDialog({
             ) : resumes.length === 0 ? (
               <p className="text-sm text-muted-foreground">No resumes found. Create one first.</p>
             ) : (
-              <Select value={selectedResumeId} onValueChange={setSelectedResumeId}>
+              <Select value={selectedResumeId} onValueChange={(v) => { if (v) setSelectedResumeId(v); }}>
                 <SelectTrigger className="w-full" id="cl-resume">
                   <SelectValue placeholder="Select a resume..." />
                 </SelectTrigger>
@@ -263,6 +274,17 @@ export function CoverLetterDialog({
               value={userPhone}
               onChange={(e) => setUserPhone(e.target.value)}
               placeholder="(555) 123-4567"
+            />
+          </div>
+
+          {/* LinkedIn (optional) */}
+          <div className="space-y-1.5">
+            <Label htmlFor="cl-linkedin">LinkedIn (optional)</Label>
+            <Input
+              id="cl-linkedin"
+              value={userLinkedin}
+              onChange={(e) => setUserLinkedin(e.target.value)}
+              placeholder="adityanangia70"
             />
           </div>
 

@@ -47,6 +47,7 @@ export default function JDPage() {
   const [clCompanyName, setClCompanyName] = useState('');
   const [clRecipientName, setClRecipientName] = useState('Hiring Manager');
   const [clUserPhone, setClUserPhone] = useState('');
+  const [clUserLinkedin, setClUserLinkedin] = useState('');
 
   // Form initial values (set when loading a saved JD)
   const [formKey, setFormKey] = useState(0);
@@ -316,10 +317,13 @@ export default function JDPage() {
           open={showCoverLetterDialog}
           onOpenChange={setShowCoverLetterDialog}
           jd={currentJd}
-          onGenerated={(result) => {
+          onGenerated={(result, meta) => {
             setCoverLetterResult(result);
             // Track the values used during generation for preview rebuild
-            setClCompanyName(currentJd.companyName ?? '');
+            setClCompanyName(meta.companyName);
+            setClRecipientName(meta.recipientName);
+            setClUserPhone(meta.userPhone);
+            setClUserLinkedin(meta.userLinkedin);
           }}
         />
       )}
@@ -331,6 +335,7 @@ export default function JDPage() {
           userName={session?.user?.name ?? 'Applicant'}
           userEmail={session?.user?.email ?? ''}
           userPhone={clUserPhone}
+          userLinkedin={clUserLinkedin}
           companyName={clCompanyName || currentJd?.companyName || ''}
           recipientName={clRecipientName}
           onClose={() => setCoverLetterResult(null)}
