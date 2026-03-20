@@ -112,6 +112,7 @@ progress:
 
 - Phase 07.1 inserted after Phase 7: Design Polish — Landing Page, Logo, Theme Quality (URGENT)
 - Phase 07.2 inserted after Phase 07.1: AI-Assisted rawLatex Editing
+- Phase 11.1 inserted after Phase 11: Deep Analysis AI Pipeline Overhaul (URGENT) — shallow persona prompts, no judge/arbitrator, keyword duplication, meaning changes, rules.txt not respected
 
 ## Accumulated Context
 

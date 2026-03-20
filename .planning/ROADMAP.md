@@ -283,3 +283,13 @@ Phase 11: Experience Bank Dedup & AI Enhancement
 *Phase 10 planned: 2026-03-19*
 *Phase 11 planned: 2026-03-19*
 *Derived from: REQUIREMENTS.md, research/SUMMARY.md*
+
+### Phase 11.1: Deep Analysis AI Pipeline Overhaul (INSERTED)
+
+**Goal:** [Urgent work - to be planned]
+**Requirements**: TBD
+**Depends on:** Phase 11
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 11.1 to break down)
