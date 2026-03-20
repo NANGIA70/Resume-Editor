@@ -7,7 +7,7 @@
 ## Milestones
 
 - :white_check_mark: **v1.0 Core Resume Tailoring** - Phases 1-5 (shipped 2026-03-16)
-- :construction: **v2.0 Full Product Experience** - Phases 6-11 (in progress)
+- :white_check_mark: **v2.0 Full Product Experience** - Phases 6-11 (shipped 2026-03-20)
 
 ## Phases
 
@@ -22,6 +22,8 @@
 
 **Stats:** 5 phases, 28 plans, 15 requirements, 714+ tests
 
+**v2.0 Stats:** 6 phases + 2 inserted, 25 plans, 34 requirements, 800+ tests
+
 </details>
 
 ### v2.0 Full Product Experience (Phases 6-11)
@@ -33,7 +35,7 @@
 - [ ] **Phase 8: Resume Management** - Multi-resume card grid, CRUD, editor migration, DOCX upload, resume tabs
 - [ ] **Phase 9: Application Tracker** - Kanban board with 6 columns, drag-and-drop, application CRUD
 - [ ] **Phase 10: Dashboard & Settings** - Stats cards, pipeline summary, quick actions, profile/API key/theme/defaults settings
-- [ ] **Phase 11: Experience Bank Dedup & AI Enhancement** - Fuzzy dedup with merge UI, deep analysis mode, cover letter generation
+- [x] **Phase 11: Experience Bank Dedup & AI Enhancement** - Fuzzy dedup with merge UI, deep analysis mode, cover letter generation
 
 ## Phase Details
 
@@ -173,7 +175,7 @@ Plans:
 | 8. Resume Management | v2.0 | 4/4 | Complete | 2026-03-19 |
 | 9. Application Tracker | v2.0 | 3/3 | Complete | 2026-03-19 |
 | 10. Dashboard & Settings | v2.0 | 3/3 | Complete | 2026-03-19 |
-| 11. Experience Bank Dedup & AI Enhancement | 3/4 | In Progress|  | - |
+| 11. Experience Bank Dedup & AI Enhancement | v2.0 | 4/4 | Complete | 2026-03-20 |
 
 ## Dependency Graph
 
