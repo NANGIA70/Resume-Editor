@@ -40,9 +40,7 @@ export function TailoringToolbar() {
 
   const hasRawLatex = typeof (document as unknown as Record<string, unknown>).rawLatex === 'string';
 
-  // Debug: trace toolbar rendering
-  console.log('[TailoringToolbar] render: suggestions=%d, isTailoring=%s, error=%s',
-    suggestions.length, isTailoring, tailoringError);
+  // Removed debug console.log
 
   // Show loading state when tailoring is in progress
   if (isTailoring) {

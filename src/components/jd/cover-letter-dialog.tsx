@@ -142,7 +142,9 @@ export function CoverLetterDialog({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           format,
-          resumeDocument: resumeData.document ?? resumeData,
+          resumeDocument: typeof resumeData.documentJson === 'string'
+            ? JSON.parse(resumeData.documentJson)
+            : resumeData.document ?? resumeData,
           jdContent: jd.content,
           jdAnalysis: jd.analysis,
           bankEntries,
