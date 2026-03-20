@@ -19,13 +19,98 @@ import { SYNTHESIS_PROMPT } from './prompts/deep-analysis-synthesis';
 
 // --- Types ---
 
-/** Individual persona review result */
-export interface PersonaReview {
+/** Base fields shared by all persona reviews */
+interface BasePersonaReview {
   persona: string;
-  findings: string[];
-  suggestions: string[];
   score: number;
+  summary: string;
 }
+
+/** Recruiter persona structured output */
+export interface RecruiterReview extends BasePersonaReview {
+  persona: 'Recruiter';
+  sixSecondImpression: string;
+  titleAlignment: {
+    jdTitle: string;
+    resumeTitle: string;
+    aligned: boolean;
+    suggestion?: string;
+  };
+  seniorityCalibration: {
+    jdLevel: string;
+    resumeLevel: string;
+    match: boolean;
+    note?: string;
+  };
+  rejectionSignals: Array<{
+    signal: string;
+    severity: 'fatal' | 'concern' | 'minor';
+    evidence: string;
+  }>;
+  keywordDensity: { present: string[]; missing: string[]; density: string };
+  passDecision: { pass: boolean; reasoning: string };
+}
+
+/** Hiring Manager persona structured output */
+export interface HiringManagerReview extends BasePersonaReview {
+  persona: 'Hiring Manager';
+  responsibilityMapping: Array<{
+    jdResponsibility: string;
+    resumeEvidence: string | null;
+    gapSeverity: 'none' | 'weak' | 'missing';
+  }>;
+  impactAssessment: Array<{
+    bulletId: string;
+    originalText: string;
+    impactLevel: 'high' | 'medium' | 'low' | 'none';
+    note: string;
+  }>;
+  levelCalibration: { jdLevel: string; signals: string[]; match: boolean };
+  collaborationSignals: string[];
+  redFlags: string[];
+}
+
+/** Domain Expert persona structured output */
+export interface DomainExpertReview extends BasePersonaReview {
+  persona: 'Domain Expert';
+  detectedRoleType: string;
+  roleSpecificEvaluation: Array<{
+    criterion: string;
+    rating: 'strong' | 'adequate' | 'weak' | 'missing';
+    evidence: string;
+  }>;
+  technicalDepthAssessment: Array<{
+    skill: string;
+    depth: 'expert' | 'proficient' | 'familiar' | 'absent';
+    evidence: string;
+  }>;
+  domainGaps: string[];
+}
+
+/** ATS persona structured output */
+export interface ATSReview extends BasePersonaReview {
+  persona: 'ATS';
+  keywordMap: Array<{
+    jdKeyword: string;
+    status: 'exact_match' | 'near_match' | 'missing';
+    location: string | null;
+    variants: string[];
+  }>;
+  formatCompliance: {
+    sectionHeaders: { standard: boolean; issues: string[] };
+    dateFormats: { consistent: boolean; issues: string[] };
+    parsability: { score: number; issues: string[] };
+  };
+  keywordsBySection: Record<string, string[]>;
+  missingCriticalKeywords: string[];
+}
+
+/** Union type for all persona reviews */
+export type PersonaReview =
+  | RecruiterReview
+  | HiringManagerReview
+  | DomainExpertReview
+  | ATSReview;
 
 /** Perfect version rewrite from synthesis */
 export interface PerfectVersion {

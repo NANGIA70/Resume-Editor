@@ -32,18 +32,64 @@ vi.mock('@/lib/ai/deep-analysis-service', async (importOriginal) => {
   };
 });
 
-/** Helper to create a mock persona review response */
+/** Helper to create a mock persona review response matching new structured types */
 function makePersonaResponse(persona: string, score: number) {
+  const baseFields = { persona, score, summary: `Summary from ${persona}` };
+
+  let body: Record<string, unknown>;
+  switch (persona) {
+    case 'Recruiter':
+      body = {
+        ...baseFields,
+        sixSecondImpression: 'Strong header, clear layout',
+        titleAlignment: { jdTitle: 'Senior Engineer', resumeTitle: 'Software Engineer', aligned: false, suggestion: 'Add Senior prefix' },
+        seniorityCalibration: { jdLevel: 'senior', resumeLevel: 'mid', match: false, note: 'Needs more leadership signals' },
+        rejectionSignals: [],
+        keywordDensity: { present: ['TypeScript'], missing: ['Kubernetes'], density: '50%' },
+        passDecision: { pass: true, reasoning: 'Meets minimum bar' },
+      };
+      break;
+    case 'Hiring Manager':
+      body = {
+        ...baseFields,
+        responsibilityMapping: [{ jdResponsibility: 'Lead team', resumeEvidence: null, gapSeverity: 'missing' }],
+        impactAssessment: [{ bulletId: 'b1', originalText: 'Built APIs', impactLevel: 'medium', note: 'Add scale metrics' }],
+        levelCalibration: { jdLevel: 'senior', signals: ['IC work'], match: false },
+        collaborationSignals: ['Cross-team work'],
+        redFlags: [],
+      };
+      break;
+    case 'Domain Expert':
+      body = {
+        ...baseFields,
+        detectedRoleType: 'SWE',
+        roleSpecificEvaluation: [{ criterion: 'System design', rating: 'adequate', evidence: 'Built microservices' }],
+        technicalDepthAssessment: [{ skill: 'TypeScript', depth: 'proficient', evidence: 'Used in 3 projects' }],
+        domainGaps: ['No distributed systems experience'],
+      };
+      break;
+    case 'ATS':
+      body = {
+        ...baseFields,
+        keywordMap: [{ jdKeyword: 'TypeScript', status: 'exact_match', location: 'Skills section', variants: [] }],
+        formatCompliance: {
+          sectionHeaders: { standard: true, issues: [] },
+          dateFormats: { consistent: true, issues: [] },
+          parsability: { score: 95, issues: [] },
+        },
+        keywordsBySection: { Skills: ['TypeScript'] },
+        missingCriticalKeywords: ['Kubernetes'],
+      };
+      break;
+    default:
+      body = baseFields;
+  }
+
   return {
     content: [
       {
         type: 'text' as const,
-        text: JSON.stringify({
-          persona,
-          findings: [`Finding from ${persona}`],
-          suggestions: [`Suggestion from ${persona}`],
-          score,
-        }),
+        text: JSON.stringify(body),
       },
     ],
   };
@@ -180,15 +226,13 @@ describe('Deep Analysis Service', () => {
       '[]'
     );
 
-    // Each review has expected fields
+    // Each review has base fields from the new structured types
     for (const review of result.reviews) {
       expect(review).toHaveProperty('persona');
-      expect(review).toHaveProperty('findings');
-      expect(review).toHaveProperty('suggestions');
       expect(review).toHaveProperty('score');
-      expect(Array.isArray(review.findings)).toBe(true);
-      expect(Array.isArray(review.suggestions)).toBe(true);
+      expect(review).toHaveProperty('summary');
       expect(typeof review.score).toBe('number');
+      expect(typeof review.summary).toBe('string');
     }
 
     // Synthesis has expected structure
@@ -259,7 +303,17 @@ describe('POST /api/deep-analysis', () => {
     const { runDeepAnalysis } = await import('@/lib/ai/deep-analysis-service');
     vi.mocked(runDeepAnalysis).mockResolvedValueOnce({
       reviews: [
-        { persona: 'Recruiter', findings: ['Good'], suggestions: ['Better'], score: 80 },
+        {
+          persona: 'Recruiter' as const,
+          score: 80,
+          summary: 'Good overall',
+          sixSecondImpression: 'Clean layout',
+          titleAlignment: { jdTitle: 'Engineer', resumeTitle: 'Engineer', aligned: true },
+          seniorityCalibration: { jdLevel: 'mid', resumeLevel: 'mid', match: true },
+          rejectionSignals: [],
+          keywordDensity: { present: ['TypeScript'], missing: [], density: '80%' },
+          passDecision: { pass: true, reasoning: 'Strong match' },
+        },
       ],
       synthesis: {
         summary: 'Good overall',

@@ -314,6 +314,8 @@ export function DedupReviewPanel({
               dismissed.push(key);
               localStorage.setItem('dedup-dismissed', JSON.stringify(dismissed));
             }
+            // Remove the pair from the dedup store so it disappears from the UI
+            useDedupStore.getState().resolvePair(pairIndex);
             onResolved();
           }}
           className="mr-3 flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"

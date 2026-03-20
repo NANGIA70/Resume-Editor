@@ -220,11 +220,11 @@ export function CoverLetterDialog({
             ) : (
               <Select value={selectedResumeId} onValueChange={setSelectedResumeId}>
                 <SelectTrigger className="w-full" id="cl-resume">
-                  <SelectValue />
+                  <SelectValue placeholder="Select a resume..." />
                 </SelectTrigger>
                 <SelectContent>
                   {resumes.map((r) => (
-                    <SelectItem key={r.id} value={r.id}>
+                    <SelectItem key={r.id} value={r.id} label={r.name}>
                       {r.name}
                     </SelectItem>
                   ))}
