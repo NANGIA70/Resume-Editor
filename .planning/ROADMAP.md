@@ -22,7 +22,7 @@
 
 **Stats:** 5 phases, 28 plans, 15 requirements, 714+ tests
 
-**v2.0 Stats:** 6 phases + 2 inserted, 25 plans, 34 requirements, 800+ tests
+**v2.0 Stats:** 6 phases + 3 inserted (07.1, 07.2, 11.1), 28+ plans, 30 requirements (all complete), 800+ tests
 
 </details>
 
@@ -30,12 +30,13 @@
 
 **Milestone Goal:** Transform ResumeForge from a single-resume tool into a complete job application platform with authentication, multi-resume management, application tracking, and a premium redesigned UI.
 
-- [ ] **Phase 6: Auth & Database Foundation** - User accounts, session management, userId-scoped data access, schema migration
-- [ ] **Phase 7: UI Shell & Theme System** - Landing page, sidebar navigation, dark/light mode, color token migration
-- [ ] **Phase 8: Resume Management** - Multi-resume card grid, CRUD, editor migration, DOCX upload, resume tabs
-- [ ] **Phase 9: Application Tracker** - Kanban board with 6 columns, drag-and-drop, application CRUD
-- [ ] **Phase 10: Dashboard & Settings** - Stats cards, pipeline summary, quick actions, profile/API key/theme/defaults settings
+- [x] **Phase 6: Auth & Database Foundation** - User accounts, session management, userId-scoped data access, schema migration
+- [x] **Phase 7: UI Shell & Theme System** - Landing page, sidebar navigation, dark/light mode, color token migration
+- [x] **Phase 8: Resume Management** - Multi-resume card grid, CRUD, editor migration, DOCX upload, resume tabs
+- [x] **Phase 9: Application Tracker** - Kanban board with 6 columns, drag-and-drop, application CRUD
+- [x] **Phase 10: Dashboard & Settings** - Stats cards, pipeline summary, quick actions, profile/API key/theme/defaults settings
 - [x] **Phase 11: Experience Bank Dedup & AI Enhancement** - Fuzzy dedup with merge UI, deep analysis mode, cover letter generation
+- [ ] **Phase 11.1: Deep Analysis AI Pipeline Overhaul (INSERTED)** - Fix shallow personas, add judge/arbitrator, eliminate keyword duplication, enforce rules.txt
 
 ## Phase Details
 
@@ -150,12 +151,12 @@ Plans:
   2. User can review duplicate pairs in a side-by-side comparison and merge them into a single canonical entry
   3. User can toggle "Deep Analysis" mode before tailoring, which runs multi-persona review (recruiter, hiring manager, ATS, domain expert) and produces richer suggestions
   4. User can generate a cover letter from their resume, experience bank, and target JD, formatted in their personal table template
-**Plans:** 3/4 plans executed
+**Plans:** 4/4 plans executed
 Plans:
-- [ ] 11-01-PLAN.md — Dedup detection backend (fuzzball), merge API, dedup store, sidebar badge
-- [ ] 11-02-PLAN.md — Dedup merge UI (side-by-side comparison, bullet-level controls, AI merge)
-- [ ] 11-03-PLAN.md — Deep Analysis multi-persona pipeline, toggle UI, progress stepper, insights panel
-- [ ] 11-04-PLAN.md — Cover letter generation (table + prose formats), LaTeX compilation, editable preview
+- [x] 11-01-PLAN.md — Dedup detection backend (fuzzball), merge API, dedup store, sidebar badge
+- [x] 11-02-PLAN.md — Dedup merge UI (side-by-side comparison, bullet-level controls, AI merge)
+- [x] 11-03-PLAN.md — Deep Analysis multi-persona pipeline, toggle UI, progress stepper, insights panel
+- [x] 11-04-PLAN.md — Cover letter generation (table + prose formats), LaTeX compilation, editable preview
 
 ## Progress
 
@@ -203,10 +204,16 @@ Phase 9: Application Tracker      |
 Phase 10: Dashboard & Settings
     |
     v
-Phase 11: Experience Bank Dedup & AI Enhancement
+Phase 11: Experience Bank Dedup & AI Enhancement [Complete]
     |
     v
-  [v2.0 Release]
+Phase 11.1: Deep Analysis AI Pipeline Overhaul (INSERTED) [Not started]
+    |
+    v
+Phase 11.2: Resume Lineage Tree (FUTURE INSERTION)
+    |
+    v
+  [v2.x Release]
 ```
 
 ## Requirement Traceability Matrix
@@ -233,7 +240,7 @@ Phase 11: Experience Bank Dedup & AI Enhancement
 
 **v1 Coverage: 15/15 (100%)**
 
-### v2 (Active)
+### v2 (Complete)
 
 | Requirement | Description | Phase |
 |-------------|-------------|-------|
@@ -282,14 +289,23 @@ Phase 11: Experience Bank Dedup & AI Enhancement
 *Phase 09 planned: 2026-03-19*
 *Phase 10 planned: 2026-03-19*
 *Phase 11 planned: 2026-03-19*
+*Phase 11 complete: 2026-03-20*
+*Phase 11.1 inserted: 2026-03-20*
 *Derived from: REQUIREMENTS.md, research/SUMMARY.md*
 
 ### Phase 11.1: Deep Analysis AI Pipeline Overhaul (INSERTED)
 
-**Goal:** [Urgent work - to be planned]
-**Requirements**: TBD
+**Goal:** Overhaul the deep analysis AI pipeline to produce substantively better tailoring — fix shallow persona prompts, add a judge/arbitrator pass, eliminate keyword duplication, prevent meaning changes, and enforce resume writing rules throughout
+**Requirements**: TBD (quality overhaul, not new requirements)
 **Depends on:** Phase 11
-**Plans:** 0 plans
+**Plans:** TBD — run `/gsd:plan-phase 11.1` to break down
 
 Plans:
 - [ ] TBD (run /gsd:plan-phase 11.1 to break down)
+
+### Phase 11.2: Resume Lineage Tree (FUTURE INSERTION)
+
+**Goal:** Track tailored versions as children of source resumes with tree/graph visualization, parent_resume_id FK, and auto-create child on tailor (never modify original)
+**Requirements**: TBD
+**Depends on:** Phase 11.1
+**Plans:** Not yet planned

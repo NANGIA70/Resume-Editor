@@ -12,9 +12,9 @@ Given a resume and a job description, produce a meaningfully better-targeted res
 
 **Goal:** Transform ResumeForge from a single-resume tool into a complete job application platform with authentication, multi-resume management, application tracking, and a premium redesigned UI.
 
-**Progress:** 18/30 requirements complete (Phases 6-9 shipped). Phases 10-11 remaining.
+**Progress:** 30/30 requirements complete (Phases 6-11 all shipped 2026-03-20). Phase 11.1 is an inserted quality overhaul, not a new requirement.
 
-**Shipped in v2.0 so far:**
+**Shipped in v2.0:**
 - ✓ Landing page with marketing, before/after carousel, and CTA (Instrument Serif + DM Sans fonts, editorial aesthetic)
 - ✓ User authentication (email + Google OAuth via Better Auth, email verification via Resend)
 - ✓ Sidebar navigation with collapsible icon rail (Dashboard, Resumes, Applications, Experience Bank, Settings)
@@ -27,13 +27,14 @@ Given a resume and a job description, produce a meaningfully better-targeted res
 - ✓ Post-tailoring "Track this application?" prompt after PDF download
 - ✓ Full color token migration (39 files) for dark/light mode consistency
 - ✓ Resume+anvil logo, premium landing page design
+- ✓ Dashboard — bento grid with stats cards, pipeline bar, quick actions, recent activity, onboarding
+- ✓ Settings page — profile, API key (encrypted), appearance, default template/intensity
+- ✓ Experience Bank dedup — fuzzball fuzzy matching, side-by-side merge UI, AI-assisted merge
+- ✓ Deep Analysis mode — multi-persona review (recruiter, hiring manager, ATS, domain expert), toggle UI
+- ✓ Cover letter generation — table format, LaTeX compilation, editable preview, resume selector
 
-**Remaining:**
-- [ ] Dashboard with stats cards, pipeline summary, quick actions
-- [ ] Settings page (profile, API key, theme, defaults)
-- [ ] Experience bank dedup + bullet merging across versions
-- [ ] Deep Analysis mode (multi-persona AI review)
-- [ ] Cover letter generation
+**In Progress:**
+- [ ] Phase 11.1: Deep Analysis AI Pipeline Overhaul — fix shallow personas, add judge/arbitrator, eliminate keyword duplication, enforce rules.txt
 
 ## Requirements
 
@@ -55,7 +56,7 @@ Given a resume and a job description, produce a meaningfully better-targeted res
 - ✓ Real-time score updates with animated counters
 - ✓ Comprehensive resume writing rules powering all AI prompts
 
-### Shipped (v2.0 — Phases 6-9)
+### Shipped (v2.0 — Phases 6-11, all complete)
 
 - ✓ Email + Google OAuth authentication with email verification
 - ✓ Session persistence, route protection, defense-in-depth auth
@@ -70,14 +71,15 @@ Given a resume and a job description, produce a meaningfully better-targeted res
 - ✓ Application kanban board with 6 columns and drag-and-drop
 - ✓ Application detail drawer with timeline, notes, interview rounds
 - ✓ Post-tailoring application tracking prompt
+- ✓ Dashboard with stats cards, pipeline summary, quick actions, onboarding
+- ✓ Settings page (profile, API key management, theme, defaults)
+- ✓ Experience bank dedup + side-by-side merge UI with AI assistance
+- ✓ Deep Analysis mode (multi-persona AI review: recruiter, HM, ATS, domain expert)
+- ✓ Cover letter generation (table format, LaTeX compilation, editable preview)
 
-### Active (v2.0 — Phases 10-11)
+### In Progress (Phase 11.1 — Quality Overhaul)
 
-- [ ] Dashboard with stats cards, pipeline summary, quick actions
-- [ ] Settings page (profile, API key management, theme, defaults)
-- [ ] Experience bank dedup + bullet merging
-- [ ] Deep Analysis mode (multi-persona AI review)
-- [ ] Cover letter generation (table format)
+- [ ] Deep Analysis AI Pipeline Overhaul — fix shallow personas, add judge/arbitrator pass, eliminate keyword duplication, prevent meaning changes, enforce resume writing rules
 
 ### Out of Scope
 
@@ -92,7 +94,7 @@ Given a resume and a job description, produce a meaningfully better-targeted res
 ## Context
 
 - v1.0 complete: 5 phases, 28 plans, 15 requirements, 714+ tests
-- v2.0 in progress: 5 of 8 phases complete (6, 7, 07.1, 8, 9), 18 plans shipped
+- v2.0 complete: 9 phases shipped (6, 7, 07.1, 07.2, 8, 9, 10, 11), 30/30 requirements done; Phase 11.1 quality overhaul in progress
 - Target audience expanding from builder+friends to public users
 - Premium/exclusive meets friendly SaaS design direction
 - Instrument Serif (display) + DM Sans (body) font pairing
@@ -131,8 +133,8 @@ Given a resume and a job description, produce a meaningfully better-targeted res
 | Kanban for application tracking | Visual, intuitive, 6 fixed columns | ✓ Shipped |
 | Resume tabs in editor | Quick-switching without leaving context | ✓ Shipped |
 | CSS Grid for kanban columns | Flex scroll doesn't constrain cross-axis height | ✓ Shipped |
-| Deep Analysis mode (multi-persona AI) | Premium toggle before tailoring intensity | — Pending |
-| Cover letter generation (table format) | Leverage experience bank + JD | — Pending |
+| Deep Analysis mode (multi-persona AI) | Premium toggle before tailoring intensity | ✓ Shipped |
+| Cover letter generation (table format) | Leverage experience bank + JD | ✓ Shipped |
 
 ---
-*Last updated: 2026-03-19 after Phase 9 complete*
+*Last updated: 2026-03-20 after Phase 11 complete — all v2 requirements shipped; Phase 11.1 quality overhaul in progress*

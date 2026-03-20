@@ -32,7 +32,7 @@
 - [x] **ANLZ-03**: Each AI suggestion includes an explanation of why the change was recommended
 - [x] **ANLZ-04**: ATS score updates in real-time as the user edits
 
-## v2 Requirements (Active)
+## v2 Requirements (Complete)
 
 ### Authentication
 
@@ -71,7 +71,7 @@
 
 - [x] **DASH-01**: Dashboard shows stats cards (total resumes, active applications, avg match score)
 - [x] **DASH-02**: Dashboard shows application pipeline summary by stage
-- [ ] **DASH-03**: Dashboard provides quick actions (New Resume, New Application)
+- [x] **DASH-03**: Dashboard provides quick actions (New Resume, New Application)
 
 ### Settings
 
@@ -83,7 +83,7 @@
 ### Experience Bank Enhancement
 
 - [x] **EXPB-01**: System detects near-duplicate experience entries across resume versions
-- [ ] **EXPB-02**: User can review and merge duplicate entries with side-by-side comparison
+- [x] **EXPB-02**: User can review and merge duplicate entries with side-by-side comparison
 
 ### AI Enhancement
 
@@ -142,7 +142,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ANLZ-03 | 5 | Analysis & Feedback | Complete |
 | ANLZ-04 | 5 | Analysis & Feedback | Complete |
 
-### v2 (Active)
+### v2 (Complete)
 
 | Requirement | Phase | Phase Name | Status |
 |-------------|-------|------------|--------|
@@ -164,25 +164,26 @@ Which phases cover which requirements. Updated during roadmap creation.
 | APPL-02 | 9 | Application Tracker | Complete |
 | APPL-03 | 9 | Application Tracker | Complete |
 | APPL-04 | 9 | Application Tracker | Complete |
-| DASH-01 | 10 | Dashboard & Settings | Pending |
-| DASH-02 | 10 | Dashboard & Settings | Pending |
-| DASH-03 | 10 | Dashboard & Settings | Pending |
-| SETT-01 | 10 | Dashboard & Settings | Pending |
-| SETT-02 | 10 | Dashboard & Settings | Pending |
-| SETT-03 | 10 | Dashboard & Settings | Pending |
-| SETT-04 | 10 | Dashboard & Settings | Pending |
-| EXPB-01 | 11 | Experience Bank Dedup & AI Enhancement | Pending |
-| EXPB-02 | 11 | Experience Bank Dedup & AI Enhancement | Pending |
-| AITL-01 | 11 | Experience Bank Dedup & AI Enhancement | Pending |
-| AITL-02 | 11 | Experience Bank Dedup & AI Enhancement | Pending |
-| AITL-03 | 11 | Experience Bank Dedup & AI Enhancement | Pending |
+| DASH-01 | 10 | Dashboard & Settings | Complete |
+| DASH-02 | 10 | Dashboard & Settings | Complete |
+| DASH-03 | 10 | Dashboard & Settings | Complete |
+| SETT-01 | 10 | Dashboard & Settings | Complete |
+| SETT-02 | 10 | Dashboard & Settings | Complete |
+| SETT-03 | 10 | Dashboard & Settings | Complete |
+| SETT-04 | 10 | Dashboard & Settings | Complete |
+| EXPB-01 | 11 | Experience Bank Dedup & AI Enhancement | Complete |
+| EXPB-02 | 11 | Experience Bank Dedup & AI Enhancement | Complete |
+| AITL-01 | 11 | Experience Bank Dedup & AI Enhancement | Complete |
+| AITL-02 | 11 | Experience Bank Dedup & AI Enhancement | Complete |
+| AITL-03 | 11 | Experience Bank Dedup & AI Enhancement | Complete |
 
 **Coverage:**
 - v1 requirements: 15 total (all complete)
-- v2 requirements: 30 total
+- v2 requirements: 30 total (all complete — Phases 6-11 shipped 2026-03-20)
 - Mapped to phases: 30/30 (100%)
 - Unmapped: 0
+- Note: Phase 11.1 is a quality overhaul of existing features, not a new requirement
 
 ---
 *Requirements defined: 2026-03-09*
-*Last updated: 2026-03-16 after v2.0 roadmap creation*
+*Last updated: 2026-03-20 after Phase 11 complete — all 30 v2 requirements shipped*

@@ -32,12 +32,13 @@
 
 ---
 
-## v2.0 — Full Product Experience (In Progress)
+## v2.0 — Full Product Experience (Complete)
 
 **Started:** 2026-03-16
-**Phases:** 6–11 + 2 inserted (07.1, 07.2)
-**Requirements:** 18/30 complete
-**Plans:** 18 shipped, Phases 10-11 remaining
+**Shipped:** 2026-03-20
+**Phases:** 6–11 + 2 inserted (07.1, 07.2) = 9 phases total
+**Requirements:** 30/30 complete
+**Plans:** 28 shipped across all phases
 
 ### What Has Shipped
 
@@ -82,11 +83,22 @@
 - Post-tailoring "Track this application?" prompt
 - Sidebar collapse/expand toggle on all pages
 
-### What Remains
+**Phase 10: Dashboard & Settings** (3 plans, 2026-03-20)
+- Settings repository with userId-scoped CRUD, per-user Anthropic client
+- Settings page: profile name/email, API key (AES-256 encrypted, masked), appearance, default template/intensity
+- Dashboard: bento grid layout, stats cards (resumes, applications, match score), pipeline bar, quick actions, recent activity, onboarding card
 
-**Phase 10: Dashboard & Settings** — Stats cards, pipeline summary, quick actions, profile/API key/theme/defaults settings
+**Phase 11: Experience Bank Dedup & AI Enhancement** (4 plans, 2026-03-20)
+- Dedup detection: fuzzball token_set_ratio, category pre-grouping (job-to-job, project-to-project), scan/merge API routes, Zustand dedup store, sidebar amber badge
+- Dedup review UI: side-by-side comparison panel, bullet-level merge controls, AI-assisted merge suggestions
+- Deep Analysis pipeline: multi-persona review (recruiter, hiring manager, ATS, domain expert), Promise.allSettled for partial results, context prepended to tailor message
+- Cover letter generation: table format (user's personal template), LaTeX compilation, editable preview, resume selector dialog, buildCoverLetterLatex shared client-side
 
-**Phase 11: Experience Bank Dedup & AI Enhancement** — Fuzzy dedup with merge UI, Deep Analysis mode (multi-persona review), cover letter generation
+### In Progress (Phase 11.1 — Quality Overhaul)
+
+**Phase 11.1: Deep Analysis AI Pipeline Overhaul (INSERTED)** — Context gathered 2026-03-20, ready to plan
+- Problems identified: shallow persona prompts, no judge/arbitrator pass, keyword duplication across personas, meaning changes not caught, rules.txt not enforced
+- Run `/gsd:plan-phase 11.1` to generate implementation plans
 
 ### Key Decisions (v2.0)
 
@@ -97,7 +109,12 @@
 - Context-dependent initial status (Saved from kanban, Applied from post-tailoring)
 - Interview rounds as custom event types in timeline
 - 9-option sort dropdown over cycling button
+- Per-user Anthropic client instances (non-cached, prevents key leakage between users)
+- fuzzball token_set_ratio for dedup (order-insensitive, handles abbreviations)
+- Promise.allSettled for multi-persona pipeline (partial results usable if one persona fails)
+- buildCoverLetterLatex shared client-side (preview rebuild without extra API call)
 
 ---
 *Archive created: 2026-03-16*
-*v2.0 progress updated: 2026-03-19*
+*v2.0 complete: 2026-03-20*
+*Phase 11.1 inserted: 2026-03-20*

@@ -2,24 +2,24 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Product Experience
-current_phase: Phase 11 — Experience Bank Dedup & AI Enhancement (next)
-current_plan: Plan 2 of 4
-status: unknown
-stopped_at: Phase 11.1 context gathered — Deep Analysis overhaul
+current_phase: Phase 11.1 — Deep Analysis AI Pipeline Overhaul (INSERTED)
+current_plan: Plan 0 — not yet planned
+status: ready_to_plan
+stopped_at: Phase 11.1 context gathered — ready for /gsd:plan-phase 11.1
 last_updated: "2026-03-20T18:18:32.706Z"
 progress:
-  total_phases: 9
-  completed_phases: 7
-  total_plans: 25
-  completed_plans: 24
+  total_phases: 10
+  completed_phases: 9
+  total_plans: 28
+  completed_plans: 28
 ---
 
 # Project State: ResumeForge
 
-**Last updated:** 2026-03-19
-**Current phase:** Phase 11 — Experience Bank Dedup & AI Enhancement (next)
-**Current plan:** Plan 2 of 4
-**Overall status:** 6 of 8 v2 phases complete. Phase 11 plan 1 of 4 done.
+**Last updated:** 2026-03-20
+**Current phase:** Phase 11.1 — Deep Analysis AI Pipeline Overhaul (INSERTED, not yet planned)
+**Current plan:** Not yet planned
+**Overall status:** All 9 v2 phases complete (6, 7, 07.1, 07.2, 8, 9, 10, 11). Phase 11.1 inserted — context gathered, ready to plan.
 
 ## Phase Status
 
@@ -32,7 +32,8 @@ progress:
 | 8 | Resume Management | Complete | 4/4 |
 | 9 | Application Tracker | Complete | 3/3 |
 | 10 | Dashboard & Settings | Complete | 3/3 |
-| 11 | Experience Bank Dedup & AI Enhancement | In progress | 1/4 |
+| 11 | Experience Bank Dedup & AI Enhancement | Complete | 4/4 |
+| 11.1 | Deep Analysis AI Pipeline Overhaul (INSERTED) | Not started | 0/? |
 
 ## What Has Been Done
 
@@ -67,13 +68,21 @@ progress:
 - Plan 09-03: CRUD dialogs (create/delete), detail drawer (Sheet) with editable fields + status dropdown + notes + timeline, post-tailoring "Track this application?" prompt, interview round entries
 - Extra: Per-column search, 9-option sort dropdown, same-status drag fix, sidebar collapse toggle, CSS Grid column layout
 
-### Phase 11: Experience Bank Dedup & AI Enhancement (in progress)
+### Phase 10: Dashboard & Settings
+- Plan 10-01: Schema migration, settings repository, all API routes (dashboard + settings + profile + API key), per-user Anthropic client
+- Plan 10-02: Settings page UI (profile, API key, appearance, defaults sections)
+- Plan 10-03: Dashboard page UI (bento grid, stats, pipeline bar, quick actions, recent activity, onboarding)
+
+### Phase 11: Experience Bank Dedup & AI Enhancement
 - Plan 11-01: Dedup detection — fuzzball fuzzy matching, detectDuplicates with category pre-grouping, scan/merge API routes, Zustand dedup store, sidebar amber badge
+- Plan 11-02: Dedup review UI — side-by-side comparison panel, bullet-level merge controls, AI-assisted merge suggestions
+- Plan 11-03: Deep Analysis multi-persona pipeline — recruiter/hiring manager/ATS/domain expert personas, Promise.allSettled, context prepended to tailor prompt
+- Plan 11-04: Cover letter generation — table format (user's personal template), LaTeX compilation, editable preview, resume selector dialog, buildCoverLetterLatex shared client-side
 
 ## What Is Next
 
-- Phase 11 Plan 02: Dedup review UI
-- Phase 11 Plan 03-04: AI enhancement features
+- Phase 11.1: Deep Analysis AI Pipeline Overhaul — run `/gsd:plan-phase 11.1` to generate plans
+  - Problems to solve: shallow persona prompts, no judge/arbitrator, keyword duplication, meaning changes, rules.txt not respected
 
 ## Decisions Made
 
@@ -103,10 +112,10 @@ progress:
 | fuzzball token_set_ratio for entry dedup | 2026-03-19 | Order-insensitive comparison handles "Acme Corp" vs "Acme Corporation" |
 | Category pre-grouping in dedup | 2026-03-19 | Only compare job-to-job, project-to-project — avoids cross-type false positives |
 | Ephemeral dedup Zustand store | 2026-03-19 | Scan results are transient, no persistence needed |
-- [Phase 11]: buildCoverLetterLatex shared client-side for preview LaTeX rebuild without extra API call
-- [Phase 11]: Resume selector in cover letter dialog (user picks which resume, not auto-selected)
-- [Phase 11]: Promise.allSettled for multi-persona pipeline: partial results usable if one persona fails
-- [Phase 11]: Deep analysis context prepended to tailor user message before JD content
+| buildCoverLetterLatex shared client-side | 2026-03-20 | Preview LaTeX rebuild without extra API call |
+| Resume selector in cover letter dialog | 2026-03-20 | User picks which resume, not auto-selected |
+| Promise.allSettled for multi-persona pipeline | 2026-03-20 | Partial results usable if one persona fails |
+| Deep analysis context prepended to tailor message | 2026-03-20 | Context before JD content for better signal ordering |
 
 ## Roadmap Evolution
 
@@ -149,9 +158,12 @@ progress:
 | 09-02 | 4min | 2 | 7 |
 | 09-03 | 7min | 3 | 9 |
 | 10-01 | 5min | 2 | 15 |
+| 10-02 | ~8min | 3 | 9 |
+| 10-03 | ~6min | 2 | 8 |
 | 11-01 | 5min | 2 | 8 |
-| Phase 11 P04 | 7min | 2 tasks | 9 files |
-| Phase 11 P03 | 12min | 2 tasks | 12 files |
+| 11-02 | ~8min | 2 | 7 |
+| 11-03 | 12min | 2 | 12 |
+| 11-04 | 7min | 2 | 9 |
 
 ## Blockers
 
@@ -159,19 +171,19 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Phase 11.1 context gathered — Deep Analysis overhaul
-- **Resume with:** `/gsd:execute-phase 11` for Plan 11-02 (Dedup Review UI)
+- **Stopped at:** Phase 11.1 context gathered — Deep Analysis AI Pipeline Overhaul, ready to plan
+- **Resume with:** `/gsd:plan-phase 11.1`
 
 ## Future Ideas (captured during testing)
 
 - Interview steps within application detail drawer — DONE (added in Phase 9 as custom timeline events)
 - rawLatex sync overhaul — resume formatting, add/remove bullets/sections not working properly (needs future phase)
-- Grounded quantification suggestions — instead of generic "add quantification", show a concrete rewrite of the actual bullet (Phase 11)
+- Grounded quantification suggestions — instead of generic "add quantification", show a concrete rewrite of the actual bullet — DONE (shipped in Phase 11 deep analysis)
+- Model tier switch in settings (cheap: Haiku+Sonnet vs premium: Sonnet+Opus) — per-user preference for AI cost control
+- "Generate Cover Letter" option post-tailoring — DONE (shipped in Phase 11)
+- Resume Lineage Tree (Phase 11.2, future insertion) — tailored versions as children of source resumes, tree/graph visualization under each base resume card, parent_resume_id FK, auto-create child on tailor (never modify original in place). Solves: destructive sequential tailoring, resume bloat, loss of original.
 
 ---
 *State initialized: 2026-03-09*
 *Milestone v2.0 roadmap: 2026-03-16*
-*Last comprehensive update: 2026-03-19*
-- Model tier switch in settings (cheap: Haiku+Sonnet vs premium: Sonnet+Opus) — per-user preference for AI cost control
-- "Generate Cover Letter" option post-tailoring (after downloading tailored PDF, offer to generate cover letter too)
-- Resume Lineage Tree — tailored versions as children of source resumes, tree/graph visualization under each base resume card, parent_resume_id FK, auto-create child on tailor (never modify original in place). Solves: destructive sequential tailoring, resume bloat, loss of original. v3 feature.
+*Last comprehensive update: 2026-03-20*
