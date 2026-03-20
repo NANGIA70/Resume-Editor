@@ -171,3 +171,5 @@ None currently.
 *State initialized: 2026-03-09*
 *Milestone v2.0 roadmap: 2026-03-16*
 *Last comprehensive update: 2026-03-19*
+- Model tier switch in settings (cheap: Haiku+Sonnet vs premium: Sonnet+Opus) — per-user preference for AI cost control
+- "Generate Cover Letter" option post-tailoring (after downloading tailored PDF, offer to generate cover letter too)
