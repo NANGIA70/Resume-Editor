@@ -152,12 +152,11 @@ export default function JDPage() {
     }
   }, [currentJd]);
 
-  // Start tailoring: set state and navigate to editor
-  const handleStartTailoring = useCallback(() => {
+  // Start tailoring: set state and navigate to editor with the most recent resume
+  const handleStartTailoring = useCallback(async () => {
     if (!currentJd) return;
 
     // Store JD tailoring state in sessionStorage for the editor to pick up.
-    // The tailoring store (04-04) will integrate with this in 04-07.
     const tailoringState = {
       jdId: currentJd.id,
       jdLabel: currentJd.label,
@@ -172,7 +171,20 @@ export default function JDPage() {
       JSON.stringify(tailoringState)
     );
 
-    router.push('/editor');
+    // Navigate to the most recently edited resume, or /resumes if none exist
+    try {
+      const res = await fetch('/api/resumes');
+      if (res.ok) {
+        const resumes = await res.json();
+        if (resumes.length > 0) {
+          router.push(`/editor/${resumes[0].id}`);
+          return;
+        }
+      }
+    } catch {
+      // Fall through to /resumes
+    }
+    router.push('/resumes');
   }, [currentJd, keywords, intensity, deepAnalysis, router]);
 
   const isReadyToTailor = currentJd !== null && currentJd.analysis !== null;
@@ -181,9 +193,9 @@ export default function JDPage() {
   const activeJds = jds.filter((jd) => !jd.archived);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="flex min-h-0 flex-1 flex-col bg-background">
       {/* Header */}
-      <header className="border-b border-border bg-card">
+      <header className="flex-shrink-0 border-b border-border bg-card">
         <div className="flex items-center gap-3 px-4 py-3">
           <h1 className="text-xl font-bold text-foreground">
             Job Description
@@ -192,7 +204,8 @@ export default function JDPage() {
       </header>
 
       {/* Main content */}
-      <main className="mx-auto max-w-6xl px-4 py-6">
+      <main className="flex-1 overflow-y-auto">
+        <div className="mx-auto max-w-6xl px-4 py-6">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
           {/* Left column: Form + keyword editor + intensity selector */}
           <div className="space-y-6 lg:col-span-2">
@@ -293,6 +306,7 @@ export default function JDPage() {
               />
             )}
           </div>
+        </div>
         </div>
       </main>
 
