@@ -8,9 +8,11 @@
 
 import { useState, useMemo } from 'react';
 import { nanoid } from 'nanoid';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
+import { useDedupStore } from '@/lib/store/dedup-store';
 import type { ResumeDocument, ResumeSectionType } from '@/types/resume';
 import type { ExperienceBankCategory } from '@/types/experience-bank';
 
@@ -85,6 +87,7 @@ export function BankSeedDialog({ document, open, onClose }: BankSeedDialogProps)
   const [importing, setImporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [duplicateCount, setDuplicateCount] = useState(0);
 
   // Group entries by section type for display — must be above early return
   const grouped = useMemo(() => {
@@ -155,12 +158,23 @@ export function BankSeedDialog({ document, open, onClose }: BankSeedDialogProps)
         throw new Error(data.error || 'Failed to import entries');
       }
 
+      const data = await res.json();
+
+      // Check for duplicates detected after seeding
+      const detectedDuplicates = data.duplicateCount ?? 0;
+      setDuplicateCount(detectedDuplicates);
+
+      // Trigger a scan in the dedup store to update sidebar badge
+      if (detectedDuplicates > 0) {
+        useDedupStore.getState().scanForDuplicates();
+      }
+
       setSuccess(true);
 
-      // Auto-close after short delay
+      // Auto-close after longer delay if duplicates were found (user reads the message)
       setTimeout(() => {
         onClose();
-      }, 1500);
+      }, detectedDuplicates > 0 ? 3000 : 1500);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to import entries');
     } finally {
@@ -253,8 +267,21 @@ export function BankSeedDialog({ document, open, onClose }: BankSeedDialogProps)
 
         {/* Success */}
         {success && (
-          <div className="px-5 py-2 text-sm text-green-600" data-testid="seed-success">
-            {selected.size} {selected.size === 1 ? 'entry' : 'entries'} imported to your experience bank!
+          <div className="px-5 py-2 space-y-1" data-testid="seed-success">
+            <p className="text-sm text-green-600">
+              {selected.size} {selected.size === 1 ? 'entry' : 'entries'} imported to your experience bank!
+            </p>
+            {duplicateCount > 0 && (
+              <p className="text-sm text-amber-600 dark:text-amber-400">
+                Found {duplicateCount} potential {duplicateCount === 1 ? 'duplicate' : 'duplicates'}.{' '}
+                <Link
+                  href="/bank?tab=duplicates"
+                  className="font-medium underline underline-offset-2 hover:text-amber-700 dark:hover:text-amber-300"
+                >
+                  Review now
+                </Link>
+              </p>
+            )}
           </div>
         )}
 

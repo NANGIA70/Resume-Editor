@@ -12,6 +12,20 @@ import { createElement } from 'react';
 import { cleanup } from '@testing-library/react';
 import type { ExperienceBankEntry } from '@/types/experience-bank';
 
+// Mock next/navigation for BankPage (uses useSearchParams)
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    prefetch: vi.fn(),
+    back: vi.fn(),
+    forward: vi.fn(),
+    refresh: vi.fn(),
+  }),
+  usePathname: () => '/bank',
+  useSearchParams: () => new URLSearchParams(),
+}));
+
 // Sample entry for tests
 const sampleEntry: ExperienceBankEntry = {
   id: 'entry-1',

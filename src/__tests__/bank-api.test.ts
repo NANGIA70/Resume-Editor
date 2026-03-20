@@ -30,6 +30,12 @@ vi.mock('@/lib/db/bank-repository', () => ({
   },
 }));
 
+// Mock dedup service (used by seed route for auto-detection)
+vi.mock('@/lib/dedup/dedup-service', () => ({
+  detectDuplicates: vi.fn().mockReturnValue([]),
+  matchBullets: vi.fn().mockReturnValue([]),
+}));
+
 // Import after mocking
 import { bankRepository } from '@/lib/db/bank-repository';
 
@@ -249,6 +255,7 @@ describe('POST /api/bank/seed', () => {
       makeEntry({ id: 'new-2', title: 'Entry 2' }),
     ];
     vi.mocked(bankRepository.bulkCreate).mockResolvedValue(entries);
+    vi.mocked(bankRepository.findAll).mockResolvedValue(entries);
 
     const { POST } = await import('@/app/api/bank/seed/route');
     const request = new Request('http://localhost:3000/api/bank/seed', {
@@ -274,7 +281,8 @@ describe('POST /api/bank/seed', () => {
 
     expect(response.status).toBe(201);
     const body = await response.json();
-    expect(body).toHaveLength(2);
+    expect(body.entries).toHaveLength(2);
+    expect(body.duplicateCount).toBe(0);
     expect(bankRepository.bulkCreate).toHaveBeenCalled();
   });
 

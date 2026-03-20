@@ -2,10 +2,22 @@
 
 /**
  * /bank route - Experience Bank management page.
- * Provides full CRUD for the user's professional inventory.
+ * Provides full CRUD for the user's professional inventory,
+ * plus a Duplicates tab for reviewing and merging near-duplicates.
+ *
+ * Wrapped in Suspense because BankPage uses useSearchParams.
  */
 
+import { Suspense } from 'react';
 import { BankPage } from '@/components/bank/bank-page';
+
+function BankPageLoading() {
+  return (
+    <div className="flex justify-center py-12">
+      <span className="text-sm text-muted-foreground">Loading...</span>
+    </div>
+  );
+}
 
 export default function BankRoute() {
   return (
@@ -16,7 +28,9 @@ export default function BankRoute() {
         </div>
       </header>
       <main className="mx-auto max-w-4xl px-4 py-6">
-        <BankPage />
+        <Suspense fallback={<BankPageLoading />}>
+          <BankPage />
+        </Suspense>
       </main>
     </div>
   );
