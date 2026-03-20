@@ -465,7 +465,8 @@ export async function runJudge(
     intensity,
   });
 
-  const response = await client.messages.create({
+  // Use streaming to avoid SDK timeout for long Opus calls
+  const stream = client.messages.stream({
     model: JUDGE_MODEL,
     max_tokens: JUDGE_MAX_TOKENS,
     system: [
@@ -478,12 +479,20 @@ export async function runJudge(
     messages: [{ role: 'user', content: userMessage }],
   });
 
+  const response = await stream.finalMessage();
+
   const textBlock = response.content.find((block) => block.type === 'text');
   if (!textBlock || textBlock.type !== 'text') {
     throw new Error('No text response from Opus judge');
   }
 
-  const result = JSON.parse(textBlock.text) as JudgeResult;
+  // Strip markdown code blocks if present
+  let jsonText = textBlock.text.trim();
+  if (jsonText.startsWith('```')) {
+    jsonText = jsonText.replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '');
+  }
+
+  const result = JSON.parse(jsonText) as JudgeResult;
 
   console.log(
     `[deep-analysis] Opus judge complete: ${result.suggestions.length} suggestions, ` +
