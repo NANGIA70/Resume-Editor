@@ -173,3 +173,4 @@ None currently.
 *Last comprehensive update: 2026-03-19*
 - Model tier switch in settings (cheap: Haiku+Sonnet vs premium: Sonnet+Opus) — per-user preference for AI cost control
 - "Generate Cover Letter" option post-tailoring (after downloading tailored PDF, offer to generate cover letter too)
+- Resume Lineage Tree — tailored versions as children of source resumes, tree/graph visualization under each base resume card, parent_resume_id FK, auto-create child on tailor (never modify original in place). Solves: destructive sequential tailoring, resume bloat, loss of original. v3 feature.
