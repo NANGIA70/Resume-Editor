@@ -21,6 +21,7 @@ import {
   Loader2,
   Check,
   ArrowLeftRight,
+  X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -243,29 +244,51 @@ export function DedupReviewPanel({
       data-testid="dedup-review-panel"
     >
       {/* Header */}
-      <button
-        type="button"
-        className="flex w-full items-center justify-between px-4 py-3 text-left"
-        onClick={() => setCollapsed(!collapsed)}
-      >
-        <div className="flex items-center gap-2">
-          <ArrowLeftRight className="h-4 w-4 text-amber-500" />
-          <h3 className="text-sm font-semibold text-foreground">
-            Duplicate Pair
-          </h3>
-          <Badge
-            variant="secondary"
-            className="text-[10px] bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
-          >
-            {pair.entryScore}% match
-          </Badge>
-        </div>
-        {collapsed ? (
-          <ChevronDown className="h-4 w-4 text-muted-foreground" />
-        ) : (
-          <ChevronUp className="h-4 w-4 text-muted-foreground" />
-        )}
-      </button>
+      <div className="flex items-center">
+        <button
+          type="button"
+          className="flex flex-1 items-center justify-between px-4 py-3 text-left"
+          onClick={() => setCollapsed(!collapsed)}
+        >
+          <div className="flex items-center gap-2">
+            <ArrowLeftRight className="h-4 w-4 text-amber-500" />
+            <h3 className="text-sm font-semibold text-foreground">
+              Duplicate Pair
+            </h3>
+            <Badge
+              variant="secondary"
+              className="text-[10px] bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
+            >
+              {pair.entryScore}% match
+            </Badge>
+          </div>
+          {collapsed ? (
+            <ChevronDown className="h-4 w-4 text-muted-foreground" />
+          ) : (
+            <ChevronUp className="h-4 w-4 text-muted-foreground" />
+          )}
+        </button>
+        {/* Dismiss — keep both entries as separate, not duplicates */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            // Persist dismissal in localStorage so pair won't be flagged again
+            const key = [pair.entryA.id, pair.entryB.id].sort().join(':');
+            const dismissed = JSON.parse(localStorage.getItem('dedup-dismissed') ?? '[]');
+            if (!dismissed.includes(key)) {
+              dismissed.push(key);
+              localStorage.setItem('dedup-dismissed', JSON.stringify(dismissed));
+            }
+            onResolved();
+          }}
+          className="mr-3 flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          title="Not a duplicate — keep both entries separate"
+        >
+          <X className="h-3 w-3" />
+          Keep Both
+        </button>
+      </div>
 
       {!collapsed && (
         <div className="border-t border-border px-4 pb-4 space-y-4">

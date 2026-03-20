@@ -47,9 +47,19 @@ export const useDedupStore = create<DedupStore>((set, get) => ({
       }
 
       const data = await res.json();
+      // Filter out previously dismissed pairs
+      const dismissed: string[] = JSON.parse(
+        typeof window !== 'undefined'
+          ? localStorage.getItem('dedup-dismissed') ?? '[]'
+          : '[]'
+      );
+      const pairs = (data.pairs ?? []).filter((p: DuplicatePair) => {
+        const key = [p.entryA.id, p.entryB.id].sort().join(':');
+        return !dismissed.includes(key);
+      });
       set({
-        duplicatePairs: data.pairs ?? [],
-        duplicateCount: data.count ?? 0,
+        duplicatePairs: pairs,
+        duplicateCount: pairs.length,
         isScanning: false,
         lastScanAt: new Date().toISOString(),
       });
