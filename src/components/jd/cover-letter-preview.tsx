@@ -520,7 +520,7 @@ function LetterPreview({
         style={{
           background: 'rgb(225, 225, 225)',
           margin: '-1in -1in 0 -1in',
-          padding: '0.6in 1in 0.25in 1in',
+          padding: '0.3in 1in 0.2in 1in',
         }}
       >
         {/* Name */}

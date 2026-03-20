@@ -28,6 +28,7 @@ Return ONLY valid JSON (no markdown, no code blocks) with this exact structure:
 
 ## Rules
 
+- **CRITICAL: ONE PAGE MAXIMUM.** The entire cover letter must fit on a single page when rendered in LaTeX with 1-inch margins at 12pt. Keep intro to 1-2 sentences, rows concise (1-2 sentences each cell), and gap disclosure to 1-2 sentences. 4-6 rows maximum.
 - **intro**: Personal, not generic. Reference specific aspects of the company and role. Keep to 1-2 sentences.
 - **rows**: 4-7 rows covering the most important JD requirements.
   - Each requirement should be a concise summary of a JD requirement (short phrase or sentence).
