@@ -181,8 +181,8 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 11.1-01 (bug fixes + tailoring constraints)
-- **Resume with:** `/gsd:execute-phase 11.1` (Plan 02 next)
+- **Stopped at:** Completed 11.1-02 (persona prompt overhaul with structured JSON types)
+- **Resume with:** `/gsd:execute-phase 11.1` (Plan 03 next -- Opus judge)
 
 ## Future Ideas (captured during testing)
 

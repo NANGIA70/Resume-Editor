@@ -311,7 +311,7 @@ Phase 11.2: Resume Lineage Tree (FUTURE INSERTION)
 
 Plans:
 - [x] 11.1-01-PLAN.md — Bug fixes (Keep Both, resume name) + standard tailoring prompt constraints
-- [ ] 11.1-02-PLAN.md — Persona prompt overhaul (Recruiter decision tree, HM impact scoring, Domain Expert role rubrics, ATS keyword mapping)
+- [x] 11.1-02-PLAN.md — Persona prompt overhaul (Recruiter decision tree, HM impact scoring, Domain Expert role rubrics, ATS keyword mapping)
 - [ ] 11.1-03-PLAN.md — Opus judge pipeline, interactive gap report, confidence gating, voice preservation, editor orchestration
 - [ ] 11.1-04-PLAN.md — Cover letter quality overhaul (full Overleaf template, structured editors, live preview)
 
