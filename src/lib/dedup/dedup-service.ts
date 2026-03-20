@@ -39,8 +39,40 @@ function buildEntrySignature(entry: ExperienceBankEntry): string {
  * @param entries - Array of experience bank entries to scan
  * @returns Array of duplicate pairs with entry and bullet similarity scores
  */
-export function detectDuplicates(entries: ExperienceBankEntry[]): DuplicatePair[] {
-  if (entries.length < 2) return [];
+/**
+ * Check if two entries are EXACTLY identical (title, org, dates, all bullets).
+ * Used for silent auto-dedup without user review.
+ */
+function isExactMatch(a: ExperienceBankEntry, b: ExperienceBankEntry): boolean {
+  if (a.title !== b.title) return false;
+  if (a.organization !== b.organization) return false;
+  if (a.startDate !== b.startDate) return false;
+  if (a.endDate !== b.endDate) return false;
+  if (a.bullets.length !== b.bullets.length) return false;
+  const textsA = a.bullets.map((bl) => bl.text).sort();
+  const textsB = b.bullets.map((bl) => bl.text).sort();
+  return textsA.every((t, i) => t === textsB[i]);
+}
+
+export interface DedupResult {
+  /** Near-duplicate pairs requiring user review */
+  pairs: DuplicatePair[];
+  /** IDs of entries that were exact duplicates and auto-removed */
+  autoRemovedIds: string[];
+}
+
+/**
+ * Detect near-duplicate entry pairs from a list of experience bank entries.
+ *
+ * Two passes:
+ * 1. Exact matches: silently collected for auto-removal (keep entry with earlier createdAt)
+ * 2. Fuzzy matches: pairs flagged for user review
+ *
+ * Pre-groups entries by category (only compares job-to-job, project-to-project, etc.)
+ * to avoid false positives across different entry types.
+ */
+export function detectDuplicates(entries: ExperienceBankEntry[]): DedupResult {
+  if (entries.length < 2) return { pairs: [], autoRemovedIds: [] };
 
   // Group entries by category
   const groups = new Map<string, ExperienceBankEntry[]>();
@@ -51,15 +83,35 @@ export function detectDuplicates(entries: ExperienceBankEntry[]): DuplicatePair[
   }
 
   const pairs: DuplicatePair[] = [];
+  const autoRemovedIds: string[] = [];
+  const alreadyPaired = new Set<string>();
 
   for (const group of groups.values()) {
     if (group.length < 2) continue;
 
-    // Compare all pairs within the category group
+    // Pass 1: exact matches — auto-dedup
     for (let i = 0; i < group.length; i++) {
       for (let j = i + 1; j < group.length; j++) {
         const a = group[i];
         const b = group[j];
+        if (alreadyPaired.has(a.id) || alreadyPaired.has(b.id)) continue;
+
+        if (isExactMatch(a, b)) {
+          // Keep the one created earlier, remove the other
+          const removeId = (a.createdAt ?? '') <= (b.createdAt ?? '') ? b.id : a.id;
+          autoRemovedIds.push(removeId);
+          alreadyPaired.add(a.id);
+          alreadyPaired.add(b.id);
+        }
+      }
+    }
+
+    // Pass 2: fuzzy matches (skip already-paired exact matches)
+    for (let i = 0; i < group.length; i++) {
+      for (let j = i + 1; j < group.length; j++) {
+        const a = group[i];
+        const b = group[j];
+        if (alreadyPaired.has(a.id) || alreadyPaired.has(b.id)) continue;
 
         const sigA = buildEntrySignature(a);
         const sigB = buildEntrySignature(b);
@@ -69,12 +121,14 @@ export function detectDuplicates(entries: ExperienceBankEntry[]): DuplicatePair[
         if (entryScore >= ENTRY_THRESHOLD) {
           const bulletMatches = matchBullets(a.bullets, b.bullets);
           pairs.push({ entryA: a, entryB: b, entryScore, bulletMatches });
+          alreadyPaired.add(a.id);
+          alreadyPaired.add(b.id);
         }
       }
     }
   }
 
-  return pairs;
+  return { pairs, autoRemovedIds };
 }
 
 /**

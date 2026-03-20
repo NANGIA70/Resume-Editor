@@ -74,16 +74,16 @@ const entryD = makeEntry({
 
 describe('detectDuplicates', () => {
   it('returns a duplicate pair when entries have similar title and org (>= 80)', () => {
-    const pairs = detectDuplicates([entryA, entryB]);
-    expect(pairs).toHaveLength(1);
-    expect(pairs[0].entryScore).toBeGreaterThanOrEqual(80);
-    expect(pairs[0].entryA.id).toBe('entry-a');
-    expect(pairs[0].entryB.id).toBe('entry-b');
+    const result = detectDuplicates([entryA, entryB]);
+    expect(result.pairs).toHaveLength(1);
+    expect(result.pairs[0].entryScore).toBeGreaterThanOrEqual(80);
+    expect(result.pairs[0].entryA.id).toBe('entry-a');
+    expect(result.pairs[0].entryB.id).toBe('entry-b');
   });
 
   it('returns 0 pairs when entries are completely different', () => {
-    const pairs = detectDuplicates([entryA, entryC]);
-    expect(pairs).toHaveLength(0);
+    const result = detectDuplicates([entryA, entryC]);
+    expect(result.pairs).toHaveLength(0);
   });
 
   it('pre-groups by category (job entries not compared with project entries)', () => {
@@ -95,23 +95,24 @@ describe('detectDuplicates', () => {
       title: 'Developer',
       organization: jobEntry.organization,
     });
-    const pairs = detectDuplicates([jobEntry, projectEntry]);
-    expect(pairs).toHaveLength(0);
+    const result = detectDuplicates([jobEntry, projectEntry]);
+    expect(result.pairs).toHaveLength(0);
   });
 
   it('handles empty arrays gracefully', () => {
-    expect(detectDuplicates([])).toEqual([]);
+    expect(detectDuplicates([])).toEqual({ pairs: [], autoRemovedIds: [] });
   });
 
   it('handles single-entry arrays gracefully', () => {
-    expect(detectDuplicates([entryA])).toEqual([]);
+    expect(detectDuplicates([entryA])).toEqual({ pairs: [], autoRemovedIds: [] });
   });
 
-  it('returns score near 100 for entries with identical text', () => {
+  it('auto-removes exact duplicate entries and returns them in autoRemovedIds', () => {
     const clone = makeEntry({ id: 'entry-clone' });
-    const pairs = detectDuplicates([entryA, clone]);
-    expect(pairs).toHaveLength(1);
-    expect(pairs[0].entryScore).toBeGreaterThanOrEqual(95);
+    const result = detectDuplicates([entryA, clone]);
+    expect(result.pairs).toHaveLength(0);
+    expect(result.autoRemovedIds).toHaveLength(1);
+    expect(result.autoRemovedIds[0]).toBe('entry-clone');
   });
 });
 

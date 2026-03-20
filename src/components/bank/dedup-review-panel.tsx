@@ -22,6 +22,7 @@ import {
   Check,
   ArrowLeftRight,
   X,
+  Sparkles,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -52,6 +53,7 @@ export function DedupReviewPanel({
   const [mergeError, setMergeError] = useState<string | null>(null);
   const [unmatchedKeep, setUnmatchedKeep] = useState<'all' | 'left-only' | 'right-only'>('all');
   const [collapsed, setCollapsed] = useState(false);
+  const [isAIMergingAll, setIsAIMergingAll] = useState(false);
 
   // Compute unmatched bullets
   const matchedAIds = useMemo(
@@ -184,6 +186,38 @@ export function DedupReviewPanel({
     unmatchedA,
     unmatchedB,
   ]);
+
+  // AI Merge All: send all bullets from both entries to Claude, get consolidated set
+  const handleAIMergeAll = useCallback(async () => {
+    setIsAIMergingAll(true);
+    setMergeError(null);
+    try {
+      // AI-merge each matched pair
+      for (let i = 0; i < pair.bulletMatches.length; i++) {
+        const match = pair.bulletMatches[i];
+        const res = await fetch('/api/bank/merge-bullet', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ bulletA: match.bulletA.text, bulletB: match.bulletB.text }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setBulletDecisions((prev) => {
+            const next = [...prev];
+            next[i] = 'merge';
+            return next;
+          });
+          setMergedTexts((prev) => ({ ...prev, [i]: data.merged }));
+        }
+      }
+      // Keep all unmatched bullets
+      setUnmatchedKeep('all');
+    } catch {
+      setMergeError('AI merge failed. Try individual bullet merges.');
+    } finally {
+      setIsAIMergingAll(false);
+    }
+  }, [pair.bulletMatches]);
 
   const handleConfirmMerge = useCallback(async () => {
     setIsMerging(true);
@@ -463,8 +497,22 @@ export function DedupReviewPanel({
             </div>
           )}
 
-          {/* Preview / Confirm section */}
-          <div className="flex items-center gap-2 pt-2 border-t border-border">
+          {/* Action bar */}
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleAIMergeAll}
+              disabled={isAIMergingAll}
+              data-testid="ai-merge-all-btn"
+            >
+              {isAIMergingAll ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Sparkles className="h-3.5 w-3.5" />
+              )}
+              {isAIMergingAll ? 'AI Consolidating...' : 'AI Merge All'}
+            </Button>
             <Button
               variant="outline"
               size="sm"
@@ -474,7 +522,6 @@ export function DedupReviewPanel({
               <Eye className="h-3.5 w-3.5" />
               {showPreview ? 'Hide Preview' : 'Preview Merge'}
             </Button>
-
             <Button
               size="sm"
               onClick={handleConfirmMerge}
