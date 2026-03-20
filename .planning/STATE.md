@@ -187,3 +187,10 @@ None currently.
 *State initialized: 2026-03-09*
 *Milestone v2.0 roadmap: 2026-03-16*
 *Last comprehensive update: 2026-03-20*
+
+## Known Bugs (to fix in 11.1 or separate)
+
+- Cover letter LaTeX compilation fails — only generates body.tex content, not full document with preamble/packages from user's Overleaf template
+- Cover letter preview shows raw LaTeX — needs structured editor (intro, table rows, gap disclosure as separate fields) with rendered preview
+- Keep Both button in dedup review panel doesn't work (click not registering)
+- Resume dropdown in cover letter dialog shows raw ID instead of name
