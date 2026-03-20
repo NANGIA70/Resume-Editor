@@ -1,20 +1,29 @@
 'use client';
 
 /**
- * DeepAnalysisStepper - Progress indicator showing persona completion status.
+ * DeepAnalysisStepper - Progress indicator showing the 6-step pipeline.
  *
- * Displays 5 steps: 4 personas + synthesis.
- * Steps 1-4 start simultaneously (parallel), step 5 starts after all complete.
- * Each step shows a spinner (in progress), checkmark (done), or circle (not started).
+ * Steps:
+ * 1. Recruiter screening (Sonnet)
+ * 2. Hiring Manager evaluating (Sonnet)
+ * 3. Domain Expert assessing (Sonnet)
+ * 4. ATS analyzing keywords (Sonnet)
+ * 5. Judge resolving & generating (Opus) -- pauses for gap review between 4 and 5
+ * 6. Finalizing suggestions
+ *
+ * Steps 1-4 run in parallel. Between 4 and 5, the gap report is shown.
+ * Step 5 is the big Opus call. Step 6 is suggestion processing.
  */
 
-import { Loader2, CheckCircle2, Circle } from 'lucide-react';
+import { Loader2, CheckCircle2, Circle, Pause } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { DeepAnalysisProgress } from '@/lib/store/tailoring-store';
 
 export interface DeepAnalysisStepperProps {
-  /** Progress state for each persona step */
+  /** Progress state for each pipeline step */
   progress: DeepAnalysisProgress;
+  /** Whether we are paused waiting for gap review (between steps 4 and 5) */
+  isWaitingForGapReview?: boolean;
 }
 
 interface StepConfig {
@@ -24,16 +33,18 @@ interface StepConfig {
 }
 
 const steps: StepConfig[] = [
-  { key: 'recruiter', activeLabel: 'Recruiter reviewing...', doneLabel: 'Recruiter review complete' },
-  { key: 'hiringManager', activeLabel: 'Hiring Manager reviewing...', doneLabel: 'Hiring Manager review complete' },
-  { key: 'domainExpert', activeLabel: 'Domain Expert reviewing...', doneLabel: 'Domain Expert review complete' },
-  { key: 'ats', activeLabel: 'ATS analyzing...', doneLabel: 'ATS analysis complete' },
-  { key: 'synthesis', activeLabel: 'Synthesizing suggestions...', doneLabel: 'Synthesis complete' },
+  { key: 'recruiter', activeLabel: 'Recruiter screening...', doneLabel: 'Recruiter complete' },
+  { key: 'hiringManager', activeLabel: 'Hiring Manager evaluating...', doneLabel: 'Hiring Manager complete' },
+  { key: 'domainExpert', activeLabel: 'Domain Expert assessing...', doneLabel: 'Domain Expert complete' },
+  { key: 'ats', activeLabel: 'ATS analyzing keywords...', doneLabel: 'ATS complete' },
+  { key: 'judge', activeLabel: 'Judge resolving & generating...', doneLabel: 'Judge complete' },
+  { key: 'finalizing', activeLabel: 'Finalizing suggestions...', doneLabel: 'Suggestions ready' },
 ];
 
-export function DeepAnalysisStepper({ progress }: DeepAnalysisStepperProps) {
-  // Determine which steps are active: personas (0-3) are active when any persona is not done,
-  // synthesis (4) is active only when all personas are done but synthesis is not
+export function DeepAnalysisStepper({
+  progress,
+  isWaitingForGapReview = false,
+}: DeepAnalysisStepperProps) {
   const allPersonasDone =
     progress.recruiter && progress.hiringManager && progress.domainExpert && progress.ats;
 
@@ -47,21 +58,34 @@ export function DeepAnalysisStepper({ progress }: DeepAnalysisStepperProps) {
       </p>
       {steps.map((step, index) => {
         const isDone = progress[step.key];
-        const isSynthesisStep = index === 4;
+        const isPersonaStep = index < 4;
+        const isJudgeStep = index === 4;
+        const isFinalizingStep = index === 5;
 
-        // A step is "in progress" (spinning) if:
-        // - It's a persona step (0-3) that isn't done, and at least one persona has started
-        // - It's the synthesis step (4), all personas are done, but synthesis isn't done
         let isActive = false;
-        if (isSynthesisStep) {
-          isActive = allPersonasDone && !isDone;
-        } else {
+        let isPaused = false;
+        let notStarted = false;
+
+        if (isPersonaStep) {
           // Persona steps are active from the start until done
           isActive = !isDone;
+        } else if (isJudgeStep) {
+          if (allPersonasDone && isWaitingForGapReview) {
+            // Between personas and judge: show paused state
+            isPaused = true;
+          } else if (allPersonasDone && progress.gapReview && !isDone) {
+            // Gap review done, judge is running
+            isActive = true;
+          } else {
+            notStarted = !isDone;
+          }
+        } else if (isFinalizingStep) {
+          if (progress.judge && !isDone) {
+            isActive = true;
+          } else {
+            notStarted = !isDone;
+          }
         }
-
-        // Not started: synthesis step when not all personas are done
-        const notStarted = isSynthesisStep && !allPersonasDone && !isDone;
 
         return (
           <div
@@ -72,7 +96,9 @@ export function DeepAnalysisStepper({ progress }: DeepAnalysisStepperProps) {
             {/* Icon */}
             {isDone ? (
               <CheckCircle2 className="h-4 w-4 shrink-0 text-green-600 dark:text-green-400" />
-            ) : isActive && !notStarted ? (
+            ) : isPaused ? (
+              <Pause className="h-4 w-4 shrink-0 text-amber-500 dark:text-amber-400" />
+            ) : isActive ? (
               <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" />
             ) : (
               <Circle className="h-4 w-4 shrink-0 text-muted-foreground/40" />
@@ -83,11 +109,16 @@ export function DeepAnalysisStepper({ progress }: DeepAnalysisStepperProps) {
               className={cn(
                 'text-sm',
                 isDone && 'text-foreground',
-                isActive && !notStarted && !isDone && 'text-foreground',
-                notStarted && 'text-muted-foreground/60'
+                isPaused && 'text-amber-600 dark:text-amber-400',
+                isActive && 'text-foreground',
+                notStarted && !isPaused && 'text-muted-foreground/60'
               )}
             >
-              {isDone ? step.doneLabel : step.activeLabel}
+              {isDone
+                ? step.doneLabel
+                : isPaused
+                  ? 'Waiting for gap review...'
+                  : step.activeLabel}
             </span>
           </div>
         );

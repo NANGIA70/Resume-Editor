@@ -4,16 +4,25 @@
  * TailoringToolbar component
  *
  * Horizontal toolbar shown at the top of the editor when tailoring is active.
- * Contains: MatchScoreBadge, Accept All, Reject All, Re-tailor button,
- * LaTeX diff toggle, and intensity level display.
+ *
+ * Two modes:
+ * 1. Standard tailoring: Loading spinner -> Accept All / Reject All / Re-tailor
+ * 2. Deep Analysis: 6-step stepper -> gap report UI -> judge loading -> suggestions
+ *
+ * When Deep Analysis is ON, the toolbar shows the stepper and gap report
+ * inline before suggestions are ready.
  */
 
+import { useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTailoringStore } from '@/lib/store/tailoring-store';
 import { useResumeStore } from '@/lib/store/resume-store';
 import { useAnalysisStore } from '@/lib/store/analysis-store';
 import { MatchScoreBadge } from './match-score-badge';
 import { ATSScoreBadge } from '@/components/analysis/ats-score-badge';
+import { DeepAnalysisStepper } from '@/components/jd/deep-analysis-stepper';
+import { DeepAnalysisInsights } from '@/components/jd/deep-analysis-insights';
+import { GapReport } from '@/components/jd/gap-report';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 
@@ -38,12 +47,122 @@ export function TailoringToolbar() {
   const document = useResumeStore((s) => s.document);
   const atsResult = useAnalysisStore((s) => s.atsResult);
 
+  // Deep Analysis state
+  const deepAnalysisEnabled = useTailoringStore((s) => s.deepAnalysisEnabled);
+  const isRunningDeepAnalysis = useTailoringStore((s) => s.isRunningDeepAnalysis);
+  const deepAnalysisProgress = useTailoringStore((s) => s.deepAnalysisProgress);
+  const gapReport = useTailoringStore((s) => s.gapReport);
+  const personaReviews = useTailoringStore((s) => s.personaReviews);
+  const reasoningTraces = useTailoringStore((s) => s.reasoningTraces);
+
   const hasRawLatex = typeof (document as unknown as Record<string, unknown>).rawLatex === 'string';
 
-  // Removed debug console.log
+  // Handle gap report submission -- calls the judge endpoint
+  const handleGapReportSubmit = useCallback(async (checkedGapIds: string[]) => {
+    const store = useTailoringStore.getState();
+    store.setCheckedGapIds(checkedGapIds);
+    store.setDeepAnalysisProgress('gapReview', true);
+    store.setIsRunningDeepAnalysis(true);
 
-  // Show loading state when tailoring is in progress
-  if (isTailoring) {
+    const resumeDoc = useResumeStore.getState().document;
+    const currentJd = store.currentJd;
+    const jdAnalysis = store.jdAnalysis;
+
+    try {
+      const res = await fetch('/api/deep-analysis', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          resumeDocument: resumeDoc,
+          jdContent: currentJd?.content ?? '',
+          jdAnalysis: jdAnalysis ?? {},
+          bankEntries: [],
+          checkedGaps: checkedGapIds,
+          personaReviews: store.personaReviews,
+          intensity: store.tailoringIntensity,
+        }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.error || `Judge analysis failed (${res.status})`);
+      }
+
+      const result = await res.json();
+
+      store.setDeepAnalysisProgress('judge', true);
+
+      // Build default match score if missing
+      const emptyCategory = { score: 0, matched: 0, total: 0, details: [] };
+      const defaultMatchScore = {
+        overall: 0,
+        breakdown: {
+          hardSkills: emptyCategory,
+          softSkills: emptyCategory,
+          keywords: emptyCategory,
+          structure: emptyCategory,
+        },
+      };
+
+      const tailoringResult = {
+        suggestions: result.suggestions || [],
+        swapSuggestions: result.swapSuggestions || [],
+        matchScore: result.matchScore || defaultMatchScore,
+        warnings: result.warnings || [],
+        reasoningTraces: result.reasoningTraces || [],
+      };
+
+      store.setTailoringResult(tailoringResult);
+      store.setDeepAnalysisProgress('finalizing', true);
+      store.setIsRunningDeepAnalysis(false);
+      store.setIsTailoring(false);
+    } catch (err) {
+      store.setTailoringError(
+        err instanceof Error ? err.message : 'Judge analysis failed'
+      );
+      store.setIsRunningDeepAnalysis(false);
+      store.setIsTailoring(false);
+    }
+  }, []);
+
+  // --- Deep Analysis: Show stepper + gap report ---
+  if (deepAnalysisEnabled && isRunningDeepAnalysis) {
+    const allPersonasDone =
+      deepAnalysisProgress.recruiter &&
+      deepAnalysisProgress.hiringManager &&
+      deepAnalysisProgress.domainExpert &&
+      deepAnalysisProgress.ats;
+
+    const isWaitingForGapReview = allPersonasDone && !deepAnalysisProgress.gapReview;
+
+    return (
+      <div className="border-b bg-muted/30 px-3 py-3 space-y-3">
+        <DeepAnalysisStepper
+          progress={deepAnalysisProgress}
+          isWaitingForGapReview={isWaitingForGapReview}
+        />
+
+        {/* Gap Report: shown when personas are done but gap review hasn't been submitted */}
+        {isWaitingForGapReview && gapReport && (
+          <GapReport
+            items={gapReport.items}
+            currentScore={gapReport.currentScore}
+            projectedScoreRange={gapReport.projectedScoreRange}
+            onSubmit={handleGapReportSubmit}
+            isSubmitting={false}
+          />
+        )}
+
+        {/* Persona insights (collapsible, available after personas complete) */}
+        {allPersonasDone && personaReviews && personaReviews.length > 0 && (
+          <DeepAnalysisInsights personaReviews={personaReviews} />
+        )}
+      </div>
+    );
+  }
+
+  // Show loading state when standard tailoring is in progress (non-deep-analysis)
+  if (isTailoring && !deepAnalysisEnabled) {
     return (
       <div
         className="flex items-center gap-2 border-b bg-primary/10 px-3 py-1.5"
@@ -68,7 +187,7 @@ export function TailoringToolbar() {
         data-testid="tailoring-toolbar-error"
       >
         <span className="text-xs font-medium text-red-700 dark:text-red-400">
-          Tailoring failed: {tailoringError}
+          {deepAnalysisEnabled ? 'Deep Analysis' : 'Tailoring'} failed: {tailoringError}
         </span>
         <Button
           variant="ghost"
@@ -85,75 +204,89 @@ export function TailoringToolbar() {
   if (suggestions.length === 0) return null;
 
   return (
-    <div
-      className="flex items-center gap-2 border-b bg-muted/50 px-3 py-1.5 flex-wrap"
-      data-testid="tailoring-toolbar"
-    >
-      {atsResult && <ATSScoreBadge result={atsResult} />}
-      <MatchScoreBadge />
-
-      <Separator orientation="vertical" className="mx-1 h-5" />
-
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => acceptAllSuggestions()}
-        aria-label="Accept All"
-        className="text-xs"
+    <div className="border-b">
+      {/* Action toolbar */}
+      <div
+        className="flex items-center gap-2 bg-muted/50 px-3 py-1.5 flex-wrap"
+        data-testid="tailoring-toolbar"
       >
-        Accept All
-      </Button>
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => rejectAllSuggestions()}
-        aria-label="Reject All"
-        className="text-xs"
-      >
-        Reject All
-      </Button>
+        {atsResult && <ATSScoreBadge result={atsResult} />}
+        <MatchScoreBadge />
 
-      <Separator orientation="vertical" className="mx-1 h-5" />
+        <Separator orientation="vertical" className="mx-1 h-5" />
 
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => router.push('/jd')}
-        aria-label="Re-tailor"
-        className="text-xs"
-      >
-        Re-tailor
-      </Button>
-
-      {hasRawLatex && (
         <Button
-          variant={showLatexDiff ? 'default' : 'ghost'}
+          variant="ghost"
           size="sm"
-          onClick={() => toggleLatexDiff()}
-          aria-label="LaTeX Diff"
+          onClick={() => acceptAllSuggestions()}
+          aria-label="Accept All"
           className="text-xs"
         >
-          LaTeX Diff
+          Accept All
         </Button>
-      )}
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => rejectAllSuggestions()}
+          aria-label="Reject All"
+          className="text-xs"
+        >
+          Reject All
+        </Button>
 
-      <Separator orientation="vertical" className="mx-1 h-5" />
+        <Separator orientation="vertical" className="mx-1 h-5" />
 
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => clearTailoring()}
-        aria-label="Done Reviewing"
-        className="text-xs text-muted-foreground hover:text-destructive"
-      >
-        Done Reviewing
-      </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => router.push('/jd')}
+          aria-label="Re-tailor"
+          className="text-xs"
+        >
+          Re-tailor
+        </Button>
 
-      <div className="ml-auto">
-        <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-          {intensityLabels[intensity] ?? intensity}
-        </span>
+        {hasRawLatex && (
+          <Button
+            variant={showLatexDiff ? 'default' : 'ghost'}
+            size="sm"
+            onClick={() => toggleLatexDiff()}
+            aria-label="LaTeX Diff"
+            className="text-xs"
+          >
+            LaTeX Diff
+          </Button>
+        )}
+
+        <Separator orientation="vertical" className="mx-1 h-5" />
+
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => clearTailoring()}
+          aria-label="Done Reviewing"
+          className="text-xs text-muted-foreground hover:text-destructive"
+        >
+          Done Reviewing
+        </Button>
+
+        <div className="ml-auto">
+          <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+            {intensityLabels[intensity] ?? intensity}
+          </span>
+        </div>
       </div>
+
+      {/* Deep Analysis insights (persona reviews + reasoning traces) */}
+      {deepAnalysisEnabled && personaReviews && personaReviews.length > 0 && (
+        <div className="px-3 py-2">
+          <DeepAnalysisInsights
+            personaReviews={personaReviews}
+            suggestions={suggestions}
+            reasoningTraces={reasoningTraces.length > 0 ? reasoningTraces : undefined}
+          />
+        </div>
+      )}
     </div>
   );
 }

@@ -168,15 +168,64 @@ export default function EditorPage({
     if (state.analysis) tailoringStore.setJdAnalysis(state.analysis);
     tailoringStore.setIntensity(state.intensity);
 
-    tailoringStore.setIsTailoring(true);
-    tailoringStore.setTailoringError(null);
-
     const resumeDoc = useResumeStore.getState().document;
-
     const docWithLatex = resumeDoc as unknown as Record<string, unknown>;
     if (typeof docWithLatex.rawLatex === 'string') {
       tailoringStore.setOriginalRawLatex(docWithLatex.rawLatex);
     }
+
+    // --- Deep Analysis flow (replaces standard tailoring when ON) ---
+    if (state.deepAnalysis) {
+      tailoringStore.setDeepAnalysisEnabled(true);
+      tailoringStore.setIsRunningDeepAnalysis(true);
+      tailoringStore.setIsTailoring(true);
+      tailoringStore.setTailoringError(null);
+
+      // Phase 1: Call gap-report endpoint (runs 4 personas + builds gap report)
+      fetch('/api/deep-analysis/gap-report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          resumeDocument: resumeDoc,
+          jdContent: state.jdContent,
+          jdAnalysis: state.analysis,
+          bankEntries: [],
+        }),
+      })
+        .then(async (res) => {
+          if (!res.ok) {
+            const data = await res.json().catch(() => null);
+            throw new Error(data?.error || `Persona analysis failed (${res.status})`);
+          }
+          return res.json();
+        })
+        .then((result) => {
+          // Mark all 4 persona steps as complete
+          tailoringStore.setDeepAnalysisProgress('recruiter', true);
+          tailoringStore.setDeepAnalysisProgress('hiringManager', true);
+          tailoringStore.setDeepAnalysisProgress('domainExpert', true);
+          tailoringStore.setDeepAnalysisProgress('ats', true);
+
+          // Store persona reviews and gap report
+          tailoringStore.setPersonaReviews(result.reviews);
+          tailoringStore.setGapReport(result.gapReport);
+
+          // Pipeline pauses here -- user interacts with gap report.
+          // The TailoringToolbar will show the gap report UI.
+          // When user clicks "Run Judge Analysis", the toolbar calls the judge endpoint.
+        })
+        .catch((err) => {
+          tailoringStore.setTailoringError(err.message || 'Deep analysis failed');
+          tailoringStore.setIsRunningDeepAnalysis(false);
+          tailoringStore.setIsTailoring(false);
+        });
+
+      return; // Do NOT fall through to standard tailoring
+    }
+
+    // --- Standard tailoring flow (Deep Analysis OFF) ---
+    tailoringStore.setIsTailoring(true);
+    tailoringStore.setTailoringError(null);
 
     fetch('/api/tailor', {
       method: 'POST',

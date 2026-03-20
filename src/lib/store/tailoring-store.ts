@@ -7,6 +7,7 @@
  * - Intensity level selection
  * - Loading/error states
  * - LaTeX diff toggle
+ * - Deep analysis state (gap report, persona reviews, judge progress)
  *
  * This is a SEPARATE store from the resume store. It is NOT persisted
  * to localStorage -- tailoring state is ephemeral and resets on page reload.
@@ -17,7 +18,7 @@
  */
 
 import { create } from 'zustand';
-import type { BulletSuggestion, SwapSuggestion } from '@/types/tailoring';
+import type { BulletSuggestion, SwapSuggestion, ReasoningTrace } from '@/types/tailoring';
 import type {
   JobDescription,
   JDAnalysis,
@@ -29,7 +30,11 @@ import {
   revertSuggestion,
 } from '@/lib/ai/suggestion-applier';
 import { useResumeStore } from '@/lib/store/resume-store';
-import type { DeepAnalysisResult } from '@/lib/ai/deep-analysis-service';
+import type {
+  DeepAnalysisResult,
+  PersonaReview,
+  GapReport,
+} from '@/lib/ai/deep-analysis-service';
 
 // --- Types ---
 
@@ -49,13 +54,21 @@ function findSuggestionByKey(
   return suggestions.find((s) => suggestionKey(s) === key);
 }
 
-/** Deep analysis progress tracker for each persona step */
+/**
+ * Deep analysis progress tracker for the 6-step pipeline.
+ *
+ * Steps 1-4: persona calls (parallel Sonnet)
+ * Step 5: judge call (Opus) -- requires gapReview to be true first
+ * Step 6: finalizing (suggestion processing)
+ */
 export interface DeepAnalysisProgress {
   recruiter: boolean;
   hiringManager: boolean;
   domainExpert: boolean;
   ats: boolean;
-  synthesis: boolean;
+  gapReview: boolean;
+  judge: boolean;
+  finalizing: boolean;
 }
 
 export interface TailoringStoreState {
@@ -68,6 +81,9 @@ export interface TailoringStoreState {
   suggestions: BulletSuggestion[];
   swapSuggestions: SwapSuggestion[];
   matchScore: MatchScoreBreakdown | null;
+
+  // Reasoning traces (from Opus judge, Deep Analysis only)
+  reasoningTraces: ReasoningTrace[];
 
   // Decisions
   suggestionDecisions: Record<string, SuggestionDecision>;
@@ -88,6 +104,11 @@ export interface TailoringStoreState {
   deepAnalysisResult: DeepAnalysisResult | null;
   isRunningDeepAnalysis: boolean;
   deepAnalysisProgress: DeepAnalysisProgress;
+
+  // Gap report state (new pipeline)
+  gapReport: GapReport | null;
+  checkedGapIds: string[];
+  personaReviews: PersonaReview[] | null;
 }
 
 export interface TailoringStoreActions {
@@ -102,6 +123,7 @@ export interface TailoringStoreActions {
     swapSuggestions: SwapSuggestion[];
     matchScore: MatchScoreBreakdown;
     warnings: string[];
+    reasoningTraces?: ReasoningTrace[];
   }) => void;
 
   // Accept/reject
@@ -125,6 +147,12 @@ export interface TailoringStoreActions {
   setIsRunningDeepAnalysis: (v: boolean) => void;
   setDeepAnalysisProgress: (step: keyof DeepAnalysisProgress, done: boolean) => void;
 
+  // Gap report actions (new pipeline)
+  setGapReport: (report: GapReport) => void;
+  setCheckedGapIds: (ids: string[]) => void;
+  toggleGapItem: (id: string) => void;
+  setPersonaReviews: (reviews: PersonaReview[]) => void;
+
   // Reset
   clearTailoring: () => void;
 }
@@ -136,7 +164,9 @@ const initialDeepAnalysisProgress: DeepAnalysisProgress = {
   hiringManager: false,
   domainExpert: false,
   ats: false,
-  synthesis: false,
+  gapReview: false,
+  judge: false,
+  finalizing: false,
 };
 
 const initialState: TailoringStoreState = {
@@ -146,6 +176,7 @@ const initialState: TailoringStoreState = {
   suggestions: [],
   swapSuggestions: [],
   matchScore: null,
+  reasoningTraces: [],
   suggestionDecisions: {},
   tailoringIntensity: 'keyword',
   isTailoring: false,
@@ -156,6 +187,9 @@ const initialState: TailoringStoreState = {
   deepAnalysisResult: null,
   isRunningDeepAnalysis: false,
   deepAnalysisProgress: { ...initialDeepAnalysisProgress },
+  gapReport: null,
+  checkedGapIds: [],
+  personaReviews: null,
 };
 
 export const useTailoringStore = create<TailoringStore>()((set, get) => ({
@@ -189,6 +223,7 @@ export const useTailoringStore = create<TailoringStore>()((set, get) => ({
       suggestions: result.suggestions,
       swapSuggestions: result.swapSuggestions,
       matchScore: result.matchScore,
+      reasoningTraces: result.reasoningTraces ?? [],
       suggestionDecisions: decisions,
       tailoringError: null,
     });
@@ -328,6 +363,28 @@ export const useTailoringStore = create<TailoringStore>()((set, get) => ({
         [step]: done,
       },
     })),
+
+  // --- Gap Report ---
+
+  setGapReport: (report) =>
+    set({
+      gapReport: report,
+      checkedGapIds: report.items.filter((i) => i.checked).map((i) => i.id),
+    }),
+
+  setCheckedGapIds: (ids) => set({ checkedGapIds: ids }),
+
+  toggleGapItem: (id) =>
+    set((state) => {
+      const isChecked = state.checkedGapIds.includes(id);
+      return {
+        checkedGapIds: isChecked
+          ? state.checkedGapIds.filter((gid) => gid !== id)
+          : [...state.checkedGapIds, id],
+      };
+    }),
+
+  setPersonaReviews: (reviews) => set({ personaReviews: reviews }),
 
   // --- Reset ---
 
