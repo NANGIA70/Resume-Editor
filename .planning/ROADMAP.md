@@ -177,6 +177,7 @@ Plans:
 | 9. Application Tracker | v2.0 | 3/3 | Complete | 2026-03-19 |
 | 10. Dashboard & Settings | v2.0 | 3/3 | Complete | 2026-03-19 |
 | 11. Experience Bank Dedup & AI Enhancement | v2.0 | 4/4 | Complete | 2026-03-20 |
+| 11.1 Deep Analysis AI Pipeline Overhaul | v2.0 | 1/4 | In Progress | - |
 
 ## Dependency Graph
 
@@ -309,7 +310,7 @@ Phase 11.2: Resume Lineage Tree (FUTURE INSERTION)
 **Plans:** 4 plans
 
 Plans:
-- [ ] 11.1-01-PLAN.md — Bug fixes (Keep Both, resume name) + standard tailoring prompt constraints
+- [x] 11.1-01-PLAN.md — Bug fixes (Keep Both, resume name) + standard tailoring prompt constraints
 - [ ] 11.1-02-PLAN.md — Persona prompt overhaul (Recruiter decision tree, HM impact scoring, Domain Expert role rubrics, ATS keyword mapping)
 - [ ] 11.1-03-PLAN.md — Opus judge pipeline, interactive gap report, confidence gating, voice preservation, editor orchestration
 - [ ] 11.1-04-PLAN.md — Cover letter quality overhaul (full Overleaf template, structured editors, live preview)
