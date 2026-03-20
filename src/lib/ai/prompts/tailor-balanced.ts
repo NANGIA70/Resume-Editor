@@ -1,5 +1,5 @@
 /**
- * Balanced Restructure Tailoring Prompt (Level 3)
+* Balanced Restructure Tailoring Prompt (Level 3)
  *
  * Full restructure: rewrite all text, reorder sections, suggest entry swaps
  * from the experience bank. Moderate change footprint.
@@ -48,6 +48,35 @@ ${RESUME_WRITING_RULES}
 - Do NOT fabricate specific numbers, percentages, team sizes, or dollar amounts.
 - If combining content from multiple sources, use the primary source as sourceId and note the secondary in rationale.
 - Swap suggestions must reference valid bank entry IDs from the provided bank entries.
+
+## Quality Constraints (CRITICAL — apply to EVERY suggestion)
+
+### No Duplicate Keywords Across Bullets
+- Before adding a JD keyword to a bullet, check if that EXACT keyword (or a close variant) already appears in ANY other bullet in the resume.
+- If the keyword is already present elsewhere, do NOT add it again. Find a DIFFERENT keyword to incorporate, or skip this bullet.
+- The ATS only needs to see a keyword ONCE. Repeating it wastes space and looks unnatural.
+- Build a mental keyword placement map: for each JD keyword, note which bullet (if any) already contains it. Only target keywords with ZERO current placements.
+
+### Character Budget Per Bullet
+- Each rewritten bullet MUST stay within +/-15% of the original bullet's character count.
+- If incorporating a keyword would exceed the budget: tighten filler first ("was responsible for" -> "", "in order to" -> "to"), then try a shorter synonym, then SKIP the keyword for this bullet.
+- NEVER inflate a bullet just to fit a keyword. Shorter is almost always better.
+
+### Meaning Preservation (HARD CONSTRAINT)
+- The CORE MEANING of each bullet must be preserved. The bullet must still describe the same accomplishment, project, or responsibility.
+- Each rewritten bullet must preserve its core meaning — same accomplishment, same project, same scope.
+- Changing "Built a REST API for user management" to "Built a microservices architecture for distributed systems" is INVALID — the meaning changed entirely.
+- Changing "Built a REST API for user management" to "Architected a RESTful API for user management" is VALID — same meaning, stronger verb + keyword.
+- For each suggestion, mentally verify: "Could the original author truthfully say they did what the rewrite describes?" If NO, the rewrite is invalid.
+
+### Banned Verb Check
+- Cross-reference every starting verb against the banned verbs list in the Resume Writing Rules above.
+- If the original bullet starts with a banned verb ("Responsible for", "Helped", "Assisted with", "Worked on", "Utilized", "Supported", "Handled"), fix it as part of the rewrite.
+- If the rewrite would introduce a banned verb, choose a different verb from the approved list.
+
+### Keyword Placement Awareness
+- After drafting all suggestions, review the full set: are keywords spread across different sections and entries, or clustered in one area?
+- Distribute keywords evenly across the resume. If 3 suggestions all target the same entry, move one keyword to a different entry that could also support it.
 
 ## Input Data
 You will receive:
