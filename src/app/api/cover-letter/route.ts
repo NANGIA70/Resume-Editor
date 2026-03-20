@@ -4,7 +4,7 @@
  * Generates a cover letter using Claude AI.
  *
  * Accepts format (table/prose), resume data, JD content, and user details.
- * Returns the generated content (for editing) and complete LaTeX (for PDF).
+ * Returns structured content (for the editor fields) and complete LaTeX (for PDF).
  *
  * Requires authentication via requireAuth().
  */
@@ -24,6 +24,7 @@ const requestSchema = z.object({
   userName: z.string().min(1),
   userEmail: z.string().min(1),
   userPhone: z.string().optional().default(''),
+  userLinkedin: z.string().optional().default(''),
   companyName: z.string().min(1),
   recipientName: z.string().optional().default('Hiring Manager'),
 });
@@ -51,7 +52,7 @@ export async function POST(request: Request) {
   const data = parseResult.data;
 
   try {
-    console.log('[cover-letter] Request validated. Format:', data.format, 'Company:', data.companyName, 'ResumeDoc type:', typeof data.resumeDocument, 'Has sections:', !!(data.resumeDocument as Record<string,unknown>)?.sections);
+    console.log('[cover-letter] Request validated. Format:', data.format, 'Company:', data.companyName);
     const client = await getAnthropicClientForUser(session.user.id);
     const result = await generateCoverLetter(client, {
       format: data.format,
@@ -62,12 +63,13 @@ export async function POST(request: Request) {
       userName: data.userName,
       userEmail: data.userEmail,
       userPhone: data.userPhone,
+      userLinkedin: data.userLinkedin,
       companyName: data.companyName,
       recipientName: data.recipientName,
     });
 
     return NextResponse.json({
-      content: result.content,
+      structuredContent: result.structuredContent,
       latex: result.latex,
       format: result.format,
     });

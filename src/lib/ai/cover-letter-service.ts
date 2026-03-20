@@ -6,7 +6,10 @@
  *
  * Two formats supported:
  * - Table: Two-column requirement-to-experience mapping with gap disclosure
- * - Prose: Traditional 3-4 paragraph professional cover letter
+ * - Prose: Traditional 4 paragraph professional cover letter
+ *
+ * AI generates structured JSON content that maps to editor fields.
+ * LaTeX is built from the structured content for PDF compilation.
  */
 
 import type Anthropic from '@anthropic-ai/sdk';
@@ -19,6 +22,24 @@ import { COVER_LETTER_PROSE_PROMPT } from '@/lib/ai/prompts/cover-letter-prose';
 // ---------------------------------------------------------------------------
 
 export type CoverLetterFormat = 'table' | 'prose';
+
+/** Structured content for table-format cover letter */
+export interface TableCoverLetterContent {
+  intro: string;
+  rows: Array<{
+    requirement: string;
+    experience: string;
+  }>;
+  gapDisclosure: string;
+}
+
+/** Structured content for prose-format cover letter */
+export interface ProseCoverLetterContent {
+  opening: string;
+  technical: string;
+  impact: string;
+  closing: string;
+}
 
 export interface CoverLetterRequest {
   format: CoverLetterFormat;
@@ -36,6 +57,8 @@ export interface CoverLetterRequest {
   userEmail: string;
   /** User's phone (optional) */
   userPhone?: string;
+  /** User's LinkedIn handle (optional) */
+  userLinkedin?: string;
   /** Target company name */
   companyName: string;
   /** Recipient name (default: Hiring Manager) */
@@ -44,8 +67,8 @@ export interface CoverLetterRequest {
 
 export interface CoverLetterResult {
   format: CoverLetterFormat;
-  /** Raw body content for editing (LaTeX body, no preamble) */
-  content: string;
+  /** Structured content for the editor fields */
+  structuredContent: TableCoverLetterContent | ProseCoverLetterContent;
   /** Complete LaTeX document ready for compilation */
   latex: string;
 }
@@ -61,16 +84,16 @@ const GENERATION_MODEL = 'claude-sonnet-4-20250514';
 // ---------------------------------------------------------------------------
 
 /**
- * Generate cover letter body content via Claude.
+ * Generate cover letter body content via Claude as structured JSON.
  *
  * @param client - Anthropic SDK client instance
  * @param request - Cover letter generation request
- * @returns The generated body content string (LaTeX formatted)
+ * @returns Structured content (TableCoverLetterContent or ProseCoverLetterContent)
  */
 export async function generateCoverLetterContent(
   client: Anthropic,
   request: CoverLetterRequest,
-): Promise<string> {
+): Promise<TableCoverLetterContent | ProseCoverLetterContent> {
   const systemPrompt =
     request.format === 'table'
       ? COVER_LETTER_TABLE_PROMPT
@@ -91,11 +114,37 @@ export async function generateCoverLetterContent(
   });
 
   const block = response.content[0];
-  if (block.type === 'text') {
-    return block.text.trim();
+  if (block.type !== 'text') {
+    throw new Error('Unexpected response format from Claude');
   }
 
-  throw new Error('Unexpected response format from Claude');
+  // Parse the JSON response — Claude may wrap it in markdown code blocks
+  const rawText = block.text.trim();
+  const jsonText = rawText.replace(/^```(?:json)?\s*/, '').replace(/\s*```$/, '').trim();
+
+  try {
+    const parsed = JSON.parse(jsonText);
+
+    if (request.format === 'table') {
+      // Validate table structure
+      if (!parsed.intro || !Array.isArray(parsed.rows) || !parsed.gapDisclosure) {
+        throw new Error('Invalid table format: missing intro, rows, or gapDisclosure');
+      }
+      return parsed as TableCoverLetterContent;
+    } else {
+      // Validate prose structure
+      if (!parsed.opening || !parsed.technical || !parsed.impact || !parsed.closing) {
+        throw new Error('Invalid prose format: missing opening, technical, impact, or closing');
+      }
+      return parsed as ProseCoverLetterContent;
+    }
+  } catch (err) {
+    if (err instanceof SyntaxError) {
+      console.error('[cover-letter] Failed to parse JSON from Claude:', jsonText.slice(0, 200));
+      throw new Error('Claude returned invalid JSON. Please try again.');
+    }
+    throw err;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -103,26 +152,28 @@ export async function generateCoverLetterContent(
 // ---------------------------------------------------------------------------
 
 /**
- * Build a complete LaTeX document from cover letter body content.
+ * Build a complete LaTeX document from structured cover letter content.
  *
  * Uses the user's personal Overleaf template structure (letter documentclass,
- * charter font, shaded header banner, tabularx/booktabs for table format).
+ * charter font, shaded header banner via eso-pic, tabularx/booktabs for table format).
  *
  * @param format - Cover letter format (table or prose)
- * @param bodyContent - LaTeX body content (not escaped -- Claude outputs valid LaTeX)
+ * @param content - Structured content (TableCoverLetterContent or ProseCoverLetterContent)
  * @param userName - User's full name (will be escaped)
  * @param userEmail - User's email (will be escaped)
  * @param userPhone - User's phone number (optional, will be escaped)
+ * @param userLinkedin - User's LinkedIn handle (optional)
  * @param companyName - Company name (will be escaped)
  * @param recipientName - Recipient name (will be escaped)
  * @returns Complete LaTeX document string
  */
 export function buildCoverLetterLatex(
   format: CoverLetterFormat,
-  bodyContent: string,
+  content: TableCoverLetterContent | ProseCoverLetterContent,
   userName: string,
   userEmail: string,
   userPhone: string,
+  userLinkedin: string,
   companyName: string,
   recipientName: string,
 ): string {
@@ -130,20 +181,51 @@ export function buildCoverLetterLatex(
   const safeName = escapeLatex(userName);
   const safeEmail = escapeLatex(userEmail);
   const safePhone = userPhone ? escapeLatex(userPhone) : '';
-  const safeCompany = escapeLatex(companyName);
+  const safeLinkedin = userLinkedin ? escapeLatex(userLinkedin) : '';
   const safeRecipient = escapeLatex(recipientName || 'Hiring Manager');
 
-  // Build phone line only if phone is provided
-  const phoneLine = safePhone
-    ? `\\href{tel:${safePhone}}{\\faPhone\\enspace ${safePhone}}\\hfill`
-    : '';
+  // Build contact line parts
+  const contactParts: string[] = [
+    `\\href{mailto:${safeEmail}}{\\faEnvelope\\enspace ${safeEmail}}`,
+  ];
+  if (safeLinkedin) {
+    contactParts.push(
+      `\\href{https://linkedin.com/in/${safeLinkedin}}{\\faLinkedinIn\\enspace linkedin.com/in/${safeLinkedin}}`,
+    );
+  }
+  if (safePhone) {
+    contactParts.push(
+      `\\href{tel:${safePhone}}{\\faPhone\\enspace ${safePhone}}`,
+    );
+  }
+  const contactLine = contactParts.join('\\hfill\n');
+
+  // Build body content from structured fields
+  let bodyContent: string;
+  if (format === 'table') {
+    const tc = content as TableCoverLetterContent;
+    const rows = tc.rows
+      .map(
+        (r) =>
+          `${escapeLatex(r.requirement)} &\n${escapeLatex(r.experience)} \\\\\\addlinespace`,
+      )
+      .join('\n');
+    bodyContent = `\\small\n${escapeLatex(tc.intro)}\n\n\\vspace{0.5em}\n\\begin{tabularx}{\\textwidth}{@{}p{0.36\\textwidth} X@{}}\n\\textbf{What you're looking for} & \\textbf{Where my experience overlaps} \\\\\n\\midrule\n${rows}\n\\bottomrule\n\\end{tabularx}\n\n\\vspace{0.75em}\n${escapeLatex(tc.gapDisclosure)}`;
+  } else {
+    const pc = content as ProseCoverLetterContent;
+    bodyContent = [pc.opening, pc.technical, pc.impact, pc.closing]
+      .map((p) => escapeLatex(p))
+      .join('\n\n');
+  }
 
   return `% Cover Letter generated by ResumeForge
 \\documentclass[12pt]{letter}
 \\usepackage[utf8]{inputenc}
 \\usepackage[empty]{fullpage}
 \\usepackage[hidelinks]{hyperref}
+\\usepackage{graphicx}
 \\usepackage{fontawesome5}
+\\usepackage{eso-pic}
 \\usepackage{charter}
 \\usepackage[margin=1in]{geometry}
 \\usepackage{tabularx}
@@ -165,8 +247,7 @@ export function buildCoverLetterLatex(
 \\begin{center}
 {\\fontsize{28}{0}\\selectfont\\scshape ${safeName}}
 
-\\href{mailto:${safeEmail}}{\\faEnvelope\\enspace ${safeEmail}}\\hfill
-${phoneLine}
+${contactLine}\\hfill
 \\end{center}
 
 \\vspace{0.2in}
@@ -199,29 +280,30 @@ ${safeName}\\\\
 // ---------------------------------------------------------------------------
 
 /**
- * Generate a complete cover letter: content via Claude + LaTeX wrapping.
+ * Generate a complete cover letter: structured content via Claude + LaTeX wrapping.
  *
  * @param client - Anthropic SDK client instance
  * @param request - Cover letter generation request
- * @returns CoverLetterResult with content (for editing) and latex (for PDF)
+ * @returns CoverLetterResult with structuredContent (for editor) and latex (for PDF)
  */
 export async function generateCoverLetter(
   client: Anthropic,
   request: CoverLetterRequest,
 ): Promise<CoverLetterResult> {
-  const content = await generateCoverLetterContent(client, request);
+  const structuredContent = await generateCoverLetterContent(client, request);
 
   const latex = buildCoverLetterLatex(
     request.format,
-    content,
+    structuredContent,
     request.userName,
     request.userEmail,
     request.userPhone || '',
+    request.userLinkedin || '',
     request.companyName,
     request.recipientName || 'Hiring Manager',
   );
 
-  return { format: request.format, content, latex };
+  return { format: request.format, structuredContent, latex };
 }
 
 // ---------------------------------------------------------------------------
@@ -254,11 +336,11 @@ function buildUserMessage(request: CoverLetterRequest): string {
 
   if (request.format === 'table') {
     parts.push(
-      '\n## Instructions\nGenerate a table-format cover letter body mapping 4-7 key JD requirements to my experience. Include an honest gap disclosure.',
+      '\n## Instructions\nGenerate a table-format cover letter as structured JSON. Map 4-7 key JD requirements to my experience. Include an honest gap disclosure.',
     );
   } else {
     parts.push(
-      '\n## Instructions\nGenerate a 3-4 paragraph prose cover letter body. Be specific about my experience as it relates to the job requirements.',
+      '\n## Instructions\nGenerate a 4-paragraph prose cover letter as structured JSON. Be specific about my experience as it relates to the job requirements.',
     );
   }
 

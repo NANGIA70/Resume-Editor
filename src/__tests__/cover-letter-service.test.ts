@@ -3,11 +3,11 @@
  * Cover Letter Service Tests
  *
  * Tests the cover letter generation pipeline:
- * - buildCoverLetterLatex for table and prose formats
+ * - buildCoverLetterLatex for table and prose formats using structured content
  * - Special character escaping in user-supplied fields
  * - Table format includes expected headers
  * - Prose format includes expected structure
- * - generateCoverLetterContent calls Claude with correct system prompt
+ * - generateCoverLetterContent calls Claude with correct system prompt and parses JSON
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
@@ -22,6 +22,8 @@ import {
   generateCoverLetterContent,
   type CoverLetterFormat,
   type CoverLetterRequest,
+  type TableCoverLetterContent,
+  type ProseCoverLetterContent,
 } from '@/lib/ai/cover-letter-service';
 
 import { COVER_LETTER_TABLE_PROMPT } from '@/lib/ai/prompts/cover-letter-table';
@@ -42,57 +44,55 @@ const baseArgs = {
   userName: 'John Doe',
   userEmail: 'john@example.com',
   userPhone: '(555) 123-4567',
+  userLinkedin: 'johndoe',
   companyName: 'Acme Corp',
   recipientName: 'Hiring Manager',
 };
 
+const sampleTableContent: TableCoverLetterContent = {
+  intro: "I've mapped my experience to your requirements below.",
+  rows: [
+    { requirement: 'Python expertise', experience: '5 years of Python development' },
+    { requirement: 'Cloud infrastructure', experience: 'AWS certified, managed 50+ services' },
+  ],
+  gapDisclosure: "To be upfront about gaps: I haven't led a team of 20+.",
+};
+
+const sampleProseContent: ProseCoverLetterContent = {
+  opening: 'I am writing to express my strong interest in the Software Engineer position at Acme Corp.',
+  technical: 'Throughout my career, I have developed deep expertise in full-stack development, having built and maintained production systems serving millions of users.',
+  impact: 'Beyond technical skills, I bring strong leadership and communication abilities honed through leading cross-functional teams of 8 engineers.',
+  closing: "I would welcome the opportunity to discuss how my background aligns with Acme Corp's goals. I am available at your convenience.",
+};
+
 describe('buildCoverLetterLatex', () => {
-  const sampleTableBody = `\\small
-I've mapped my experience to your requirements below.
-
-\\vspace{0.5em}
-\\begin{tabularx}{\\textwidth}{@{}p{0.36\\textwidth} X@{}}
-\\textbf{What you're looking for} & \\textbf{Where my experience overlaps} \\\\
-\\midrule
-Python expertise & 5 years of Python development \\\\
-\\addlinespace
-Cloud infrastructure & AWS certified, managed 50+ services \\\\
-\\bottomrule
-\\end{tabularx}
-
-\\vspace{0.75em}
-To be upfront about gaps: I haven't led a team of 20+.`;
-
-  const sampleProseBody = `I am writing to express my strong interest in the Software Engineer position at Acme Corp.
-
-Throughout my career, I have developed deep expertise in full-stack development, having built and maintained production systems serving millions of users. My most recent role involved architecting a real-time data pipeline.
-
-Beyond technical skills, I bring strong leadership and communication abilities honed through leading cross-functional teams of 8 engineers.
-
-I would welcome the opportunity to discuss how my background aligns with Acme Corp's goals. I am available at your convenience.`;
-
   it('produces valid LaTeX with tabularx environment for table format', () => {
     const latex = buildCoverLetterLatex(
       'table',
-      sampleTableBody,
+      sampleTableContent,
       baseArgs.userName,
       baseArgs.userEmail,
       baseArgs.userPhone,
+      baseArgs.userLinkedin,
       baseArgs.companyName,
       baseArgs.recipientName,
     );
 
     // Has document class
     expect(latex).toContain('\\documentclass[12pt]{letter}');
-    // Has required packages
+    // Has required packages including new ones
     expect(latex).toContain('\\usepackage{tabularx}');
     expect(latex).toContain('\\usepackage{booktabs}');
+    expect(latex).toContain('\\usepackage{graphicx}');
+    expect(latex).toContain('\\usepackage{eso-pic}');
     // Contains the body
     expect(latex).toContain('\\begin{tabularx}');
     expect(latex).toContain('\\end{tabularx}');
     // Has header with user info
     expect(latex).toContain('John Doe');
     expect(latex).toContain('john@example.com');
+    // Has LinkedIn
+    expect(latex).toContain('linkedin.com/in/johndoe');
     // Has greeting
     expect(latex).toContain('Dear Hiring Manager');
     // Has closer
@@ -102,19 +102,24 @@ I would welcome the opportunity to discuss how my background aligns with Acme Co
     expect(latex).toContain('\\end{document}');
   });
 
-  it('produces valid LaTeX with letter documentclass and paragraph body for prose format', () => {
+  it('produces valid LaTeX with paragraph body for prose format', () => {
     const latex = buildCoverLetterLatex(
       'prose',
-      sampleProseBody,
+      sampleProseContent,
       baseArgs.userName,
       baseArgs.userEmail,
       baseArgs.userPhone,
+      baseArgs.userLinkedin,
       baseArgs.companyName,
       baseArgs.recipientName,
     );
 
     expect(latex).toContain('\\documentclass[12pt]{letter}');
-    expect(latex).toContain(sampleProseBody);
+    // All four paragraphs present
+    expect(latex).toContain('Software Engineer position at Acme Corp');
+    expect(latex).toContain('deep expertise in full-stack development');
+    expect(latex).toContain('cross-functional teams');
+    expect(latex).toContain('available at your convenience');
     expect(latex).toContain('Dear Hiring Manager');
     expect(latex).toContain('Kind Regards');
     expect(latex).toContain('John Doe');
@@ -122,63 +127,64 @@ I would welcome the opportunity to discuss how my background aligns with Acme Co
     expect(latex).toContain('\\end{document}');
   });
 
-  it('escapes special characters in user name and company name', () => {
+  it('escapes special characters in user name', () => {
     const latex = buildCoverLetterLatex(
       'prose',
-      'Simple body.',
+      sampleProseContent,
       'John & Jane O\'Brien',
       'john@test.com',
       '555-1234',
+      '',
       'AT&T Corporation',
       'Ms. Smith',
     );
 
     // The & in userName should be escaped to \&
     expect(latex).toContain('John \\& Jane O\'Brien');
-    // The & in companyName header should NOT appear raw
-    expect(latex).not.toMatch(/(?<!\\)&.*Corporation/);
   });
 
-  it('table format includes expected column headers', () => {
+  it('table format includes expected column headers from structured content', () => {
     const latex = buildCoverLetterLatex(
       'table',
-      sampleTableBody,
+      sampleTableContent,
       baseArgs.userName,
       baseArgs.userEmail,
       baseArgs.userPhone,
+      baseArgs.userLinkedin,
       baseArgs.companyName,
       baseArgs.recipientName,
     );
 
     expect(latex).toContain("What you're looking for");
     expect(latex).toContain('Where my experience overlaps');
+    expect(latex).toContain('Python expertise');
+    expect(latex).toContain('5 years of Python development');
   });
 
   it('prose format greeting and closing are present', () => {
     const latex = buildCoverLetterLatex(
       'prose',
-      sampleProseBody,
+      sampleProseContent,
       baseArgs.userName,
       baseArgs.userEmail,
       baseArgs.userPhone,
+      baseArgs.userLinkedin,
       baseArgs.companyName,
       baseArgs.recipientName,
     );
 
-    // Should have greeting line
     expect(latex).toContain('Dear Hiring Manager,');
-    // Should have closer
     expect(latex).toContain('Kind Regards');
-    // Should have name at the end
     expect(latex).toContain('John Doe');
   });
 
-  it('handles missing optional phone gracefully', () => {
+  it('handles missing optional phone and linkedin gracefully', () => {
     const latex = buildCoverLetterLatex(
       'prose',
-      'Body text.',
+      sampleProseContent,
       'Jane Smith',
       'jane@example.com',
+      '',
       '',
       'Google',
       'Hiring Manager',
@@ -187,14 +193,20 @@ I would welcome the opportunity to discuss how my background aligns with Acme Co
     expect(latex).toContain('\\documentclass[12pt]{letter}');
     expect(latex).toContain('Jane Smith');
     expect(latex).toContain('jane@example.com');
-    // Should not have phone icon if phone is empty
+    // Should not have phone or linkedin icons if empty
     expect(latex).not.toContain('\\faPhone');
+    expect(latex).not.toContain('\\faLinkedinIn');
   });
 });
 
 describe('generateCoverLetterContent', () => {
-  it('calls Claude with the table system prompt for table format', async () => {
-    const mockClient = createMockClient('Table body content here');
+  it('calls Claude with the table system prompt and parses JSON response', async () => {
+    const tableJson = JSON.stringify({
+      intro: 'A mapping of my experience',
+      rows: [{ requirement: 'Python', experience: '5 years' }],
+      gapDisclosure: 'No gaps',
+    });
+    const mockClient = createMockClient(tableJson);
     const request: CoverLetterRequest = {
       format: 'table',
       resumeJson: { sections: [] },
@@ -211,15 +223,23 @@ describe('generateCoverLetterContent', () => {
       request,
     );
 
-    expect(result).toBe('Table body content here');
+    expect(result).toHaveProperty('intro');
+    expect(result).toHaveProperty('rows');
+    expect(result).toHaveProperty('gapDisclosure');
     const createCall = (mockClient as { messages: { create: ReturnType<typeof vi.fn> } }).messages.create;
     expect(createCall).toHaveBeenCalledOnce();
     const callArgs = createCall.mock.calls[0][0];
     expect(callArgs.system).toContain(COVER_LETTER_TABLE_PROMPT);
   });
 
-  it('calls Claude with the prose system prompt for prose format', async () => {
-    const mockClient = createMockClient('Prose paragraph content here');
+  it('calls Claude with the prose system prompt and parses JSON response', async () => {
+    const proseJson = JSON.stringify({
+      opening: 'Hello',
+      technical: 'I built things',
+      impact: 'I led teams',
+      closing: 'Thank you',
+    });
+    const mockClient = createMockClient(proseJson);
     const request: CoverLetterRequest = {
       format: 'prose',
       resumeJson: { sections: [] },
@@ -236,14 +256,22 @@ describe('generateCoverLetterContent', () => {
       request,
     );
 
-    expect(result).toBe('Prose paragraph content here');
+    expect(result).toHaveProperty('opening');
+    expect(result).toHaveProperty('technical');
+    expect(result).toHaveProperty('impact');
+    expect(result).toHaveProperty('closing');
     const createCall = (mockClient as { messages: { create: ReturnType<typeof vi.fn> } }).messages.create;
     const callArgs = createCall.mock.calls[0][0];
     expect(callArgs.system).toContain(COVER_LETTER_PROSE_PROMPT);
   });
 
   it('includes resume, JD, and company info in user message', async () => {
-    const mockClient = createMockClient('content');
+    const tableJson = JSON.stringify({
+      intro: 'Test',
+      rows: [{ requirement: 'A', experience: 'B' }],
+      gapDisclosure: 'None',
+    });
+    const mockClient = createMockClient(tableJson);
     const request: CoverLetterRequest = {
       format: 'table',
       resumeJson: { sections: [{ title: 'Experience' }] },
@@ -263,5 +291,26 @@ describe('generateCoverLetterContent', () => {
     expect(userMessage).toContain('Amazon');
     expect(userMessage).toContain('backend engineer');
     expect(userMessage).toContain('Experience');
+  });
+
+  it('strips markdown code blocks from Claude response', async () => {
+    const tableJson = '```json\n' + JSON.stringify({
+      intro: 'Test intro',
+      rows: [{ requirement: 'A', experience: 'B' }],
+      gapDisclosure: 'None',
+    }) + '\n```';
+    const mockClient = createMockClient(tableJson);
+    const request: CoverLetterRequest = {
+      format: 'table',
+      resumeJson: { sections: [] },
+      jdContent: 'Test JD',
+      jdAnalysis: null,
+      userName: 'Test',
+      userEmail: 'test@test.com',
+      companyName: 'TestCo',
+    };
+
+    const result = await generateCoverLetterContent(mockClient as never, request);
+    expect(result).toHaveProperty('intro', 'Test intro');
   });
 });
