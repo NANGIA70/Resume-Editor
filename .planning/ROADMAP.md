@@ -207,7 +207,7 @@ Phase 10: Dashboard & Settings
 Phase 11: Experience Bank Dedup & AI Enhancement [Complete]
     |
     v
-Phase 11.1: Deep Analysis AI Pipeline Overhaul (INSERTED) [Not started]
+Phase 11.1: Deep Analysis AI Pipeline Overhaul (INSERTED) [In Progress]
     |
     v
 Phase 11.2: Resume Lineage Tree (FUTURE INSERTION)
@@ -291,17 +291,28 @@ Phase 11.2: Resume Lineage Tree (FUTURE INSERTION)
 *Phase 11 planned: 2026-03-19*
 *Phase 11 complete: 2026-03-20*
 *Phase 11.1 inserted: 2026-03-20*
+*Phase 11.1 planned: 2026-03-20*
 *Derived from: REQUIREMENTS.md, research/SUMMARY.md*
 
 ### Phase 11.1: Deep Analysis AI Pipeline Overhaul (INSERTED)
 
-**Goal:** Overhaul the deep analysis AI pipeline to produce substantively better tailoring — fix shallow persona prompts, add a judge/arbitrator pass, eliminate keyword duplication, prevent meaning changes, and enforce resume writing rules throughout
-**Requirements**: TBD (quality overhaul, not new requirements)
+**Goal:** Overhaul the deep analysis AI pipeline to produce substantively better tailoring — fix shallow persona prompts, add a judge/arbitrator pass, eliminate keyword duplication, prevent meaning changes, and enforce resume writing rules throughout. Also fix cover letter compilation and editor quality, and fix Keep Both / resume name bugs.
+**Requirements**: BUGFIX-KEEPBOTH, BUGFIX-RESUME-NAME, STD-TAILORING-CONSTRAINTS, PERSONA-RECRUITER, PERSONA-HM, PERSONA-DOMAIN, PERSONA-ATS, JUDGE-PIPELINE, GAP-REPORT, CONFIDENCE-GATING, VOICE-PRESERVATION, PIPELINE-ARCHITECTURE, COVERLETTER-LATEX, COVERLETTER-STRUCTURED-EDITOR, COVERLETTER-PREVIEW
 **Depends on:** Phase 11
-**Plans:** TBD — run `/gsd:plan-phase 11.1` to break down
+**Success Criteria** (what must be TRUE):
+  1. Deep Analysis toggle ON replaces standard tailoring -- Opus judge generates final per-bullet suggestions directly
+  2. Interactive gap report shown after personas, user controls which gaps to address
+  3. Suggestions have confidence badges (high/medium/low) and per-suggestion reasoning traces
+  4. Standard tailoring (toggle OFF) enforces no-duplicate-keyword, character budget, meaning preservation constraints
+  5. Cover letter compilation uses full Overleaf template with structured editors and live preview
+  6. Keep Both button in dedup works, resume dropdown shows names not IDs
+**Plans:** 4 plans
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 11.1 to break down)
+- [ ] 11.1-01-PLAN.md — Bug fixes (Keep Both, resume name) + standard tailoring prompt constraints
+- [ ] 11.1-02-PLAN.md — Persona prompt overhaul (Recruiter decision tree, HM impact scoring, Domain Expert role rubrics, ATS keyword mapping)
+- [ ] 11.1-03-PLAN.md — Opus judge pipeline, interactive gap report, confidence gating, voice preservation, editor orchestration
+- [ ] 11.1-04-PLAN.md — Cover letter quality overhaul (full Overleaf template, structured editors, live preview)
 
 ### Phase 11.2: Resume Lineage Tree (FUTURE INSERTION)
 
