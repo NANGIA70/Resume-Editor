@@ -417,20 +417,24 @@ export function DedupReviewPanel({
               <div className="flex items-center gap-1.5 mt-1">
                 {(
                   [
-                    { value: 'all', label: 'Keep All' },
-                    { value: 'left-only', label: 'Left Only' },
-                    { value: 'right-only', label: 'Right Only' },
-                  ] as const
+                    { value: 'all' as const, label: 'Keep All' },
+                    { value: 'left-only' as const, label: 'Left Only' },
+                    { value: 'right-only' as const, label: 'Right Only' },
+                  ]
                 ).map(({ value, label }) => (
-                  <Button
+                  <button
                     key={value}
-                    size="xs"
-                    variant={unmatchedKeep === value ? 'default' : 'outline'}
-                    onClick={() => setUnmatchedKeep(value)}
+                    type="button"
+                    className={`h-6 rounded-md px-2 text-xs font-medium transition-colors ${
+                      unmatchedKeep === value
+                        ? 'bg-primary text-primary-foreground'
+                        : 'border border-border bg-background text-foreground hover:bg-muted'
+                    }`}
+                    onClick={(e) => { e.stopPropagation(); setUnmatchedKeep(value); }}
                     data-testid={`unmatched-${value}`}
                   >
                     {label}
-                  </Button>
+                  </button>
                 ))}
               </div>
             </div>
