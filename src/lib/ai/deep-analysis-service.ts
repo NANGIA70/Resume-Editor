@@ -2,8 +2,14 @@
  * Deep Analysis Service
  *
  * Multi-persona AI pipeline for comprehensive resume evaluation:
- * Phase 1: 4 parallel Claude Sonnet calls (Recruiter, Hiring Manager, Domain Expert, ATS)
- * Phase 2: Synthesis call combining all persona reviews into actionable improvements
+ *
+ * NEW PIPELINE (when Deep Analysis is ON):
+ *   Phase 1: runPersonas() — 4 parallel Claude Sonnet calls
+ *   Phase 2: buildGapReport() — aggregate persona outputs into interactive gap checklist
+ *   Phase 3: runJudge() — single Opus call producing final TailoringResult
+ *
+ * LEGACY PIPELINE (backward compat):
+ *   runDeepAnalysis() — personas + synthesis (old flow, kept for transition)
  *
  * Uses Promise.allSettled so partial results are usable if individual personas fail.
  */
@@ -16,6 +22,11 @@ import {
   ATS_PROMPT,
 } from './prompts/deep-analysis-personas';
 import { SYNTHESIS_PROMPT } from './prompts/deep-analysis-synthesis';
+import {
+  JUDGE_SYSTEM_PROMPT,
+  buildJudgeUserMessage,
+} from './prompts/deep-analysis-judge';
+import type { TailoringResult } from '@/types/tailoring';
 
 // --- Types ---
 
@@ -112,36 +123,73 @@ export type PersonaReview =
   | DomainExpertReview
   | ATSReview;
 
-/** Perfect version rewrite from synthesis */
+/** Perfect version rewrite from synthesis (legacy) */
 export interface PerfectVersion {
   originalBullet: string;
   perfectVersion: string;
   rationale: string;
 }
 
-/** Synthesis combining all persona reviews */
+/** Synthesis combining all persona reviews (legacy) */
 export interface SynthesisResult {
   summary: string;
   prioritizedImprovements: string[];
   perfectVersions: PerfectVersion[];
 }
 
-/** Full deep analysis result */
+/** Full deep analysis result (legacy) */
 export interface DeepAnalysisResult {
   reviews: PersonaReview[];
   synthesis: SynthesisResult;
 }
 
+// --- Gap Report Types ---
+
+/** A single item in the interactive gap report */
+export interface GapReportItem {
+  /** Unique identifier for this gap */
+  id: string;
+  /** The JD requirement text */
+  jdRequirement: string;
+  /** Category of gap */
+  category: 'keyword' | 'skill' | 'experience' | 'qualification';
+  /** How well the resume currently covers this requirement */
+  coverageStatus: 'covered' | 'weak' | 'missing';
+  /** Where in the resume this is addressed (if at all) */
+  currentEvidence: string | null;
+  /** Whether the user wants this gap addressed (default: true for missing/weak) */
+  checked: boolean;
+}
+
+/** The complete gap report from persona analysis */
+export interface GapReport {
+  /** All gap items from persona analysis */
+  items: GapReportItem[];
+  /** Estimated current match score */
+  currentScore: number;
+  /** Projected score range if all checked gaps are addressed */
+  projectedScoreRange: { min: number; max: number };
+}
+
+/** Result from the judge call — wraps TailoringResult */
+export type JudgeResult = TailoringResult;
+
 // --- Constants ---
 
-/** Model for deep analysis calls -- Claude Sonnet */
+/** Model for persona calls -- Claude Sonnet */
 const ANALYSIS_MODEL = 'claude-sonnet-4-20250514';
+
+/** Model for judge call -- Claude Opus (strongest reasoning) */
+const JUDGE_MODEL = 'claude-opus-4-6-20250616';
 
 /** Max tokens for persona calls */
 const PERSONA_MAX_TOKENS = 4096;
 
-/** Max tokens for synthesis call */
+/** Max tokens for synthesis call (legacy) */
 const SYNTHESIS_MAX_TOKENS = 8192;
+
+/** Max tokens for judge call (needs room for full TailoringResult + traces) */
+const JUDGE_MAX_TOKENS = 32768;
 
 // --- Helpers ---
 
@@ -170,14 +218,8 @@ function buildAnalysisUserMessage(
 
 /**
  * Run a single persona analysis call.
- *
- * @param client - Anthropic client instance
- * @param systemPrompt - The persona's system prompt
- * @param userMessage - The formatted resume + JD context
- * @param personaName - Name for logging
- * @returns Parsed PersonaReview
  */
-async function runPersona(
+async function runSinglePersona(
   client: Anthropic,
   systemPrompt: string,
   userMessage: string,
@@ -202,28 +244,22 @@ async function runPersona(
   return parsed;
 }
 
-// --- Main Export ---
+// --- New Pipeline Functions ---
 
 /**
- * Run the full deep analysis pipeline.
+ * Run all 4 persona analyses in parallel.
  *
- * Phase 1: 4 persona calls in parallel via Promise.allSettled
- * Phase 2: Synthesis call combining successful reviews
+ * Uses Promise.allSettled so partial results are usable if individual personas fail.
  *
- * @param client - Anthropic client instance (per-user or shared)
- * @param resumeJson - Stringified resume document
- * @param jdContent - Raw job description text
- * @param jdAnalysis - Stringified JD analysis object
- * @param bankEntries - Stringified experience bank entries
- * @returns DeepAnalysisResult with reviews and synthesis
+ * @returns Array of successful PersonaReview results
  */
-export async function runDeepAnalysis(
+export async function runPersonas(
   client: Anthropic,
   resumeJson: string,
   jdContent: string,
   jdAnalysis: string,
   bankEntries: string
-): Promise<DeepAnalysisResult> {
+): Promise<PersonaReview[]> {
   const userMessage = buildAnalysisUserMessage(
     resumeJson,
     jdContent,
@@ -231,7 +267,6 @@ export async function runDeepAnalysis(
     bankEntries
   );
 
-  // Phase 1: Run all 4 personas in parallel
   const personaConfigs = [
     { prompt: RECRUITER_PROMPT, name: 'Recruiter' },
     { prompt: HIRING_MANAGER_PROMPT, name: 'Hiring Manager' },
@@ -241,11 +276,10 @@ export async function runDeepAnalysis(
 
   const personaResults = await Promise.allSettled(
     personaConfigs.map(({ prompt, name }) =>
-      runPersona(client, prompt, userMessage, name)
+      runSinglePersona(client, prompt, userMessage, name)
     )
   );
 
-  // Collect successful reviews, log failures
   const reviews: PersonaReview[] = [];
   for (let i = 0; i < personaResults.length; i++) {
     const result = personaResults[i];
@@ -260,10 +294,238 @@ export async function runDeepAnalysis(
   }
 
   console.log(
-    `[deep-analysis] Phase 1 complete: ${reviews.length}/${personaConfigs.length} personas succeeded`
+    `[deep-analysis] Personas complete: ${reviews.length}/${personaConfigs.length} succeeded`
+  );
+
+  return reviews;
+}
+
+/**
+ * Build an interactive gap report from persona reviews.
+ *
+ * Pure function -- no AI call. Aggregates structured output from:
+ * - ATS keywordMap (keyword gaps)
+ * - HM responsibilityMapping (experience/skill gaps)
+ * - Domain Expert domainGaps + technicalDepthAssessment (qualification/skill gaps)
+ *
+ * @returns GapReport with items, current score, and projected score range
+ */
+export function buildGapReport(reviews: PersonaReview[]): GapReport {
+  const items: GapReportItem[] = [];
+  let idCounter = 0;
+
+  // --- ATS keyword gaps ---
+  const atsReview = reviews.find((r): r is ATSReview => r.persona === 'ATS');
+  if (atsReview) {
+    for (const kw of atsReview.keywordMap) {
+      const coverageStatus =
+        kw.status === 'exact_match'
+          ? 'covered' as const
+          : kw.status === 'near_match'
+            ? 'weak' as const
+            : 'missing' as const;
+
+      items.push({
+        id: `gap-kw-${idCounter++}`,
+        jdRequirement: kw.jdKeyword,
+        category: 'keyword',
+        coverageStatus,
+        currentEvidence: kw.location,
+        checked: coverageStatus !== 'covered',
+      });
+    }
+  }
+
+  // --- HM responsibility mapping gaps ---
+  const hmReview = reviews.find(
+    (r): r is HiringManagerReview => r.persona === 'Hiring Manager'
+  );
+  if (hmReview) {
+    for (const resp of hmReview.responsibilityMapping) {
+      // Skip if already covered by an ATS keyword (avoid duplication)
+      const alreadyTracked = items.some(
+        (item) =>
+          item.jdRequirement.toLowerCase() === resp.jdResponsibility.toLowerCase()
+      );
+      if (alreadyTracked) continue;
+
+      items.push({
+        id: `gap-exp-${idCounter++}`,
+        jdRequirement: resp.jdResponsibility,
+        category: 'experience',
+        coverageStatus: resp.gapSeverity === 'none' ? 'covered' : resp.gapSeverity,
+        currentEvidence: resp.resumeEvidence,
+        checked: resp.gapSeverity !== 'none',
+      });
+    }
+  }
+
+  // --- Domain Expert gaps ---
+  const deReview = reviews.find(
+    (r): r is DomainExpertReview => r.persona === 'Domain Expert'
+  );
+  if (deReview) {
+    // Domain gaps as qualifications
+    for (const gap of deReview.domainGaps) {
+      const alreadyTracked = items.some(
+        (item) => item.jdRequirement.toLowerCase() === gap.toLowerCase()
+      );
+      if (alreadyTracked) continue;
+
+      items.push({
+        id: `gap-qual-${idCounter++}`,
+        jdRequirement: gap,
+        category: 'qualification',
+        coverageStatus: 'missing',
+        currentEvidence: null,
+        checked: true,
+      });
+    }
+
+    // Technical skills rated as "absent" or "familiar"
+    for (const skill of deReview.technicalDepthAssessment) {
+      if (skill.depth === 'absent' || skill.depth === 'familiar') {
+        const alreadyTracked = items.some(
+          (item) =>
+            item.jdRequirement.toLowerCase() === skill.skill.toLowerCase()
+        );
+        if (alreadyTracked) continue;
+
+        items.push({
+          id: `gap-skill-${idCounter++}`,
+          jdRequirement: skill.skill,
+          category: 'skill',
+          coverageStatus: skill.depth === 'absent' ? 'missing' : 'weak',
+          currentEvidence:
+            skill.depth === 'familiar' ? skill.evidence : null,
+          checked: true,
+        });
+      }
+    }
+  }
+
+  // --- Calculate scores ---
+  const totalItems = items.length;
+  const coveredCount = items.filter((i) => i.coverageStatus === 'covered').length;
+  const weakCount = items.filter((i) => i.coverageStatus === 'weak').length;
+  const checkedCount = items.filter((i) => i.checked).length;
+
+  // Current score: weighted average (covered=1, weak=0.5, missing=0)
+  const currentScore =
+    totalItems > 0
+      ? Math.round(((coveredCount + weakCount * 0.5) / totalItems) * 100)
+      : 50;
+
+  // Projected range: if all checked gaps are addressed
+  const potentialGain = totalItems > 0 ? (100 - currentScore) : 0;
+  const addressableRatio = totalItems > 0 ? checkedCount / totalItems : 0;
+  const projectedMin = Math.round(currentScore + potentialGain * addressableRatio * 0.6);
+  const projectedMax = Math.round(currentScore + potentialGain * addressableRatio * 0.95);
+
+  return {
+    items,
+    currentScore,
+    projectedScoreRange: {
+      min: Math.min(projectedMin, 100),
+      max: Math.min(projectedMax, 100),
+    },
+  };
+}
+
+/**
+ * Run the Opus judge to generate final per-bullet suggestions.
+ *
+ * This is the BRAIN of the Deep Analysis pipeline. The judge receives
+ * everything and produces a TailoringResult directly -- no separate
+ * tailoring call needed.
+ *
+ * @returns TailoringResult (same format as standard tailoring, plus reasoningTraces)
+ */
+export async function runJudge(
+  client: Anthropic,
+  personaReviews: PersonaReview[],
+  checkedGaps: string[],
+  resumeJson: string,
+  jdContent: string,
+  jdAnalysis: string,
+  bankEntries: string,
+  intensity: string
+): Promise<JudgeResult> {
+  console.log(
+    `[deep-analysis] Starting Opus judge (${checkedGaps.length} checked gaps, intensity=${intensity})...`
+  );
+
+  const userMessage = buildJudgeUserMessage({
+    personaReviews,
+    checkedGaps,
+    resumeJson,
+    jdContent,
+    jdAnalysis,
+    bankEntries,
+    intensity,
+  });
+
+  const response = await client.messages.create({
+    model: JUDGE_MODEL,
+    max_tokens: JUDGE_MAX_TOKENS,
+    system: [
+      {
+        type: 'text' as const,
+        text: JUDGE_SYSTEM_PROMPT,
+        cache_control: { type: 'ephemeral' as const },
+      },
+    ],
+    messages: [{ role: 'user', content: userMessage }],
+  });
+
+  const textBlock = response.content.find((block) => block.type === 'text');
+  if (!textBlock || textBlock.type !== 'text') {
+    throw new Error('No text response from Opus judge');
+  }
+
+  const result = JSON.parse(textBlock.text) as JudgeResult;
+
+  console.log(
+    `[deep-analysis] Opus judge complete: ${result.suggestions.length} suggestions, ` +
+    `${result.warnings.length} warnings, score=${result.matchScore.overall}`
+  );
+
+  return result;
+}
+
+// --- Legacy Pipeline (backward compat) ---
+
+/**
+ * Run the full deep analysis pipeline (LEGACY).
+ *
+ * Phase 1: 4 persona calls in parallel via Promise.allSettled
+ * Phase 2: Synthesis call combining successful reviews
+ *
+ * @deprecated Use runPersonas() + buildGapReport() + runJudge() for the new pipeline
+ */
+export async function runDeepAnalysis(
+  client: Anthropic,
+  resumeJson: string,
+  jdContent: string,
+  jdAnalysis: string,
+  bankEntries: string
+): Promise<DeepAnalysisResult> {
+  const reviews = await runPersonas(
+    client,
+    resumeJson,
+    jdContent,
+    jdAnalysis,
+    bankEntries
   );
 
   // Phase 2: Synthesis call with combined reviews
+  const userMessage = buildAnalysisUserMessage(
+    resumeJson,
+    jdContent,
+    jdAnalysis,
+    bankEntries
+  );
+
   const synthesisUserMessage = [
     `## Persona Reviews\n\n${JSON.stringify(reviews, null, 2)}`,
     `\n\n---\n\n## Original Context\n\n${userMessage}`,

@@ -62,6 +62,26 @@ export interface SwapSuggestion {
 }
 
 /**
+ * Per-suggestion reasoning trace from the Opus judge.
+ * Tracks which personas contributed, the judge's reasoning,
+ * which rules were applied, voice alignment, and confidence justification.
+ */
+export interface ReasoningTrace {
+  /** Bullet this trace applies to (null for general traces) */
+  bulletId: string | null;
+  /** Which personas recommended changes to this bullet */
+  personaSources: string[];
+  /** Judge's reasoning for the final decision */
+  judgeReasoning: string;
+  /** Which resume writing rules apply */
+  rulesApplied: string[];
+  /** How this suggestion aligns with the user's voice */
+  voiceAlignment: string;
+  /** Why this confidence level was assigned */
+  confidenceReason: string;
+}
+
+/**
  * The complete result of a tailoring operation.
  */
 export interface TailoringResult {
@@ -73,6 +93,8 @@ export interface TailoringResult {
   matchScore: MatchScoreBreakdown;
   /** Warnings about the tailoring process */
   warnings: string[];
+  /** Per-suggestion reasoning traces from the Opus judge (Deep Analysis only) */
+  reasoningTraces?: ReasoningTrace[];
 }
 
 /**
@@ -91,6 +113,10 @@ export interface TailoringRequest {
   bankEntries?: ExperienceBankEntry[];
   /** Optional deep analysis synthesis context to enrich tailoring */
   deepAnalysisContext?: string;
+  /** When Deep Analysis is ON, the judge generates suggestions directly. No separate tailoring call. */
+  checkedGaps?: string[];
+  /** Persona review outputs from the Deep Analysis pipeline */
+  personaReviews?: unknown;
 }
 
 /**
