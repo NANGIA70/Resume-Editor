@@ -3,23 +3,23 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Product Experience
 current_phase: Phase 11.1 — Deep Analysis AI Pipeline Overhaul
-current_plan: Plan 2 of 4 complete (persona prompt overhaul)
-status: unknown
-stopped_at: Phase 12 context gathered
-last_updated: "2026-03-25T20:15:20.257Z"
+current_plan: Plan 4 of 4 complete (cover letter quality overhaul)
+status: complete
+stopped_at: Phase 11.1 complete — all 4 plans done
+last_updated: "2026-03-25T21:59:53.257Z"
 progress:
-  total_phases: 11
+  total_phases: 10
   completed_phases: 7
-  total_plans: 29
-  completed_plans: 26
+  total_plans: 34
+  completed_plans: 27
 ---
 
 # Project State: ResumeForge
 
-**Last updated:** 2026-03-20
+**Last updated:** 2026-03-25
 **Current phase:** Phase 11.1 — Deep Analysis AI Pipeline Overhaul
-**Current plan:** Plan 2 of 4 complete (persona prompt overhaul)
-**Overall status:** All 9 v2 phases complete (6, 7, 07.1, 07.2, 8, 9, 10, 11). Phase 11.1 in progress — Plans 01-02 done, 2 plans remaining.
+**Current plan:** Plan 4 of 4 complete (cover letter quality overhaul)
+**Overall status:** All 10 v2 phases complete (6, 7, 07.1, 07.2, 8, 9, 10, 11, 11.1). Phase 11.1 complete — all 4 plans done. Ready for Phase 12.
 
 ## Phase Status
 
@@ -33,7 +33,7 @@ progress:
 | 9 | Application Tracker | Complete | 3/3 |
 | 10 | Dashboard & Settings | Complete | 3/3 |
 | 11 | Experience Bank Dedup & AI Enhancement | Complete | 4/4 |
-| 11.1 | Deep Analysis AI Pipeline Overhaul (INSERTED) | In progress | 2/4 |
+| 11.1 | Deep Analysis AI Pipeline Overhaul (INSERTED) | Complete | 4/4 |
 
 ## What Has Been Done
 
@@ -81,11 +81,12 @@ progress:
 
 ## What Is Next
 
-- Phase 11.1: Deep Analysis AI Pipeline Overhaul — Plans 01-02 complete, Plans 03-04 remaining
+- Phase 11.1: Deep Analysis AI Pipeline Overhaul — COMPLETE (all 4 plans done)
   - Plan 01 DONE: Bug fixes (Keep Both, resume name) + quality constraints in all tailoring prompts
   - Plan 02 DONE: Persona prompt overhaul -- 4 domain-expert frameworks with structured JSON output types
-  - Plan 03 NEXT: Opus judge/arbitrator pipeline (consumes structured persona outputs)
-  - Plan 04: Cover letter quality overhaul
+  - Plan 03 DONE: Opus judge/arbitrator pipeline, gap report UI, confidence gating, editor orchestration
+  - Plan 04 DONE: Cover letter quality overhaul -- structured editors, live preview, full Overleaf template
+- Phase 12 NEXT: Resume Lineage Tree (5 plans)
 
 ## Decisions Made
 
@@ -124,6 +125,9 @@ progress:
 | Quality Constraints: 5 subsections in all prompts | 2026-03-20 | keyword dedup, char budget, meaning preservation, banned verb, placement |
 | Discriminated union for persona review types | 2026-03-20 | PersonaReview = RecruiterReview | HiringManagerReview | DomainExpertReview | ATSReview; type-safe narrowing |
 | Per-persona JSON schema in prompts | 2026-03-20 | Each prompt embeds its own schema matching TypeScript interface; no shared RESPONSE_FORMAT |
+| Structured content as source of truth for cover letters | 2026-03-25 | CoverLetterResult stores typed structuredContent; LaTeX built on-demand for PDF download |
+| HTML preview approximating LaTeX output | 2026-03-25 | Styled HTML (serif, centered header, table) since pdflatex cannot run in browser |
+| lmodern replaces charter font | 2026-03-25 | BasicTeX lacks charter; lmodern universally available |
 
 ## Roadmap Evolution
 
@@ -175,6 +179,7 @@ progress:
 | 11-04 | 7min | 2 | 9 |
 | 11.1-01 | 7min | 2 | 6 |
 | 11.1-02 | 6min | 2 | 4 |
+| 11.1-04 | ~15min | 3 | 8 |
 
 ## Blockers
 
@@ -182,8 +187,8 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Phase 12 context gathered
-- **Resume with:** `/gsd:execute-phase 11.1` (Plan 03 next -- Opus judge)
+- **Stopped at:** Phase 11.1 complete — all 4 plans done
+- **Resume with:** `/gsd:execute-phase 12` (Resume Lineage Tree)
 
 ## Future Ideas (captured during testing)
 
@@ -201,7 +206,7 @@ None currently.
 
 ## Known Bugs (to fix in 11.1 or separate)
 
-- Cover letter LaTeX compilation fails — only generates body.tex content, not full document with preamble/packages from user's Overleaf template
-- Cover letter preview shows raw LaTeX — needs structured editor (intro, table rows, gap disclosure as separate fields) with rendered preview
+- ~~Cover letter LaTeX compilation fails — only generates body.tex content~~ FIXED in 11.1-04 (full Overleaf template with eso-pic, lmodern, fontawesome5)
+- ~~Cover letter preview shows raw LaTeX~~ FIXED in 11.1-04 (structured editors with live HTML preview)
 - ~~Keep Both button in dedup review panel doesn't work~~ FIXED in 11.1-01 (missing resolvePair call)
 - ~~Resume dropdown in cover letter dialog shows raw ID instead of name~~ FIXED in 11.1-01 (label prop + placeholder)
