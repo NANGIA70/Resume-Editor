@@ -211,7 +211,7 @@ Phase 11: Experience Bank Dedup & AI Enhancement [Complete]
 Phase 11.1: Deep Analysis AI Pipeline Overhaul (INSERTED) [In Progress]
     |
     v
-Phase 11.2: Resume Lineage Tree (FUTURE INSERTION)
+Phase 12: Resume Lineage Tree
     |
     v
   [v2.x Release]
@@ -282,6 +282,45 @@ Phase 11.2: Resume Lineage Tree (FUTURE INSERTION)
 
 **v2 Coverage: 34/34 (100%)**
 
+### Phase 12: Resume Lineage Tree
+
+| Requirement | Description | Plan |
+|-------------|-------------|------|
+| LINEAGE-SCHEMA | Schema migration (parentResumeId, sourceJdId, archivedAt, cover_letters table) | 12-01 |
+| LINEAGE-TREE-REPO | Tree query repository methods (findChildren, findRootAncestor, cloneForTailoring) | 12-01 |
+| LINEAGE-CLONE | Clone-on-tailor with auto-naming and cancel cleanup | 12-02 |
+| LINEAGE-EDITOR-CONTEXT | Parent breadcrumb in editor for child resumes | 12-02 |
+| LINEAGE-TREE-VIZ | Full interactive tree visualization page with React Flow | 12-03 |
+| LINEAGE-CARD-GRID | Grouped card layout with expandable children on /resumes | 12-03 |
+| LINEAGE-DIFF | Side-by-side diff with word-level highlighting and cherry-pick | 12-04 |
+| LINEAGE-COVER-LETTER | Post-tailoring cover letter with smart gap disclosure | 12-05 |
+| LINEAGE-TRACKER-LINK | Resume badge on kanban card and detail drawer | 12-05 |
+| LINEAGE-ARCHIVE | Auto-archive stale children and delete protection | 12-05 |
+
+**Phase 12 Coverage: 10/10 (100%)**
+
+### Phase 12: Resume Lineage Tree
+
+**Goal:** Non-destructive tailoring via parent/child resume graph. Full interactive tree visualization, auto-create child on tailor, diff view between any two nodes, cover letter generation from tailored child resume.
+**Requirements**: LINEAGE-SCHEMA, LINEAGE-TREE-REPO, LINEAGE-CLONE, LINEAGE-EDITOR-CONTEXT, LINEAGE-TREE-VIZ, LINEAGE-CARD-GRID, LINEAGE-DIFF, LINEAGE-COVER-LETTER, LINEAGE-TRACKER-LINK, LINEAGE-ARCHIVE
+**Depends on:** Phase 11.1
+**Success Criteria** (what must be TRUE):
+  1. Tailoring creates a child resume clone instead of modifying the original (non-destructive)
+  2. User can view full resume lineage as a left-to-right tree on /lineage page
+  3. Resume card grid groups tailored children under parent cards with expandable sections
+  4. User can compare any two resumes side-by-side with bullet-level diff and cherry-pick
+  5. Cover letter generation uses the tailored child resume with smart gap disclosure
+  6. Kanban cards show which resume was used, with click-to-open
+  7. Stale children auto-archive after 30 days of Rejected/Withdrawn status
+**Plans:** 5 plans
+
+Plans:
+- [ ] 12-01-PLAN.md — Schema migration (lineage columns + cover_letters table), repository extensions, shared types
+- [ ] 12-02-PLAN.md — Clone-on-tailor flow, API routes (clone/tree/children/cover-letters), editor parent breadcrumb
+- [ ] 12-03-PLAN.md — Lineage tree page (React Flow + dagre), grouped card grid, sidebar nav
+- [ ] 12-04-PLAN.md — Side-by-side diff/compare view with cherry-pick
+- [ ] 12-05-PLAN.md — Post-tailor cover letter prompt, kanban resume badge, auto-archive, delete protection
+
 ---
 *Roadmap created: 2026-03-09*
 *v2.0 roadmap added: 2026-03-16*
@@ -293,6 +332,7 @@ Phase 11.2: Resume Lineage Tree (FUTURE INSERTION)
 *Phase 11 complete: 2026-03-20*
 *Phase 11.1 inserted: 2026-03-20*
 *Phase 11.1 planned: 2026-03-20*
+*Phase 12 planned: 2026-03-25*
 *Derived from: REQUIREMENTS.md, research/SUMMARY.md*
 
 ### Phase 11.1: Deep Analysis AI Pipeline Overhaul (INSERTED)
@@ -314,10 +354,3 @@ Plans:
 - [x] 11.1-02-PLAN.md — Persona prompt overhaul (Recruiter decision tree, HM impact scoring, Domain Expert role rubrics, ATS keyword mapping)
 - [ ] 11.1-03-PLAN.md — Opus judge pipeline, interactive gap report, confidence gating, voice preservation, editor orchestration
 - [ ] 11.1-04-PLAN.md — Cover letter quality overhaul (full Overleaf template, structured editors, live preview)
-
-### Phase 11.2: Resume Lineage Tree (FUTURE INSERTION)
-
-**Goal:** Track tailored versions as children of source resumes with tree/graph visualization, parent_resume_id FK, and auto-create child on tailor (never modify original)
-**Requirements**: TBD
-**Depends on:** Phase 11.1
-**Plans:** Not yet planned
