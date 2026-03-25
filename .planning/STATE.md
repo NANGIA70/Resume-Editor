@@ -5,10 +5,10 @@ milestone_name: Full Product Experience
 current_phase: Phase 11.1 — Deep Analysis AI Pipeline Overhaul
 current_plan: Plan 2 of 4 complete (persona prompt overhaul)
 status: unknown
-stopped_at: "Phase 11.1: Wave 1 complete (01, 02, 04). Wave 2 (11.1-03 judge pipeline) checkpoint passed. Cover letter preview fixes committed. Both 11.1-03 and 11.1-04 awaiting final approval."
-last_updated: "2026-03-20T22:34:50.313Z"
+stopped_at: Phase 12 context gathered
+last_updated: "2026-03-25T20:15:20.257Z"
 progress:
-  total_phases: 10
+  total_phases: 11
   completed_phases: 7
   total_plans: 29
   completed_plans: 26
@@ -130,6 +130,7 @@ progress:
 - Phase 07.1 inserted after Phase 7: Design Polish — Landing Page, Logo, Theme Quality (URGENT)
 - Phase 07.2 inserted after Phase 07.1: AI-Assisted rawLatex Editing
 - Phase 11.1 inserted after Phase 11: Deep Analysis AI Pipeline Overhaul (URGENT) — shallow persona prompts, no judge/arbitrator, keyword duplication, meaning changes, rules.txt not respected
+- Phase 12 added: Resume Lineage Tree — non-destructive tailoring with parent/child resume graph, full tree visualization, auto-create child on tailor, diff view, cover letter from tailored child
 
 ## Accumulated Context
 
@@ -181,7 +182,7 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Phase 11.1: Wave 1 complete (01, 02, 04). Wave 2 (11.1-03 judge pipeline) checkpoint passed. Cover letter preview fixes committed. Both 11.1-03 and 11.1-04 awaiting final approval.
+- **Stopped at:** Phase 12 context gathered
 - **Resume with:** `/gsd:execute-phase 11.1` (Plan 03 next -- Opus judge)
 
 ## Future Ideas (captured during testing)
