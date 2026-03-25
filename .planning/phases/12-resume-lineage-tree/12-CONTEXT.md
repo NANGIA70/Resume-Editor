@@ -53,7 +53,14 @@ Non-destructive tailoring via parent/child resume graph. When tailoring runs, a 
 ### Application Tracker Link
 - Resume badge on kanban card (hover shows resume name + ATS score, click opens resume)
 - Full "Resume used" field in application detail drawer with click-to-open
-- When creating application from post-tailor prompt, auto-link the child resume
+- When creating application from post-tailor prompt, auto-link the child resume and JD
+
+### Standalone JD Entity
+- JDs are persisted as standalone entities in the database (not ephemeral)
+- When tailoring starts, the JD is saved to the `jobDescriptions` table
+- Applications link to both the tailored resume AND the JD
+- Application detail drawer shows the linked JD with expandable full text
+- Enables re-tailoring against the same JD later
 
 ### Claude's Discretion
 - Tree visualization library choice (React Flow, D3, custom SVG)

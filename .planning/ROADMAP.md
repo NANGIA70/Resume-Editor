@@ -296,13 +296,15 @@ Phase 12: Resume Lineage Tree
 | LINEAGE-COVER-LETTER | Post-tailoring cover letter with smart gap disclosure | 12-05 |
 | LINEAGE-TRACKER-LINK | Resume badge on kanban card and detail drawer | 12-05 |
 | LINEAGE-ARCHIVE | Auto-archive stale children and delete protection | 12-05 |
+| LINEAGE-JD-ENTITY | Standalone job description table and repository | 12-01 |
+| LINEAGE-JD-LINK | Link applications to JDs, save JD on tailor, show in drawer | 12-05 |
 
-**Phase 12 Coverage: 10/10 (100%)**
+**Phase 12 Coverage: 12/12 (100%)**
 
 ### Phase 12: Resume Lineage Tree
 
 **Goal:** Non-destructive tailoring via parent/child resume graph. Full interactive tree visualization, auto-create child on tailor, diff view between any two nodes, cover letter generation from tailored child resume.
-**Requirements**: LINEAGE-SCHEMA, LINEAGE-TREE-REPO, LINEAGE-CLONE, LINEAGE-EDITOR-CONTEXT, LINEAGE-TREE-VIZ, LINEAGE-CARD-GRID, LINEAGE-DIFF, LINEAGE-COVER-LETTER, LINEAGE-TRACKER-LINK, LINEAGE-ARCHIVE
+**Requirements**: LINEAGE-SCHEMA, LINEAGE-TREE-REPO, LINEAGE-CLONE, LINEAGE-EDITOR-CONTEXT, LINEAGE-TREE-VIZ, LINEAGE-CARD-GRID, LINEAGE-DIFF, LINEAGE-COVER-LETTER, LINEAGE-TRACKER-LINK, LINEAGE-ARCHIVE, LINEAGE-JD-ENTITY, LINEAGE-JD-LINK
 **Depends on:** Phase 11.1
 **Success Criteria** (what must be TRUE):
   1. Tailoring creates a child resume clone instead of modifying the original (non-destructive)
