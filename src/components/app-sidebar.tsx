@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
   FileText,
+  GitBranch,
   Kanban,
   BookOpen,
   Settings,
@@ -47,6 +48,7 @@ import {
 const navItems = [
   { title: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
   { title: 'Resumes', href: '/resumes', icon: FileText },
+  { title: 'Lineage', href: '/lineage', icon: GitBranch },
   { title: 'Applications', href: '/applications', icon: Kanban },
   { title: 'Experience Bank', href: '/bank', icon: BookOpen },
   { title: 'Settings', href: '/settings', icon: Settings },
