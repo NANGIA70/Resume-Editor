@@ -178,6 +178,7 @@ Plans:
 | 10. Dashboard & Settings | v2.0 | 3/3 | Complete | 2026-03-19 |
 | 11. Experience Bank Dedup & AI Enhancement | v2.0 | 4/4 | Complete | 2026-03-20 |
 | 11.1 Deep Analysis AI Pipeline Overhaul | v2.0 | 4/4 | Complete | 2026-03-25 |
+| 12. Resume Lineage Tree | v2.x | 1/5 | In Progress | - |
 
 ## Dependency Graph
 
@@ -317,7 +318,7 @@ Phase 12: Resume Lineage Tree
 **Plans:** 5 plans
 
 Plans:
-- [ ] 12-01-PLAN.md — Schema migration (lineage columns + cover_letters table), repository extensions, shared types
+- [x] 12-01-PLAN.md — Schema migration (lineage columns + cover_letters table), repository extensions, shared types
 - [ ] 12-02-PLAN.md — Clone-on-tailor flow, API routes (clone/tree/children/cover-letters), editor parent breadcrumb
 - [ ] 12-03-PLAN.md — Lineage tree page (React Flow + dagre), grouped card grid, sidebar nav
 - [ ] 12-04-PLAN.md — Side-by-side diff/compare view with cherry-pick

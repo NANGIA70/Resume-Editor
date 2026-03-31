@@ -2,24 +2,24 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Product Experience
-current_phase: Phase 11.1 — Deep Analysis AI Pipeline Overhaul
-current_plan: Plan 4 of 4 complete (cover letter quality overhaul)
-status: complete
-stopped_at: Phase 11.1 complete — all 4 plans done
-last_updated: "2026-03-25T21:59:53.257Z"
+current_phase: Phase 12 — Resume Lineage Tree
+current_plan: Plan 1 of 5 complete (lineage schema & repository)
+status: in-progress
+stopped_at: Completed 12-01-PLAN.md
+last_updated: "2026-03-31T23:28:00Z"
 progress:
-  total_phases: 10
+  total_phases: 11
   completed_phases: 7
-  total_plans: 34
-  completed_plans: 27
+  total_plans: 39
+  completed_plans: 28
 ---
 
 # Project State: ResumeForge
 
-**Last updated:** 2026-03-25
-**Current phase:** Phase 11.1 — Deep Analysis AI Pipeline Overhaul
-**Current plan:** Plan 4 of 4 complete (cover letter quality overhaul)
-**Overall status:** All 10 v2 phases complete (6, 7, 07.1, 07.2, 8, 9, 10, 11, 11.1). Phase 11.1 complete — all 4 plans done. Ready for Phase 12.
+**Last updated:** 2026-03-31
+**Current phase:** Phase 12 — Resume Lineage Tree
+**Current plan:** Plan 1 of 5 complete (lineage schema & repository)
+**Overall status:** Phase 12 in progress. Plan 01 done (schema + repositories). 4 plans remaining.
 
 ## Phase Status
 
@@ -34,6 +34,7 @@ progress:
 | 10 | Dashboard & Settings | Complete | 3/3 |
 | 11 | Experience Bank Dedup & AI Enhancement | Complete | 4/4 |
 | 11.1 | Deep Analysis AI Pipeline Overhaul (INSERTED) | Complete | 4/4 |
+| 12 | Resume Lineage Tree | In Progress | 1/5 |
 
 ## What Has Been Done
 
@@ -86,7 +87,12 @@ progress:
   - Plan 02 DONE: Persona prompt overhaul -- 4 domain-expert frameworks with structured JSON output types
   - Plan 03 DONE: Opus judge/arbitrator pipeline, gap report UI, confidence gating, editor orchestration
   - Plan 04 DONE: Cover letter quality overhaul -- structured editors, live preview, full Overleaf template
-- Phase 12 NEXT: Resume Lineage Tree (5 plans)
+- Phase 12 IN PROGRESS: Resume Lineage Tree (5 plans)
+  - Plan 01 DONE: Lineage schema + repository (parentResumeId, coverLetters table, tree queries, buildTree)
+  - Plan 02 NEXT: Tree visualization page
+  - Plan 03: Tailoring flow modification (clone-on-tailor)
+  - Plan 04: Diff view and cherry-pick
+  - Plan 05: Cover letter post-tailoring flow
 
 ## Decisions Made
 
@@ -128,6 +134,9 @@ progress:
 | Structured content as source of truth for cover letters | 2026-03-25 | CoverLetterResult stores typed structuredContent; LaTeX built on-demand for PDF download |
 | HTML preview approximating LaTeX output | 2026-03-25 | Styled HTML (serif, centered header, table) since pdflatex cannot run in browser |
 | lmodern replaces charter font | 2026-03-25 | BasicTeX lacks charter; lmodern universally available |
+| Self-referential FK for resume lineage | 2026-03-31 | parentResumeId on resumes table; client-side tree assembly via buildTree() |
+| Delete protection for parent resumes | 2026-03-31 | hasChildren check before allowing delete; only leaf nodes can be deleted |
+| Existing JD repo/schema reused for lineage | 2026-03-31 | jobDescriptions table + jdRepository already existed; no duplication |
 
 ## Roadmap Evolution
 
@@ -180,6 +189,7 @@ progress:
 | 11.1-01 | 7min | 2 | 6 |
 | 11.1-02 | 6min | 2 | 4 |
 | 11.1-04 | ~15min | 3 | 8 |
+| 12-01 | 15min | 2 | 14 |
 
 ## Blockers
 
@@ -187,8 +197,8 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Phase 11.1 complete — all 4 plans done
-- **Resume with:** `/gsd:execute-phase 12` (Resume Lineage Tree)
+- **Stopped at:** Completed 12-01-PLAN.md (lineage schema & repository)
+- **Resume with:** `/gsd:execute-phase 12` plan 02 (tree visualization)
 
 ## Future Ideas (captured during testing)
 
