@@ -17,6 +17,9 @@ export interface ResumeRow {
   documentJson: string;
   atsScore: number | null;
   templateId: string | null;
+  parentResumeId: string | null;
+  sourceJdId: string | null;
+  archivedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -66,6 +69,9 @@ export const resumeRepository = {
       documentJson: input.documentJson,
       atsScore: input.atsScore ?? null,
       templateId: input.templateId ?? null,
+      parentResumeId: input.parentResumeId ?? null,
+      sourceJdId: input.sourceJdId ?? null,
+      archivedAt: input.archivedAt ?? null,
       createdAt: now,
       updatedAt: now,
     };
@@ -98,6 +104,7 @@ export const resumeRepository = {
     if (updates.documentJson !== undefined) updateData.documentJson = updates.documentJson;
     if (updates.atsScore !== undefined) updateData.atsScore = updates.atsScore;
     if (updates.templateId !== undefined) updateData.templateId = updates.templateId;
+    if (updates.archivedAt !== undefined) updateData.archivedAt = updates.archivedAt;
 
     await db
       .update(resumes)
@@ -110,11 +117,15 @@ export const resumeRepository = {
   /**
    * Hard-delete a resume, scoped to user.
    * Returns true if deleted, false if not found / not owned.
+   * Delete is blocked when resume has children (returns false).
    */
   async remove(userId: string, id: string): Promise<boolean> {
     // Check existence AND ownership
     const existing = await this.findById(userId, id);
     if (!existing) return false;
+
+    // Block delete if resume has children
+    if (await this.hasChildren(userId, id)) return false;
 
     const db = getDb();
     await db
@@ -122,6 +133,64 @@ export const resumeRepository = {
       .where(eq(resumes.id, id));
 
     return true;
+  },
+
+  /**
+   * Find direct children of a resume, scoped to user.
+   */
+  async findChildren(userId: string, parentId: string): Promise<ResumeRow[]> {
+    const db = getDb();
+    const rows = await db
+      .select()
+      .from(resumes)
+      .where(and(eq(resumes.userId, userId), eq(resumes.parentResumeId, parentId)))
+      .orderBy(desc(resumes.updatedAt));
+
+    return rows as ResumeRow[];
+  },
+
+  /**
+   * Check if a resume has any children, scoped to user.
+   */
+  async hasChildren(userId: string, id: string): Promise<boolean> {
+    const children = await this.findChildren(userId, id);
+    return children.length > 0;
+  },
+
+  /**
+   * Walk up the parent chain to find the root ancestor (parentResumeId=null).
+   * Returns the resume itself if it has no parent.
+   */
+  async findRootAncestor(userId: string, id: string): Promise<ResumeRow | null> {
+    let current = await this.findById(userId, id);
+    while (current?.parentResumeId) {
+      current = await this.findById(userId, current.parentResumeId);
+    }
+    return current;
+  },
+
+  /**
+   * Clone a resume as a child for tailoring.
+   * Sets parentResumeId and sourceJdId on the new child.
+   * Returns null if parent not found.
+   */
+  async cloneForTailoring(
+    userId: string,
+    parentId: string,
+    jdId: string,
+    childName: string
+  ): Promise<ResumeRow | null> {
+    const parent = await this.findById(userId, parentId);
+    if (!parent) return null;
+
+    return this.create(userId, {
+      name: childName,
+      documentJson: parent.documentJson,
+      atsScore: parent.atsScore ?? undefined,
+      templateId: parent.templateId ?? undefined,
+      parentResumeId: parentId,
+      sourceJdId: jdId,
+    });
   },
 
   /**
