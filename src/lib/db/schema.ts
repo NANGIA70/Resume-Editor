@@ -115,6 +115,26 @@ export const resumes = sqliteTable('resumes', {
   documentJson: text('document_json').notNull(),
   atsScore: integer('ats_score'),
   templateId: text('template_id'),
+  parentResumeId: text('parent_resume_id'),
+  sourceJdId: text('source_jd_id'),
+  archivedAt: text('archived_at'),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+// ---------------------------------------------------------------------------
+// Cover Letters
+// ---------------------------------------------------------------------------
+
+export const coverLetters = sqliteTable('cover_letters', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull(),
+  resumeId: text('resume_id').notNull(),
+  jdId: text('jd_id'),
+  format: text('format').notNull(), // 'table' | 'prose'
+  content: text('content').notNull(), // Structured JSON
+  latexContent: text('latex_content'),
+  name: text('name').notNull(),
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),
 });

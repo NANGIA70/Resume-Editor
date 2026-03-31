@@ -8,6 +8,9 @@ export const createResumeSchema = z.object({
   documentJson: z.string(),
   atsScore: z.number().int().min(0).max(100).optional(),
   templateId: z.string().optional(),
+  parentResumeId: z.string().optional(),
+  sourceJdId: z.string().optional(),
+  archivedAt: z.string().optional(),
 });
 
 export const updateResumeSchema = createResumeSchema.partial();
