@@ -166,6 +166,8 @@ export default function JDPage() {
       intensity,
       analysis: currentJd.analysis,
       deepAnalysis,
+      companyName: currentJd.companyName ?? '',
+      roleTitle: currentJd.roleTitle ?? '',
     };
     sessionStorage.setItem(
       'pendingTailoring',

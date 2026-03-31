@@ -23,7 +23,105 @@ import { SaveIndicator } from '@/components/editor/save-indicator';
 import { LatexSyncIndicator } from '@/components/editor/latex-sync-indicator';
 import { EditorTabs } from '@/components/editor/editor-tabs';
 import { EditorLayout } from '@/components/editor/editor-layout';
+import { ParentBreadcrumb } from '@/components/editor/parent-breadcrumb';
 import { BankSeedDialog } from '@/components/bank/bank-seed-dialog';
+
+/** Start the tailoring flow (deep analysis or standard) after JD context is set. */
+function startTailoringFlow(
+  state: Record<string, unknown>,
+  tailoringStore: ReturnType<typeof useTailoringStore.getState>,
+  resumeDoc: ReturnType<typeof useResumeStore.getState>['document']
+) {
+  // --- Deep Analysis flow (replaces standard tailoring when ON) ---
+  if (state.deepAnalysis) {
+    tailoringStore.setDeepAnalysisEnabled(true);
+    tailoringStore.setIsRunningDeepAnalysis(true);
+    tailoringStore.setIsTailoring(true);
+    tailoringStore.setTailoringError(null);
+    tailoringStore.resetDeepAnalysisProgress();
+
+    fetch('/api/deep-analysis/gap-report', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        resumeDocument: resumeDoc,
+        jdContent: state.jdContent,
+        jdAnalysis: state.analysis,
+        bankEntries: [],
+      }),
+    })
+      .then(async (res) => {
+        if (!res.ok) {
+          const data = await res.json().catch(() => null);
+          throw new Error(data?.error || `Persona analysis failed (${res.status})`);
+        }
+        return res.json();
+      })
+      .then((result) => {
+        tailoringStore.setDeepAnalysisProgress('recruiter', true);
+        tailoringStore.setDeepAnalysisProgress('hiringManager', true);
+        tailoringStore.setDeepAnalysisProgress('domainExpert', true);
+        tailoringStore.setDeepAnalysisProgress('ats', true);
+        tailoringStore.setPersonaReviews(result.reviews);
+        tailoringStore.setGapReport(result.gapReport);
+      })
+      .catch((err) => {
+        tailoringStore.setTailoringError(err.message || 'Deep analysis failed');
+        tailoringStore.setIsRunningDeepAnalysis(false);
+        tailoringStore.setIsTailoring(false);
+      });
+
+    return;
+  }
+
+  // --- Standard tailoring flow (Deep Analysis OFF) ---
+  tailoringStore.setIsTailoring(true);
+  tailoringStore.setTailoringError(null);
+
+  fetch('/api/tailor', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      document: resumeDoc,
+      jdContent: state.jdContent,
+      jdAnalysis: state.analysis,
+      intensity: state.intensity,
+    }),
+  })
+    .then(async (res) => {
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.error || `Tailoring failed (${res.status})`);
+      }
+      return res.json();
+    })
+    .then((result) => {
+      const emptyCategory = { score: 0, matched: 0, total: 0, details: [] };
+      const defaultMatchScore = {
+        overall: 0,
+        breakdown: {
+          hardSkills: emptyCategory,
+          softSkills: emptyCategory,
+          keywords: emptyCategory,
+          structure: emptyCategory,
+        },
+      };
+
+      const tailoringResult = {
+        suggestions: result.suggestions || [],
+        swapSuggestions: result.swapSuggestions || [],
+        matchScore: result.matchScore || defaultMatchScore,
+        warnings: result.warnings || [],
+      };
+
+      tailoringStore.setTailoringResult(tailoringResult);
+      tailoringStore.setIsTailoring(false);
+    })
+    .catch((err) => {
+      tailoringStore.setTailoringError(err.message || 'Tailoring failed');
+      tailoringStore.setIsTailoring(false);
+    });
+}
 
 export default function EditorPage({
   params,
@@ -42,6 +140,10 @@ export default function EditorPage({
   const [resumeName, setResumeName] = useState('');
   const [downloadLoading, setDownloadLoading] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
+
+  // Parent lineage info (for breadcrumb)
+  const [parentResumeId, setParentResumeId] = useState<string | null>(null);
+  const [parentName, setParentName] = useState<string | null>(null);
 
   // Hook up auto-save (watches store changes, debounces PUT to API)
   const { status: saveStatus, flush } = useAutoSave(id);
@@ -123,6 +225,26 @@ export default function EditorPage({
           const name = resume.name || 'Untitled Resume';
           setResumeName(name);
           openTab(id, name);
+
+          // Set parent info for breadcrumb
+          if (resume.parentResumeId) {
+            setParentResumeId(resume.parentResumeId);
+            // Fetch parent name
+            fetch(`/api/resumes/${resume.parentResumeId}`)
+              .then((r) => (r.ok ? r.json() : null))
+              .then((parent) => {
+                if (parent && !cancelled) {
+                  setParentName(parent.name || 'Parent Resume');
+                }
+              })
+              .catch(() => {
+                if (!cancelled) setParentName('Parent Resume');
+              });
+          } else {
+            setParentResumeId(null);
+            setParentName(null);
+          }
+
           setLoading(false);
         }
       } catch {
@@ -141,6 +263,8 @@ export default function EditorPage({
   }, [id, setDocument, router, openTab]);
 
   // Pick up pending tailoring from sessionStorage (set by /jd page)
+  // Clone-on-tailor: creates a child resume, then navigates to it.
+  // The child page picks up pendingTailoringChild and starts tailoring.
   useEffect(() => {
     if (loading) return; // Wait until resume is loaded
 
@@ -151,14 +275,81 @@ export default function EditorPage({
 
     const state = JSON.parse(pending);
     const tailoringStore = useTailoringStore.getState();
+
+    // --- Clone-on-tailor: create child resume, then navigate to it ---
+    const companyName = state.companyName || 'Company';
+    const roleTitle = state.roleTitle || 'Role';
+    // Use the current resume name as root ancestor (if it has no parent, it IS the root)
+    const rootAncestorName = resumeName || 'Resume';
+
+    async function runCloneAndTailor() {
+      const cloneResult = await tailoringStore.cloneForTailoring(
+        id,
+        state.jdId,
+        companyName,
+        roleTitle,
+        rootAncestorName
+      );
+
+      if (cloneResult) {
+        // Open child in new tab and navigate to it
+        openTab(cloneResult.childId, cloneResult.childName);
+        // Store tailoring state for the child to pick up
+        sessionStorage.setItem(
+          'pendingTailoringChild',
+          JSON.stringify(state)
+        );
+        router.push(`/editor/${cloneResult.childId}`);
+      } else {
+        // Clone failed -- fall back to tailoring in place
+        console.warn('[editor] Clone failed, tailoring in place');
+        tailoringStore.setCurrentJd({
+          id: state.jdId,
+          label: state.jdLabel,
+          content: state.jdContent,
+          keywords: state.keywords,
+          analysis: state.analysis,
+          companyName: state.companyName ?? null,
+          roleTitle: state.roleTitle ?? null,
+          url: null,
+          createdAt: '',
+          updatedAt: '',
+          archived: false,
+        });
+        tailoringStore.setJdKeywords(state.keywords);
+        if (state.analysis) tailoringStore.setJdAnalysis(state.analysis);
+        tailoringStore.setIntensity(state.intensity);
+        const resumeDoc = useResumeStore.getState().document;
+        const docWithLatex = resumeDoc as unknown as Record<string, unknown>;
+        if (typeof docWithLatex.rawLatex === 'string') {
+          tailoringStore.setOriginalRawLatex(docWithLatex.rawLatex);
+        }
+        startTailoringFlow(state, tailoringStore, resumeDoc);
+      }
+    }
+
+    runCloneAndTailor();
+  }, [loading, id, resumeName, openTab, router]);
+
+  // Pick up child tailoring state after clone navigation
+  useEffect(() => {
+    if (loading) return;
+
+    const childPending = sessionStorage.getItem('pendingTailoringChild');
+    if (!childPending) return;
+
+    sessionStorage.removeItem('pendingTailoringChild');
+
+    const state = JSON.parse(childPending);
+    const tailoringStore = useTailoringStore.getState();
     tailoringStore.setCurrentJd({
       id: state.jdId,
       label: state.jdLabel,
       content: state.jdContent,
       keywords: state.keywords,
       analysis: state.analysis,
-      companyName: null,
-      roleTitle: null,
+      companyName: state.companyName ?? null,
+      roleTitle: state.roleTitle ?? null,
       url: null,
       createdAt: '',
       updatedAt: '',
@@ -174,104 +365,7 @@ export default function EditorPage({
       tailoringStore.setOriginalRawLatex(docWithLatex.rawLatex);
     }
 
-    // --- Deep Analysis flow (replaces standard tailoring when ON) ---
-    if (state.deepAnalysis) {
-      tailoringStore.setDeepAnalysisEnabled(true);
-      tailoringStore.setIsRunningDeepAnalysis(true);
-      tailoringStore.setIsTailoring(true);
-      tailoringStore.setTailoringError(null);
-      // Reset progress from any previous run so gap report shows again
-      tailoringStore.resetDeepAnalysisProgress();
-
-      // Phase 1: Call gap-report endpoint (runs 4 personas + builds gap report)
-      fetch('/api/deep-analysis/gap-report', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          resumeDocument: resumeDoc,
-          jdContent: state.jdContent,
-          jdAnalysis: state.analysis,
-          bankEntries: [],
-        }),
-      })
-        .then(async (res) => {
-          if (!res.ok) {
-            const data = await res.json().catch(() => null);
-            throw new Error(data?.error || `Persona analysis failed (${res.status})`);
-          }
-          return res.json();
-        })
-        .then((result) => {
-          // Mark all 4 persona steps as complete
-          tailoringStore.setDeepAnalysisProgress('recruiter', true);
-          tailoringStore.setDeepAnalysisProgress('hiringManager', true);
-          tailoringStore.setDeepAnalysisProgress('domainExpert', true);
-          tailoringStore.setDeepAnalysisProgress('ats', true);
-
-          // Store persona reviews and gap report
-          tailoringStore.setPersonaReviews(result.reviews);
-          tailoringStore.setGapReport(result.gapReport);
-
-          // Pipeline pauses here -- user interacts with gap report.
-          // The TailoringToolbar will show the gap report UI.
-          // When user clicks "Run Judge Analysis", the toolbar calls the judge endpoint.
-        })
-        .catch((err) => {
-          tailoringStore.setTailoringError(err.message || 'Deep analysis failed');
-          tailoringStore.setIsRunningDeepAnalysis(false);
-          tailoringStore.setIsTailoring(false);
-        });
-
-      return; // Do NOT fall through to standard tailoring
-    }
-
-    // --- Standard tailoring flow (Deep Analysis OFF) ---
-    tailoringStore.setIsTailoring(true);
-    tailoringStore.setTailoringError(null);
-
-    fetch('/api/tailor', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        document: resumeDoc,
-        jdContent: state.jdContent,
-        jdAnalysis: state.analysis,
-        intensity: state.intensity,
-      }),
-    })
-      .then(async (res) => {
-        if (!res.ok) {
-          const data = await res.json().catch(() => null);
-          throw new Error(data?.error || `Tailoring failed (${res.status})`);
-        }
-        return res.json();
-      })
-      .then((result) => {
-        const emptyCategory = { score: 0, matched: 0, total: 0, details: [] };
-        const defaultMatchScore = {
-          overall: 0,
-          breakdown: {
-            hardSkills: emptyCategory,
-            softSkills: emptyCategory,
-            keywords: emptyCategory,
-            structure: emptyCategory,
-          },
-        };
-
-        const tailoringResult = {
-          suggestions: result.suggestions || [],
-          swapSuggestions: result.swapSuggestions || [],
-          matchScore: result.matchScore || defaultMatchScore,
-          warnings: result.warnings || [],
-        };
-
-        tailoringStore.setTailoringResult(tailoringResult);
-        tailoringStore.setIsTailoring(false);
-      })
-      .catch((err) => {
-        tailoringStore.setTailoringError(err.message || 'Tailoring failed');
-        tailoringStore.setIsTailoring(false);
-      });
+    startTailoringFlow(state, tailoringStore, resumeDoc);
   }, [loading]);
 
   // Save resume name on blur
@@ -440,6 +534,9 @@ export default function EditorPage({
 
       {/* Tab bar */}
       <EditorTabs onTabChange={handleTabChange} onTabClose={handleTabClose} />
+
+      {/* Parent breadcrumb (shown for child/tailored resumes) */}
+      <ParentBreadcrumb parentResumeId={parentResumeId} parentName={parentName} />
 
       {/* Split-pane editor */}
       <EditorLayout />

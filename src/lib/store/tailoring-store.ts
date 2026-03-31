@@ -109,6 +109,10 @@ export interface TailoringStoreState {
   gapReport: GapReport | null;
   checkedGapIds: string[];
   personaReviews: PersonaReview[] | null;
+
+  // Lineage: child resume created during clone-on-tailor
+  childResumeId: string | null;
+  childResumeName: string | null;
 }
 
 export interface TailoringStoreActions {
@@ -153,6 +157,10 @@ export interface TailoringStoreActions {
   toggleGapItem: (id: string) => void;
   setPersonaReviews: (reviews: PersonaReview[]) => void;
 
+  // Lineage: clone-on-tailor
+  cloneForTailoring: (parentResumeId: string, jdId: string, companyName: string, roleTitle: string, rootAncestorName: string) => Promise<{ childId: string; childName: string } | null>;
+  cancelClone: () => Promise<void>;
+
   // Reset
   resetDeepAnalysisProgress: () => void;
   clearTailoring: () => void;
@@ -191,6 +199,8 @@ const initialState: TailoringStoreState = {
   gapReport: null,
   checkedGapIds: [],
   personaReviews: null,
+  childResumeId: null,
+  childResumeName: null,
 };
 
 export const useTailoringStore = create<TailoringStore>()((set, get) => ({
@@ -387,6 +397,52 @@ export const useTailoringStore = create<TailoringStore>()((set, get) => ({
 
   setPersonaReviews: (reviews) => set({ personaReviews: reviews }),
 
+  // --- Lineage: clone-on-tailor ---
+
+  cloneForTailoring: async (parentResumeId, jdId, companyName, roleTitle, rootAncestorName) => {
+    const childName = `${rootAncestorName} -- ${companyName} ${roleTitle}`.trim();
+
+    try {
+      const res = await fetch(`/api/resumes/${parentResumeId}/clone`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jdId, childName }),
+      });
+
+      if (!res.ok) {
+        console.error('[tailoring-store] Clone failed:', res.status);
+        return null;
+      }
+
+      const child = await res.json();
+      set({ childResumeId: child.id, childResumeName: childName });
+      return { childId: child.id, childName };
+    } catch (error) {
+      console.error('[tailoring-store] Clone error:', error);
+      return null;
+    }
+  },
+
+  cancelClone: async () => {
+    const { childResumeId, suggestions } = get();
+    // Only delete if child exists and no suggestions were applied
+    if (!childResumeId) return;
+
+    const hasAcceptedSuggestions = suggestions.length > 0;
+    if (hasAcceptedSuggestions) {
+      // Child has content, don't delete
+      set({ childResumeId: null, childResumeName: null });
+      return;
+    }
+
+    try {
+      await fetch(`/api/resumes/${childResumeId}`, { method: 'DELETE' });
+    } catch (error) {
+      console.error('[tailoring-store] Cancel clone error:', error);
+    }
+    set({ childResumeId: null, childResumeName: null });
+  },
+
   // --- Reset ---
 
   resetDeepAnalysisProgress: () => set({
@@ -395,5 +451,12 @@ export const useTailoringStore = create<TailoringStore>()((set, get) => ({
     checkedGapIds: [],
     personaReviews: null,
   }),
-  clearTailoring: () => set(initialState),
+  clearTailoring: () => {
+    const { childResumeId, suggestions } = get();
+    // If child exists but no suggestions were generated, delete the empty child
+    if (childResumeId && suggestions.length === 0) {
+      fetch(`/api/resumes/${childResumeId}`, { method: 'DELETE' }).catch(() => {});
+    }
+    set(initialState);
+  },
 }));
