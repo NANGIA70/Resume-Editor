@@ -3,8 +3,10 @@
 /**
  * Resume Bank page
  *
- * Lists all user resumes as a card grid with CRUD actions.
- * Replaces the placeholder with full resume management:
+ * Lists all user resumes as a grouped card grid with CRUD actions.
+ * Root resumes (no parent) are shown as top-level cards.
+ * Children are grouped under their parent with expandable sections.
+ *
  * - Card grid with name, date, ATS score
  * - Three-dot menu: Rename, Duplicate, Delete
  * - "New Resume" dialog with Upload/Template/Blank
@@ -12,15 +14,16 @@
  * - Empty state when no resumes exist
  */
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { Plus, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ResumeCard } from '@/components/resumes/resume-card';
 import { useEditorTabsStore } from '@/lib/store/editor-tabs-store';
 import { ResumeCardGrid } from '@/components/resumes/resume-card-grid';
+import { ResumeCardGroup } from '@/components/resumes/resume-card-group';
 import { NewResumeDialog } from '@/components/resumes/new-resume-dialog';
+import { buildTree, type TreeNode } from '@/types/lineage';
 import type { ResumeRow } from '@/lib/db/resume-repository';
 
 const LOCALSTORAGE_KEY = 'resume-forge-storage';
@@ -31,6 +34,9 @@ export default function ResumesPage() {
   const [newDialogOpen, setNewDialogOpen] = useState(false);
   const [migrated, setMigrated] = useState(false);
   const migrationAttempted = useRef(false);
+
+  // Build tree from flat resume list -- only root nodes are shown at top level
+  const rootNodes: TreeNode[] = useMemo(() => buildTree(resumes), [resumes]);
 
   // Fetch resumes on mount
   const fetchResumes = useCallback(async () => {
@@ -163,6 +169,33 @@ export default function ResumesPage() {
     }
   };
 
+  const handleArchiveToggle = async (id: string, archive: boolean) => {
+    // Optimistic update
+    setResumes((prev) =>
+      prev.map((r) =>
+        r.id === id
+          ? { ...r, archivedAt: archive ? new Date().toISOString() : null }
+          : r
+      )
+    );
+
+    try {
+      const res = await fetch(`/api/resumes/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          archivedAt: archive ? new Date().toISOString() : null,
+        }),
+      });
+
+      if (!res.ok) {
+        fetchResumes();
+      }
+    } catch {
+      fetchResumes();
+    }
+  };
+
   const handleCreated = (resume: ResumeRow) => {
     setResumes((prev) => [resume, ...prev]);
   };
@@ -228,15 +261,16 @@ export default function ResumesPage() {
           </Card>
         </div>
       ) : (
-        /* Card grid */
+        /* Card grid: only root nodes shown at top level, children grouped under parents */
         <ResumeCardGrid>
-          {resumes.map((resume) => (
-            <ResumeCard
-              key={resume.id}
-              resume={resume}
+          {rootNodes.map((node) => (
+            <ResumeCardGroup
+              key={node.id}
+              treeNode={node}
               onRename={handleRename}
               onDuplicate={handleDuplicate}
               onDelete={handleDelete}
+              onArchiveToggle={handleArchiveToggle}
             />
           ))}
         </ResumeCardGrid>
