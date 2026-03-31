@@ -42,6 +42,9 @@ interface ResumeRow {
   documentJson: string;
   atsScore: number | null;
   templateId: string | null;
+  parentResumeId: string | null;
+  sourceJdId: string | null;
+  archivedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -54,6 +57,9 @@ function makeResume(overrides?: Partial<ResumeRow>): ResumeRow {
     documentJson: JSON.stringify({ id: 'doc-1', sections: [] }),
     atsScore: null,
     templateId: null,
+    parentResumeId: null,
+    sourceJdId: null,
+    archivedAt: null,
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
     ...overrides,
