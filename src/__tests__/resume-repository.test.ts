@@ -202,6 +202,158 @@ describe('resumeRepository', () => {
     });
   });
 
+  describe('lineage: findChildren', () => {
+    it('returns only direct children of a parent', async () => {
+      const parent = await resumeRepository.create(TEST_USER, makeResume({ name: 'Parent' }));
+      await resumeRepository.create(TEST_USER, {
+        ...makeResume({ name: 'Child 1' }),
+        parentResumeId: parent.id,
+      });
+      await resumeRepository.create(TEST_USER, {
+        ...makeResume({ name: 'Child 2' }),
+        parentResumeId: parent.id,
+      });
+      // Another root resume (not a child)
+      await resumeRepository.create(TEST_USER, makeResume({ name: 'Other Root' }));
+
+      const children = await resumeRepository.findChildren(TEST_USER, parent.id);
+
+      expect(children).toHaveLength(2);
+      expect(children.map((c) => c.name)).toContain('Child 1');
+      expect(children.map((c) => c.name)).toContain('Child 2');
+    });
+
+    it('returns empty array for resumes with no children', async () => {
+      const leaf = await resumeRepository.create(TEST_USER, makeResume({ name: 'Leaf' }));
+      const children = await resumeRepository.findChildren(TEST_USER, leaf.id);
+      expect(children).toEqual([]);
+    });
+  });
+
+  describe('lineage: hasChildren', () => {
+    it('returns true when children exist', async () => {
+      const parent = await resumeRepository.create(TEST_USER, makeResume({ name: 'Parent' }));
+      await resumeRepository.create(TEST_USER, {
+        ...makeResume({ name: 'Child' }),
+        parentResumeId: parent.id,
+      });
+
+      expect(await resumeRepository.hasChildren(TEST_USER, parent.id)).toBe(true);
+    });
+
+    it('returns false when no children exist', async () => {
+      const leaf = await resumeRepository.create(TEST_USER, makeResume({ name: 'Leaf' }));
+      expect(await resumeRepository.hasChildren(TEST_USER, leaf.id)).toBe(false);
+    });
+  });
+
+  describe('lineage: findRootAncestor', () => {
+    it('walks up to root (parentResumeId=null)', async () => {
+      const root = await resumeRepository.create(TEST_USER, makeResume({ name: 'Root' }));
+      const child = await resumeRepository.create(TEST_USER, {
+        ...makeResume({ name: 'Child' }),
+        parentResumeId: root.id,
+      });
+      const grandchild = await resumeRepository.create(TEST_USER, {
+        ...makeResume({ name: 'Grandchild' }),
+        parentResumeId: child.id,
+      });
+
+      const ancestor = await resumeRepository.findRootAncestor(TEST_USER, grandchild.id);
+      expect(ancestor).not.toBeNull();
+      expect(ancestor!.id).toBe(root.id);
+    });
+
+    it('returns the resume itself if it has no parent', async () => {
+      const root = await resumeRepository.create(TEST_USER, makeResume({ name: 'Root' }));
+      const ancestor = await resumeRepository.findRootAncestor(TEST_USER, root.id);
+      expect(ancestor!.id).toBe(root.id);
+    });
+  });
+
+  describe('lineage: cloneForTailoring', () => {
+    it('creates child with correct parentResumeId and sourceJdId', async () => {
+      const parent = await resumeRepository.create(TEST_USER, makeResume({
+        name: 'Base Resume',
+        atsScore: 75,
+        templateId: 'classic',
+      }));
+
+      const child = await resumeRepository.cloneForTailoring(
+        TEST_USER,
+        parent.id,
+        'jd-123',
+        'Base Resume -- Acme SWE'
+      );
+
+      expect(child).not.toBeNull();
+      expect(child!.parentResumeId).toBe(parent.id);
+      expect(child!.sourceJdId).toBe('jd-123');
+      expect(child!.name).toBe('Base Resume -- Acme SWE');
+      expect(child!.documentJson).toBe(parent.documentJson);
+      expect(child!.id).not.toBe(parent.id);
+    });
+
+    it('returns null if parent not found', async () => {
+      const result = await resumeRepository.cloneForTailoring(
+        TEST_USER,
+        'nonexistent',
+        'jd-1',
+        'Child'
+      );
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('lineage: delete protection', () => {
+    it('remove returns false when resume has children', async () => {
+      const parent = await resumeRepository.create(TEST_USER, makeResume({ name: 'Parent' }));
+      await resumeRepository.create(TEST_USER, {
+        ...makeResume({ name: 'Child' }),
+        parentResumeId: parent.id,
+      });
+
+      const result = await resumeRepository.remove(TEST_USER, parent.id);
+      expect(result).toBe(false);
+
+      // Parent still exists
+      const found = await resumeRepository.findById(TEST_USER, parent.id);
+      expect(found).not.toBeNull();
+    });
+
+    it('remove succeeds for leaf resumes (no children)', async () => {
+      const leaf = await resumeRepository.create(TEST_USER, makeResume({ name: 'Leaf' }));
+      const result = await resumeRepository.remove(TEST_USER, leaf.id);
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('lineage: ResumeRow interface', () => {
+    it('create stores and returns parentResumeId, sourceJdId, archivedAt', async () => {
+      const parent = await resumeRepository.create(TEST_USER, makeResume({ name: 'Parent' }));
+      const child = await resumeRepository.create(TEST_USER, {
+        ...makeResume({ name: 'Child' }),
+        parentResumeId: parent.id,
+        sourceJdId: 'jd-abc',
+      });
+
+      expect(child.parentResumeId).toBe(parent.id);
+      expect(child.sourceJdId).toBe('jd-abc');
+      expect(child.archivedAt).toBeNull();
+    });
+
+    it('update can set archivedAt', async () => {
+      const resume = await resumeRepository.create(TEST_USER, makeResume({ name: 'Test' }));
+      const now = new Date().toISOString();
+      const updated = await resumeRepository.update(TEST_USER, resume.id, {
+        archivedAt: now,
+      });
+
+      expect(updated).not.toBeNull();
+      expect(updated!.archivedAt).toBe(now);
+    });
+  });
+
   describe('Zod validation', () => {
     it('createResumeSchema rejects missing name', () => {
       const result = createResumeSchema.safeParse({
