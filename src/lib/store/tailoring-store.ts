@@ -154,6 +154,7 @@ export interface TailoringStoreActions {
   setPersonaReviews: (reviews: PersonaReview[]) => void;
 
   // Reset
+  resetDeepAnalysisProgress: () => void;
   clearTailoring: () => void;
 }
 
@@ -388,5 +389,11 @@ export const useTailoringStore = create<TailoringStore>()((set, get) => ({
 
   // --- Reset ---
 
+  resetDeepAnalysisProgress: () => set({
+    deepAnalysisProgress: { ...initialDeepAnalysisProgress },
+    gapReport: null,
+    checkedGapIds: [],
+    personaReviews: null,
+  }),
   clearTailoring: () => set(initialState),
 }));

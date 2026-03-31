@@ -59,6 +59,7 @@ export function TailoringToolbar() {
 
   // Handle gap report submission -- calls the judge endpoint
   const handleGapReportSubmit = useCallback(async (checkedGapIds: string[]) => {
+    console.log('[judge] handleGapReportSubmit called with', checkedGapIds.length, 'gaps');
     const store = useTailoringStore.getState();
     store.setCheckedGapIds(checkedGapIds);
     store.setDeepAnalysisProgress('gapReview', true);
@@ -68,19 +69,26 @@ export function TailoringToolbar() {
     const currentJd = store.currentJd;
     const jdAnalysis = store.jdAnalysis;
 
+    console.log('[judge] personaReviews:', store.personaReviews?.length ?? 'null');
+    console.log('[judge] intensity:', store.tailoringIntensity);
+    console.log('[judge] resumeDoc sections:', resumeDoc?.sections?.length ?? 'no doc');
+
     try {
+      const payload = {
+        resumeDocument: resumeDoc,
+        jdContent: currentJd?.content ?? '',
+        jdAnalysis: jdAnalysis ?? {},
+        bankEntries: [],
+        checkedGaps: checkedGapIds,
+        personaReviews: store.personaReviews,
+        intensity: store.tailoringIntensity,
+      };
+      console.log('[judge] payload size:', JSON.stringify(payload).length, 'bytes');
+      console.log('[judge] sending POST /api/deep-analysis...');
       const res = await fetch('/api/deep-analysis', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          resumeDocument: resumeDoc,
-          jdContent: currentJd?.content ?? '',
-          jdAnalysis: jdAnalysis ?? {},
-          bankEntries: [],
-          checkedGaps: checkedGapIds,
-          personaReviews: store.personaReviews,
-          intensity: store.tailoringIntensity,
-        }),
+        body: JSON.stringify(payload),
       });
 
       if (!res.ok) {

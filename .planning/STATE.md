@@ -197,7 +197,9 @@ None currently.
 - Grounded quantification suggestions — instead of generic "add quantification", show a concrete rewrite of the actual bullet — DONE (shipped in Phase 11 deep analysis)
 - Model tier switch in settings (cheap: Haiku+Sonnet vs premium: Sonnet+Opus) — per-user preference for AI cost control
 - "Generate Cover Letter" option post-tailoring — DONE (shipped in Phase 11)
-- Resume Lineage Tree (Phase 11.2, future insertion) — tailored versions as children of source resumes, tree/graph visualization under each base resume card, parent_resume_id FK, auto-create child on tailor (never modify original in place). Solves: destructive sequential tailoring, resume bloat, loss of original.
+- Resume Lineage Tree (Phase 11.2, future insertion) — tailored versions as children of source resumes, tree/graph visualization under each base resume card, parent_resume_id FK, auto-create child on tailor (never modify original in place). Solves: destructive sequential tailoring, resume bloat, loss of original. — NOW Phase 12, planned
+- Two-pass judge pipeline (compile-verify-trim) — Judge generates suggestions freely → apply all to resume copy → compile LaTeX → parse .log for Overfull \hbox warnings → fire targeted Sonnet trim calls for overflowing bullets with exact char budget + JD context + intensity. Preserves good suggestions instead of auto-demoting to "keep". Like a human editor: write best version, check fit, trim only what overflows.
+- Deep Analysis without JD (plain resume quality check) — Run the multi-persona analysis pipeline against the resume alone, no job description. Evaluates general resume quality: bullet strength, quantification, clarity, structure, ATS-friendliness. Separate button from the JD-based deep analysis. Useful for improving a base resume before targeting specific jobs.
 
 ---
 *State initialized: 2026-03-09*

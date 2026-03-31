@@ -65,6 +65,11 @@ export function TailoredBullet({
     return <>{children}</>;
   }
 
+  // "keep" means no change needed — show normal bullet, not a diff
+  if (suggestion.action === 'keep') {
+    return <>{children}</>;
+  }
+
   const decision: SuggestionDecision = (decisions[key] as SuggestionDecision) ?? 'pending';
 
   // After accepting or rejecting, show normal editor so user can make further edits

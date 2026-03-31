@@ -180,6 +180,8 @@ export default function EditorPage({
       tailoringStore.setIsRunningDeepAnalysis(true);
       tailoringStore.setIsTailoring(true);
       tailoringStore.setTailoringError(null);
+      // Reset progress from any previous run so gap report shows again
+      tailoringStore.resetDeepAnalysisProgress();
 
       // Phase 1: Call gap-report endpoint (runs 4 personas + builds gap report)
       fetch('/api/deep-analysis/gap-report', {

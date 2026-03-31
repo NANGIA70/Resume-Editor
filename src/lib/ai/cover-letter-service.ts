@@ -226,7 +226,7 @@ export function buildCoverLetterLatex(
 \\usepackage{graphicx}
 \\usepackage{fontawesome5}
 \\usepackage{eso-pic}
-\\usepackage{charter}
+\\usepackage{lmodern}
 \\usepackage[margin=1in]{geometry}
 \\usepackage{tabularx}
 \\usepackage{booktabs}

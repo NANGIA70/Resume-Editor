@@ -25,6 +25,7 @@ import { SYNTHESIS_PROMPT } from './prompts/deep-analysis-synthesis';
 import {
   JUDGE_SYSTEM_PROMPT,
   buildJudgeUserMessage,
+  extractMaxBulletLength,
 } from './prompts/deep-analysis-judge';
 import type { TailoringResult } from '@/types/tailoring';
 
@@ -180,7 +181,7 @@ export type JudgeResult = TailoringResult;
 const ANALYSIS_MODEL = 'claude-sonnet-4-20250514';
 
 /** Model for judge call -- Claude Opus (strongest reasoning) */
-const JUDGE_MODEL = 'claude-opus-4-6-20250616';
+const JUDGE_MODEL = 'claude-opus-4-6';
 
 /** Max tokens for persona calls */
 const PERSONA_MAX_TOKENS = 4096;
@@ -476,7 +477,9 @@ export async function runJudge(
         cache_control: { type: 'ephemeral' as const },
       },
     ],
-    messages: [{ role: 'user', content: userMessage }],
+    messages: [
+      { role: 'user', content: userMessage + '\n\nIMPORTANT: Respond with ONLY the raw JSON object. No preamble, no explanation, no markdown. Your response must start with { and end with }.' },
+    ],
   });
 
   const response = await stream.finalMessage();
@@ -486,16 +489,47 @@ export async function runJudge(
     throw new Error('No text response from Opus judge');
   }
 
-  // Strip markdown code blocks if present
+  // Strip markdown code blocks and any leading non-JSON text
   let jsonText = textBlock.text.trim();
   if (jsonText.startsWith('```')) {
     jsonText = jsonText.replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '');
   }
+  // Safety: find the first '{' in case model adds preamble despite instructions
+  const jsonStart = jsonText.indexOf('{');
+  const jsonEnd = jsonText.lastIndexOf('}');
+  if (jsonStart > 0 && jsonEnd > jsonStart) {
+    console.warn(`[deep-analysis] Judge had ${jsonStart} chars of preamble before JSON, stripping`);
+    jsonText = jsonText.slice(jsonStart, jsonEnd + 1);
+  }
 
-  const result = JSON.parse(jsonText) as JudgeResult;
+  let result: JudgeResult;
+  try {
+    result = JSON.parse(jsonText) as JudgeResult;
+  } catch (parseErr) {
+    console.error('[deep-analysis] Judge JSON parse failed. First 500 chars:', jsonText.slice(0, 500));
+    throw new Error(`Judge returned invalid JSON: ${(parseErr as Error).message}`);
+  }
+
+  // Post-process: enforce hard character ceiling based on longest existing bullet.
+  // Any rewrite exceeding this gets demoted to "keep" — prevents LaTeX line overflow.
+  const maxBulletLen = extractMaxBulletLength(resumeJson);
+  let demotedCount = 0;
+  for (const s of result.suggestions) {
+    if (s.action === 'rewrite' && s.suggestedText && s.suggestedText.length > maxBulletLen) {
+      console.warn(
+        `[deep-analysis] Bullet exceeds ceiling: ${s.suggestedText.length}/${maxBulletLen} chars, demoting to keep`
+      );
+      s.action = 'keep';
+      s.suggestedText = '';
+      s.rationale = `[Auto-demoted] Exceeded max bullet length (${maxBulletLen} chars). ${s.rationale}`;
+      s.confidence = 'low';
+      demotedCount++;
+    }
+  }
 
   console.log(
-    `[deep-analysis] Opus judge complete: ${result.suggestions.length} suggestions, ` +
+    `[deep-analysis] Opus judge complete: ${result.suggestions.length} suggestions` +
+    `${demotedCount > 0 ? ` (${demotedCount} demoted for budget)` : ''}, ` +
     `${result.warnings.length} warnings, score=${result.matchScore.overall}`
   );
 

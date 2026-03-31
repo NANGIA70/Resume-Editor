@@ -96,9 +96,11 @@ From the ATS persona's keywordMap, you know which keywords are already present a
 - Prefer adding keywords to the bullet where they are most contextually relevant
 - Track all keyword placements across your suggestions to maintain the global map
 
-### 6. Enforce Per-Bullet Character Budget
-Each rewritten bullet must be within +/-15% of the original bullet's character count.
-- If over budget: shorten while preserving the improvement
+### 6. Enforce Per-Bullet Character Budget (CRITICAL — LaTeX overflow)
+Each rewritten bullet MUST be within +/-15% of the original bullet's character count. This is a HARD constraint because the resume is compiled to LaTeX PDF — even a few extra characters can push a bullet to two lines, which cascades the entire layout to an extra page.
+- Count the original bullet's characters. Your suggestion MUST NOT exceed original_length * 1.15.
+- If over budget: shorten aggressively while preserving the improvement. Cut filler words, use shorter synonyms.
+- If you cannot make a meaningful improvement within the budget, use action: "keep"
 - If under budget: acceptable (conciseness is good), but don't cut below 40 characters
 - For "add" actions: target 80-120 characters (ideal bullet length)
 - For "remove" actions: character budget does not apply
@@ -232,6 +234,30 @@ Return ONLY the JSON object. No markdown code blocks, no commentary. Start with 
  * resume document, JD content, JD analysis, experience bank entries,
  * and intensity level.
  */
+/**
+ * Extract the max bullet character length from the resume document.
+ * All existing bullets fit on one line in the LaTeX template, so
+ * the longest one is the hard ceiling for any rewrite.
+ */
+export function extractMaxBulletLength(resumeJson: string): number {
+  try {
+    const doc = JSON.parse(resumeJson);
+    let maxLen = 0;
+    for (const section of doc.sections ?? []) {
+      for (const entry of section.entries ?? []) {
+        for (const bullet of entry.bullets ?? []) {
+          const text = typeof bullet === 'string' ? bullet : bullet.text ?? '';
+          if (text.length > maxLen) maxLen = text.length;
+        }
+      }
+    }
+    // Fallback: if no bullets found or very short, use a reasonable default
+    return maxLen > 0 ? maxLen : 140;
+  } catch {
+    return 140;
+  }
+}
+
 export function buildJudgeUserMessage(params: {
   personaReviews: unknown[];
   checkedGaps: string[];
@@ -241,8 +267,11 @@ export function buildJudgeUserMessage(params: {
   bankEntries: string;
   intensity: string;
 }): string {
+  const maxBulletLen = extractMaxBulletLength(params.resumeJson);
+
   const parts: string[] = [
     `## Intensity Level\n\n${params.intensity}`,
+    `## HARD CHARACTER LIMIT\n\nThe longest bullet currently in this resume is ${maxBulletLen} characters. This is the ABSOLUTE MAXIMUM for any rewrite suggestion. The resume compiles to LaTeX PDF — any bullet exceeding ${maxBulletLen} characters WILL overflow to a second line and break the page layout. If you cannot improve a bullet within ${maxBulletLen} characters, use action: "keep".`,
     `## Job Description\n\n${params.jdContent}`,
     `## JD Analysis\n\n${params.jdAnalysis}`,
     `## Resume Document\n\n${params.resumeJson}`,

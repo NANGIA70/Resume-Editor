@@ -22,12 +22,28 @@ const BULLET_THRESHOLD = 70;
 
 /**
  * Build a signature string from an entry's key identifying fields.
- * Concatenates title, organization, startDate, and endDate (skipping empty values).
+ * Includes title, organization, dates, AND first 3 bullet texts for content differentiation.
+ * Entries with the same title but different content will produce different signatures.
  */
 function buildEntrySignature(entry: ExperienceBankEntry): string {
-  return [entry.title, entry.organization, entry.startDate, entry.endDate]
+  const header = [entry.title, entry.organization, entry.startDate, entry.endDate]
     .filter(Boolean)
     .join(' ');
+  // Include first 3 bullets to differentiate entries with identical headers but different content
+  const bulletSample = entry.bullets
+    .slice(0, 3)
+    .map((b) => b.text)
+    .join(' ');
+  return bulletSample ? `${header} ${bulletSample}` : header;
+}
+
+/**
+ * Count how many identifying header fields an entry has (title, org, dates).
+ * Entries with sparse headers are harder to match confidently.
+ */
+function countHeaderFields(entry: ExperienceBankEntry): number {
+  return [entry.title, entry.organization, entry.startDate, entry.endDate]
+    .filter(Boolean).length;
 }
 
 /**
@@ -112,6 +128,11 @@ export function detectDuplicates(entries: ExperienceBankEntry[]): DedupResult {
         const a = group[i];
         const b = group[j];
         if (alreadyPaired.has(a.id) || alreadyPaired.has(b.id)) continue;
+
+        // Require that at least one entry has 2+ header fields for a confident match.
+        // Two entries with only a title (e.g., both "Software Engineer" with no org/dates)
+        // don't have enough context to flag as duplicates.
+        if (countHeaderFields(a) < 2 && countHeaderFields(b) < 2) continue;
 
         const sigA = buildEntrySignature(a);
         const sigB = buildEntrySignature(b);
