@@ -3,23 +3,23 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Product Experience
 current_phase: Phase 12 — Resume Lineage Tree
-current_plan: Plan 1 of 5 complete (lineage schema & repository)
+current_plan: Plan 2 of 5 complete (clone-on-tailor flow & API routes)
 status: in-progress
-stopped_at: Completed 12-01-PLAN.md
-last_updated: "2026-03-31T23:28:00Z"
+stopped_at: Completed 12-02-PLAN.md
+last_updated: "2026-03-31T23:45:00Z"
 progress:
   total_phases: 11
   completed_phases: 7
   total_plans: 39
-  completed_plans: 28
+  completed_plans: 29
 ---
 
 # Project State: ResumeForge
 
 **Last updated:** 2026-03-31
 **Current phase:** Phase 12 — Resume Lineage Tree
-**Current plan:** Plan 1 of 5 complete (lineage schema & repository)
-**Overall status:** Phase 12 in progress. Plan 01 done (schema + repositories). 4 plans remaining.
+**Current plan:** Plan 2 of 5 complete (clone-on-tailor flow & API routes)
+**Overall status:** Phase 12 in progress. Plans 01-02 done (schema + clone-on-tailor). 3 plans remaining.
 
 ## Phase Status
 
@@ -34,7 +34,7 @@ progress:
 | 10 | Dashboard & Settings | Complete | 3/3 |
 | 11 | Experience Bank Dedup & AI Enhancement | Complete | 4/4 |
 | 11.1 | Deep Analysis AI Pipeline Overhaul (INSERTED) | Complete | 4/4 |
-| 12 | Resume Lineage Tree | In Progress | 1/5 |
+| 12 | Resume Lineage Tree | In Progress | 2/5 |
 
 ## What Has Been Done
 
@@ -89,8 +89,8 @@ progress:
   - Plan 04 DONE: Cover letter quality overhaul -- structured editors, live preview, full Overleaf template
 - Phase 12 IN PROGRESS: Resume Lineage Tree (5 plans)
   - Plan 01 DONE: Lineage schema + repository (parentResumeId, coverLetters table, tree queries, buildTree)
-  - Plan 02 NEXT: Tree visualization page
-  - Plan 03: Tailoring flow modification (clone-on-tailor)
+  - Plan 02 DONE: Clone-on-tailor flow + API routes (clone/tree/children/cover-letter CRUD, parent breadcrumb)
+  - Plan 03 NEXT: Tree visualization page
   - Plan 04: Diff view and cherry-pick
   - Plan 05: Cover letter post-tailoring flow
 
@@ -137,6 +137,9 @@ progress:
 | Self-referential FK for resume lineage | 2026-03-31 | parentResumeId on resumes table; client-side tree assembly via buildTree() |
 | Delete protection for parent resumes | 2026-03-31 | hasChildren check before allowing delete; only leaf nodes can be deleted |
 | Existing JD repo/schema reused for lineage | 2026-03-31 | jobDescriptions table + jdRepository already existed; no duplication |
+| Clone-then-navigate via sessionStorage handoff | 2026-03-31 | Parent editor clones, stores pendingTailoringChild, navigates to child; child picks up and starts tailoring |
+| Fallback to in-place tailoring on clone failure | 2026-03-31 | Graceful degradation if clone API unavailable |
+| Empty child auto-delete on clear | 2026-03-31 | clearTailoring deletes child if no suggestions were generated |
 
 ## Roadmap Evolution
 
@@ -190,6 +193,7 @@ progress:
 | 11.1-02 | 6min | 2 | 4 |
 | 11.1-04 | ~15min | 3 | 8 |
 | 12-01 | 15min | 2 | 14 |
+| 12-02 | 6min | 2 | 10 |
 
 ## Blockers
 
@@ -197,8 +201,8 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 12-01-PLAN.md (lineage schema & repository)
-- **Resume with:** `/gsd:execute-phase 12` plan 02 (tree visualization)
+- **Stopped at:** Completed 12-02-PLAN.md (clone-on-tailor flow & API routes)
+- **Resume with:** `/gsd:execute-phase 12` plan 03 (tree visualization page)
 
 ## Future Ideas (captured during testing)
 

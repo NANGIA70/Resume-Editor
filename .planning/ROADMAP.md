@@ -178,7 +178,7 @@ Plans:
 | 10. Dashboard & Settings | v2.0 | 3/3 | Complete | 2026-03-19 |
 | 11. Experience Bank Dedup & AI Enhancement | v2.0 | 4/4 | Complete | 2026-03-20 |
 | 11.1 Deep Analysis AI Pipeline Overhaul | v2.0 | 4/4 | Complete | 2026-03-25 |
-| 12. Resume Lineage Tree | v2.x | 1/5 | In Progress | - |
+| 12. Resume Lineage Tree | 2/5 | In Progress|  | - |
 
 ## Dependency Graph
 
@@ -315,7 +315,7 @@ Phase 12: Resume Lineage Tree
   5. Cover letter generation uses the tailored child resume with smart gap disclosure
   6. Kanban cards show which resume was used, with click-to-open
   7. Stale children auto-archive after 30 days of Rejected/Withdrawn status
-**Plans:** 5 plans
+**Plans:** 2/5 plans executed
 
 Plans:
 - [x] 12-01-PLAN.md — Schema migration (lineage columns + cover_letters table), repository extensions, shared types
