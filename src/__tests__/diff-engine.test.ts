@@ -1,17 +1,21 @@
 /**
  * Tests for the diff engine.
  *
- * Verifies word-level bullet diffing (computeBulletDiff) and
- * line-level LaTeX diffing (computeLatexDiff) with edge cases
- * for identical strings, empty inputs, and special characters.
+ * Verifies word-level bullet diffing (computeBulletDiff),
+ * line-level LaTeX diffing (computeLatexDiff),
+ * classifyBulletChange classification, and
+ * diffResumeDocuments section/bullet matching.
  */
 import { describe, it, expect } from 'vitest';
 import {
   computeBulletDiff,
   computeLatexDiff,
+  classifyBulletChange,
+  diffResumeDocuments,
   type WordChange,
   type LineDiff,
 } from '@/lib/ai/diff-engine';
+import type { ResumeDocument } from '@/types/resume';
 
 describe('computeBulletDiff', () => {
   it('should detect word-level changes in a rewrite', () => {
@@ -168,5 +172,440 @@ describe('computeLatexDiff', () => {
       expect(['added', 'removed', 'unchanged']).toContain(change.type);
       expect(typeof change.text).toBe('string');
     }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// classifyBulletChange
+// ---------------------------------------------------------------------------
+
+describe('classifyBulletChange', () => {
+  it('should classify all-unchanged as unchanged', () => {
+    const changes: WordChange[] = [{ text: 'same text', type: 'unchanged' }];
+    expect(classifyBulletChange(changes)).toBe('unchanged');
+  });
+
+  it('should classify all-added as added', () => {
+    const changes: WordChange[] = [{ text: 'new text', type: 'added' }];
+    expect(classifyBulletChange(changes)).toBe('added');
+  });
+
+  it('should classify all-removed as removed', () => {
+    const changes: WordChange[] = [{ text: 'old text', type: 'removed' }];
+    expect(classifyBulletChange(changes)).toBe('removed');
+  });
+
+  it('should classify mixed added+removed as modified', () => {
+    const changes: WordChange[] = [
+      { text: 'Led', type: 'added' },
+      { text: 'Managed', type: 'removed' },
+      { text: ' a team', type: 'unchanged' },
+    ];
+    expect(classifyBulletChange(changes)).toBe('modified');
+  });
+
+  it('should classify added+unchanged as modified', () => {
+    const changes: WordChange[] = [
+      { text: 'hello ', type: 'unchanged' },
+      { text: 'world', type: 'added' },
+    ];
+    expect(classifyBulletChange(changes)).toBe('modified');
+  });
+
+  it('should classify removed+unchanged as modified', () => {
+    const changes: WordChange[] = [
+      { text: 'hello ', type: 'unchanged' },
+      { text: 'world', type: 'removed' },
+    ];
+    expect(classifyBulletChange(changes)).toBe('modified');
+  });
+
+  it('should handle empty changes as unchanged', () => {
+    expect(classifyBulletChange([])).toBe('unchanged');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// diffResumeDocuments
+// ---------------------------------------------------------------------------
+
+function makeDoc(overrides: Partial<ResumeDocument> = {}): ResumeDocument {
+  return {
+    id: 'doc-1',
+    metadata: {
+      firstName: 'John',
+      lastName: 'Doe',
+      email: 'john@example.com',
+    },
+    sections: [],
+    templateId: 'default',
+    createdAt: '2026-01-01',
+    updatedAt: '2026-01-01',
+    ...overrides,
+  };
+}
+
+describe('diffResumeDocuments', () => {
+  it('should return empty array for two empty documents', () => {
+    const left = makeDoc();
+    const right = makeDoc({ id: 'doc-2' });
+
+    const result = diffResumeDocuments(left, right);
+    expect(result).toEqual([]);
+  });
+
+  it('should detect added bullets when right has new section', () => {
+    const left = makeDoc();
+    const right = makeDoc({
+      id: 'doc-2',
+      sections: [
+        {
+          id: 's1',
+          type: 'experience',
+          title: 'Experience',
+          order: 0,
+          visible: true,
+          entries: [
+            {
+              id: 'e1',
+              title: 'Engineer',
+              organization: 'Acme',
+              bullets: [
+                { id: 'b1', text: 'Built APIs', visible: true },
+              ],
+              skills: [],
+              visible: true,
+            },
+          ],
+        },
+      ],
+    });
+
+    const result = diffResumeDocuments(left, right);
+    expect(result.length).toBe(1);
+    expect(result[0].status).toBe('added');
+    expect(result[0].leftBullet).toBeNull();
+    expect(result[0].rightBullet).toBe('Built APIs');
+  });
+
+  it('should detect removed bullets when left has section right does not', () => {
+    const left = makeDoc({
+      sections: [
+        {
+          id: 's1',
+          type: 'experience',
+          title: 'Experience',
+          order: 0,
+          visible: true,
+          entries: [
+            {
+              id: 'e1',
+              title: 'Engineer',
+              organization: 'Acme',
+              bullets: [
+                { id: 'b1', text: 'Built APIs', visible: true },
+              ],
+              skills: [],
+              visible: true,
+            },
+          ],
+        },
+      ],
+    });
+    const right = makeDoc({ id: 'doc-2' });
+
+    const result = diffResumeDocuments(left, right);
+    expect(result.length).toBe(1);
+    expect(result[0].status).toBe('removed');
+    expect(result[0].leftBullet).toBe('Built APIs');
+    expect(result[0].rightBullet).toBeNull();
+  });
+
+  it('should detect modified bullets with word-level changes', () => {
+    const left = makeDoc({
+      sections: [
+        {
+          id: 's1',
+          type: 'experience',
+          title: 'Experience',
+          order: 0,
+          visible: true,
+          entries: [
+            {
+              id: 'e1',
+              title: 'Engineer',
+              organization: 'Acme',
+              bullets: [
+                { id: 'b1', text: 'Managed a team of engineers', visible: true },
+              ],
+              skills: [],
+              visible: true,
+            },
+          ],
+        },
+      ],
+    });
+    const right = makeDoc({
+      id: 'doc-2',
+      sections: [
+        {
+          id: 's1',
+          type: 'experience',
+          title: 'Experience',
+          order: 0,
+          visible: true,
+          entries: [
+            {
+              id: 'e1',
+              title: 'Engineer',
+              organization: 'Acme',
+              bullets: [
+                { id: 'b1', text: 'Led a cross-functional team of engineers', visible: true },
+              ],
+              skills: [],
+              visible: true,
+            },
+          ],
+        },
+      ],
+    });
+
+    const result = diffResumeDocuments(left, right);
+    expect(result.length).toBe(1);
+    expect(result[0].status).toBe('modified');
+    expect(result[0].leftBullet).toBe('Managed a team of engineers');
+    expect(result[0].rightBullet).toBe('Led a cross-functional team of engineers');
+    expect(result[0].changes.length).toBeGreaterThan(0);
+  });
+
+  it('should detect unchanged bullets', () => {
+    const section = {
+      id: 's1',
+      type: 'experience' as const,
+      title: 'Experience',
+      order: 0,
+      visible: true,
+      entries: [
+        {
+          id: 'e1',
+          title: 'Engineer',
+          organization: 'Acme',
+          bullets: [
+            { id: 'b1', text: 'Built APIs', visible: true },
+          ],
+          skills: [],
+          visible: true,
+        },
+      ],
+    };
+    const left = makeDoc({ sections: [section] });
+    const right = makeDoc({ id: 'doc-2', sections: [section] });
+
+    const result = diffResumeDocuments(left, right);
+    expect(result.length).toBe(1);
+    expect(result[0].status).toBe('unchanged');
+  });
+
+  it('should match entries by title and organization', () => {
+    const left = makeDoc({
+      sections: [
+        {
+          id: 's1',
+          type: 'experience',
+          title: 'Experience',
+          order: 0,
+          visible: true,
+          entries: [
+            {
+              id: 'e1',
+              title: 'Engineer',
+              organization: 'Acme',
+              bullets: [
+                { id: 'b1', text: 'Built APIs', visible: true },
+              ],
+              skills: [],
+              visible: true,
+            },
+            {
+              id: 'e2',
+              title: 'Lead',
+              organization: 'Beta',
+              bullets: [
+                { id: 'b2', text: 'Led team', visible: true },
+              ],
+              skills: [],
+              visible: true,
+            },
+          ],
+        },
+      ],
+    });
+    const right = makeDoc({
+      id: 'doc-2',
+      sections: [
+        {
+          id: 's1',
+          type: 'experience',
+          title: 'Experience',
+          order: 0,
+          visible: true,
+          entries: [
+            {
+              id: 'e1-new',
+              title: 'Engineer',
+              organization: 'Acme',
+              bullets: [
+                { id: 'b1-new', text: 'Built scalable APIs', visible: true },
+              ],
+              skills: [],
+              visible: true,
+            },
+            {
+              id: 'e2-new',
+              title: 'Lead',
+              organization: 'Beta',
+              bullets: [
+                { id: 'b2-new', text: 'Led cross-functional team', visible: true },
+              ],
+              skills: [],
+              visible: true,
+            },
+          ],
+        },
+      ],
+    });
+
+    const result = diffResumeDocuments(left, right);
+    // Should match by title+org even with different IDs
+    expect(result.length).toBe(2);
+    const modified = result.filter((r) => r.status === 'modified');
+    expect(modified.length).toBe(2);
+  });
+
+  it('should sort results: modified first, then added, then removed, then unchanged', () => {
+    const left = makeDoc({
+      sections: [
+        {
+          id: 's1',
+          type: 'experience',
+          title: 'Experience',
+          order: 0,
+          visible: true,
+          entries: [
+            {
+              id: 'e1',
+              title: 'Engineer',
+              organization: 'Acme',
+              bullets: [
+                { id: 'b1', text: 'Built APIs', visible: true },
+                { id: 'b2', text: 'Deployed services', visible: true },
+                { id: 'b3', text: 'Wrote docs', visible: true },
+              ],
+              skills: [],
+              visible: true,
+            },
+          ],
+        },
+      ],
+    });
+    const right = makeDoc({
+      id: 'doc-2',
+      sections: [
+        {
+          id: 's1',
+          type: 'experience',
+          title: 'Experience',
+          order: 0,
+          visible: true,
+          entries: [
+            {
+              id: 'e1',
+              title: 'Engineer',
+              organization: 'Acme',
+              bullets: [
+                { id: 'b1', text: 'Built scalable APIs', visible: true },
+                { id: 'b3', text: 'Wrote docs', visible: true },
+                { id: 'b4', text: 'New bullet', visible: true },
+              ],
+              skills: [],
+              visible: true,
+            },
+          ],
+        },
+      ],
+    });
+
+    const result = diffResumeDocuments(left, right);
+    // Should have: modified (b1), removed (b2), added (b4), unchanged (b3)
+    const statuses = result.map((r) => r.status);
+    const order = ['modified', 'added', 'removed', 'unchanged'];
+    let lastIdx = -1;
+    for (const s of statuses) {
+      const idx = order.indexOf(s);
+      expect(idx).toBeGreaterThanOrEqual(lastIdx);
+      lastIdx = idx;
+    }
+  });
+
+  it('should match bullets by ID when available', () => {
+    const left = makeDoc({
+      sections: [
+        {
+          id: 's1',
+          type: 'experience',
+          title: 'Experience',
+          order: 0,
+          visible: true,
+          entries: [
+            {
+              id: 'e1',
+              title: 'Engineer',
+              organization: 'Acme',
+              bullets: [
+                { id: 'b1', text: 'Original bullet A', visible: true },
+                { id: 'b2', text: 'Original bullet B', visible: true },
+              ],
+              skills: [],
+              visible: true,
+            },
+          ],
+        },
+      ],
+    });
+    const right = makeDoc({
+      id: 'doc-2',
+      sections: [
+        {
+          id: 's1',
+          type: 'experience',
+          title: 'Experience',
+          order: 0,
+          visible: true,
+          entries: [
+            {
+              id: 'e1',
+              title: 'Engineer',
+              organization: 'Acme',
+              bullets: [
+                { id: 'b1', text: 'Modified bullet A', visible: true },
+                { id: 'b2', text: 'Original bullet B', visible: true },
+              ],
+              skills: [],
+              visible: true,
+            },
+          ],
+        },
+      ],
+    });
+
+    const result = diffResumeDocuments(left, right);
+    const modified = result.filter((r) => r.status === 'modified');
+    const unchanged = result.filter((r) => r.status === 'unchanged');
+
+    expect(modified.length).toBe(1);
+    expect(modified[0].leftBullet).toBe('Original bullet A');
+    expect(modified[0].rightBullet).toBe('Modified bullet A');
+    expect(unchanged.length).toBe(1);
+    expect(unchanged[0].leftBullet).toBe('Original bullet B');
   });
 });
