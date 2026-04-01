@@ -3,23 +3,23 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Product Experience
 current_phase: Phase 12 — Resume Lineage Tree
-current_plan: Plan 2 of 5 complete (clone-on-tailor flow & API routes)
-status: unknown
-stopped_at: Completed 12-02-PLAN.md (clone-on-tailor flow & API routes)
-last_updated: "2026-04-01T16:34:46.526Z"
+current_plan: Plan 4 of 5 complete (diff view and cherry-pick)
+status: in-progress
+stopped_at: Completed 12-04-PLAN.md (diff view and cherry-pick)
+last_updated: "2026-04-01T17:38:00Z"
 progress:
   total_phases: 10
   completed_phases: 7
   total_plans: 34
-  completed_plans: 30
+  completed_plans: 32
 ---
 
 # Project State: ResumeForge
 
 **Last updated:** 2026-03-31
 **Current phase:** Phase 12 — Resume Lineage Tree
-**Current plan:** Plan 2 of 5 complete (clone-on-tailor flow & API routes)
-**Overall status:** Phase 12 in progress. Plans 01-02 done (schema + clone-on-tailor). 3 plans remaining.
+**Current plan:** Plan 4 of 5 complete (diff view and cherry-pick)
+**Overall status:** Phase 12 in progress. Plans 01-04 done. 1 plan remaining (cover letter post-tailoring).
 
 ## Phase Status
 
@@ -34,7 +34,7 @@ progress:
 | 10 | Dashboard & Settings | Complete | 3/3 |
 | 11 | Experience Bank Dedup & AI Enhancement | Complete | 4/4 |
 | 11.1 | Deep Analysis AI Pipeline Overhaul (INSERTED) | Complete | 4/4 |
-| 12 | Resume Lineage Tree | In Progress | 2/5 |
+| 12 | Resume Lineage Tree | In Progress | 4/5 |
 
 ## What Has Been Done
 
@@ -90,9 +90,9 @@ progress:
 - Phase 12 IN PROGRESS: Resume Lineage Tree (5 plans)
   - Plan 01 DONE: Lineage schema + repository (parentResumeId, coverLetters table, tree queries, buildTree)
   - Plan 02 DONE: Clone-on-tailor flow + API routes (clone/tree/children/cover-letter CRUD, parent breadcrumb)
-  - Plan 03 NEXT: Tree visualization page
-  - Plan 04: Diff view and cherry-pick
-  - Plan 05: Cover letter post-tailoring flow
+  - Plan 03 DONE: Tree visualization page
+  - Plan 04 DONE: Diff view and cherry-pick (side-by-side comparison, word-level highlighting, cherry-pick)
+  - Plan 05 NEXT: Cover letter post-tailoring flow
 
 ## Decisions Made
 
@@ -140,6 +140,9 @@ progress:
 | Clone-then-navigate via sessionStorage handoff | 2026-03-31 | Parent editor clones, stores pendingTailoringChild, navigates to child; child picks up and starts tailoring |
 | Fallback to in-place tailoring on clone failure | 2026-03-31 | Graceful degradation if clone API unavailable |
 | Empty child auto-delete on clear | 2026-03-31 | clearTailoring deletes child if no suggestions were generated |
+| Bullet matching: ID-first then text similarity | 2026-04-01 | Match by bullet ID when available, fall back to >30% text similarity threshold |
+| Unified diff content in both panels | 2026-04-01 | Same grouped content rendered in both scroll containers for alignment |
+| Proportional scroll sync | 2026-04-01 | scrollTop ratio between panels, not absolute pixel matching |
 
 ## Roadmap Evolution
 
@@ -194,6 +197,7 @@ progress:
 | 11.1-04 | ~15min | 3 | 8 |
 | 12-01 | 15min | 2 | 14 |
 | 12-02 | 6min | 2 | 10 |
+| 12-04 | 7min | 2 | 7 |
 
 ## Blockers
 
@@ -201,8 +205,8 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 12-02-PLAN.md (clone-on-tailor flow & API routes)
-- **Resume with:** `/gsd:execute-phase 12` plan 03 (tree visualization page)
+- **Stopped at:** Completed 12-04-PLAN.md (diff view and cherry-pick)
+- **Resume with:** `/gsd:execute-phase 12` plan 05 (cover letter post-tailoring flow)
 
 ## Future Ideas (captured during testing)
 

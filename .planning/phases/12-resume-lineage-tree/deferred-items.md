@@ -1,0 +1,1 @@
+- Pre-existing: jd-analyzer.test.ts expects claude-haiku-4-5-20250315 but actual is claude-haiku-4-5-20251001 (model version updated)
