@@ -59,6 +59,7 @@ export function ResumeCardGroup({
           onRename={onRename}
           onDuplicate={onDuplicate}
           onDelete={onDelete}
+          onArchiveToggle={onArchiveToggle}
         />
 
         {/* Child count badge + expand toggle */}

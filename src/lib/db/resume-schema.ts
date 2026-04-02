@@ -10,7 +10,7 @@ export const createResumeSchema = z.object({
   templateId: z.string().optional(),
   parentResumeId: z.string().optional(),
   sourceJdId: z.string().optional(),
-  archivedAt: z.string().optional(),
+  archivedAt: z.string().nullable().optional(),
 });
 
 export const updateResumeSchema = createResumeSchema.partial();

@@ -15,10 +15,18 @@
  */
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { Plus, FileText } from 'lucide-react';
+import { Plus, FileText, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import { useEditorTabsStore } from '@/lib/store/editor-tabs-store';
 import { ResumeCardGrid } from '@/components/resumes/resume-card-grid';
 import { ResumeCardGroup } from '@/components/resumes/resume-card-group';
@@ -34,6 +42,12 @@ export default function ResumesPage() {
   const [newDialogOpen, setNewDialogOpen] = useState(false);
   const [migrated, setMigrated] = useState(false);
   const migrationAttempted = useRef(false);
+
+  // Delete protection: warn when parent has children
+  const [deleteBlockedResume, setDeleteBlockedResume] = useState<{
+    name: string;
+    childCount: number;
+  } | null>(null);
 
   // Build tree from flat resume list -- only root nodes are shown at top level
   const rootNodes: TreeNode[] = useMemo(() => buildTree(resumes), [resumes]);
@@ -152,6 +166,16 @@ export default function ResumesPage() {
   };
 
   const handleDelete = async (id: string) => {
+    // Check if this resume has children (via the tree data)
+    const targetNode = rootNodes.find((n) => n.id === id);
+    if (targetNode && targetNode.children.length > 0) {
+      setDeleteBlockedResume({
+        name: targetNode.name,
+        childCount: targetNode.children.length,
+      });
+      return;
+    }
+
     // Optimistic removal
     setResumes((prev) => prev.filter((r) => r.id !== id));
 
@@ -161,7 +185,7 @@ export default function ResumesPage() {
       });
 
       if (!res.ok) {
-        // Revert on failure
+        // Revert on failure (could be server-side hasChildren check)
         fetchResumes();
       }
     } catch {
@@ -282,6 +306,35 @@ export default function ResumesPage() {
         onOpenChange={setNewDialogOpen}
         onCreated={handleCreated}
       />
+
+      {/* Delete blocked warning (parent has children) */}
+      <Dialog
+        open={!!deleteBlockedResume}
+        onOpenChange={(open) => !open && setDeleteBlockedResume(null)}
+      >
+        <DialogContent showCloseButton={false} className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-amber-500" />
+              Cannot delete this resume
+            </DialogTitle>
+            <DialogDescription>
+              <strong>{deleteBlockedResume?.name}</strong> has{' '}
+              {deleteBlockedResume?.childCount} tailored version
+              {(deleteBlockedResume?.childCount ?? 0) === 1 ? '' : 's'}.
+              Delete or archive the tailored versions first.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setDeleteBlockedResume(null)}
+            >
+              OK
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

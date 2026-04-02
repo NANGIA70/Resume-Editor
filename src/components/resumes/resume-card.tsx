@@ -10,7 +10,7 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { MoreHorizontal, Pencil, Copy, Trash2 } from 'lucide-react';
+import { MoreHorizontal, Pencil, Copy, Archive, ArchiveRestore, Trash2 } from 'lucide-react';
 import { useEditorTabsStore } from '@/lib/store/editor-tabs-store';
 import { formatRelativeDate } from '@/lib/utils';
 import { Card, CardHeader, CardTitle, CardAction, CardContent } from '@/components/ui/card';
@@ -31,6 +31,7 @@ interface ResumeCardProps {
   onRename: (id: string, newName: string) => void;
   onDuplicate: (id: string) => void;
   onDelete: (id: string) => void;
+  onArchiveToggle?: (id: string, archive: boolean) => void;
 }
 
 /**
@@ -64,7 +65,8 @@ function AtsScoreBadge({ score }: { score: number | null }) {
   );
 }
 
-export function ResumeCard({ resume, onRename, onDuplicate, onDelete }: ResumeCardProps) {
+export function ResumeCard({ resume, onRename, onDuplicate, onDelete, onArchiveToggle }: ResumeCardProps) {
+  const isArchived = !!resume.archivedAt;
   const router = useRouter();
   const openTab = useEditorTabsStore((s) => s.openTab);
   const [isRenaming, setIsRenaming] = useState(false);
@@ -211,6 +213,27 @@ export function ResumeCard({ resume, onRename, onDuplicate, onDelete }: ResumeCa
                   <Copy className="h-4 w-4" />
                   Duplicate
                 </DropdownMenuItem>
+                {onArchiveToggle && (
+                  <DropdownMenuItem
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      onArchiveToggle(resume.id, !isArchived);
+                    }}
+                  >
+                    {isArchived ? (
+                      <>
+                        <ArchiveRestore className="h-4 w-4" />
+                        Unarchive
+                      </>
+                    ) : (
+                      <>
+                        <Archive className="h-4 w-4" />
+                        Archive
+                      </>
+                    )}
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   variant="destructive"

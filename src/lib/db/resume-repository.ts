@@ -4,10 +4,10 @@
  * Provides CRUD operations for resumes using Drizzle ORM.
  * All methods require userId for tenant isolation (no cross-user data leakage).
  */
-import { eq, and, desc } from 'drizzle-orm';
+import { eq, and, desc, isNotNull, isNull, sql } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
 import { getDb } from './index';
-import { resumes } from './schema';
+import { resumes, applications } from './schema';
 import type { CreateResumeInput, UpdateResumeInput } from './resume-schema';
 
 export interface ResumeRow {
@@ -27,8 +27,12 @@ export interface ResumeRow {
 export const resumeRepository = {
   /**
    * Find all resumes for a user, ordered by updatedAt descending.
+   * Runs lazy auto-archive check for stale children on each fetch.
    */
   async findAll(userId: string): Promise<ResumeRow[]> {
+    // Lazy auto-archive: mark stale children linked to rejected apps (30+ days)
+    await this.autoArchiveStale(userId);
+
     const db = getDb();
     const rows = await db
       .select()
@@ -207,5 +211,69 @@ export const resumeRepository = {
       atsScore: existing.atsScore ?? undefined,
       templateId: existing.templateId ?? undefined,
     });
+  },
+
+  /**
+   * Archive a resume (set archivedAt to now), scoped to user.
+   */
+  async archive(userId: string, id: string): Promise<ResumeRow | null> {
+    const existing = await this.findById(userId, id);
+    if (!existing) return null;
+
+    return this.update(userId, id, { archivedAt: new Date().toISOString() });
+  },
+
+  /**
+   * Unarchive a resume (clear archivedAt), scoped to user.
+   */
+  async unarchive(userId: string, id: string): Promise<ResumeRow | null> {
+    const existing = await this.findById(userId, id);
+    if (!existing) return null;
+
+    return this.update(userId, id, { archivedAt: null });
+  },
+
+  /**
+   * Auto-archive stale children linked to rejected applications (30+ days old).
+   * Scoped to 'rejected' status only (no 'withdrawn' status in schema).
+   * This is a lazy check called from findAll().
+   */
+  async autoArchiveStale(userId: string): Promise<void> {
+    const db = getDb();
+    const now = new Date();
+    const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
+
+    // Find child resumes that:
+    // 1. Have a parent (parentResumeId IS NOT NULL)
+    // 2. Are NOT already archived (archivedAt IS NULL)
+    // 3. Are linked to an application with status='rejected' that was updated > 30 days ago
+    try {
+      const staleChildren = await db
+        .select({ resumeId: resumes.id })
+        .from(resumes)
+        .innerJoin(applications, eq(applications.resumeId, resumes.id))
+        .where(
+          and(
+            eq(resumes.userId, userId),
+            isNotNull(resumes.parentResumeId),
+            isNull(resumes.archivedAt),
+            eq(applications.status, 'rejected'),
+            sql`${applications.updatedAt} < ${thirtyDaysAgo}`
+          )
+        );
+
+      if (staleChildren.length === 0) return;
+
+      const archiveTime = now.toISOString();
+      for (const { resumeId } of staleChildren) {
+        await db
+          .update(resumes)
+          .set({ archivedAt: archiveTime, updatedAt: archiveTime })
+          .where(eq(resumes.id, resumeId));
+      }
+    } catch (error) {
+      // Auto-archive is non-critical; log and continue
+      console.error('[resume-repository] autoArchiveStale error:', error);
+    }
   },
 };

@@ -104,8 +104,17 @@ export function ApplicationDrawer() {
   const notesTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const notesInitializedRef = useRef(false);
 
-  // Resume name lookup
+  // Resume name + ATS score lookup
   const [resumeName, setResumeName] = useState<string | null>(null);
+  const [resumeAtsScore, setResumeAtsScore] = useState<number | null>(null);
+
+  // JD data lookup
+  const [jdData, setJdData] = useState<{
+    companyName: string | null;
+    roleTitle: string | null;
+    content: string;
+  } | null>(null);
+  const [jdExpanded, setJdExpanded] = useState(false);
 
   // Add Interview Round dialog state
   const [addRoundOpen, setAddRoundOpen] = useState(false);
@@ -168,17 +177,46 @@ export function ApplicationDrawer() {
     }
   }, [application?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Fetch resume name when application has a resumeId
+  // Fetch resume name + ATS score when application has a resumeId
   useEffect(() => {
     if (!application?.resumeId) {
       setResumeName(null);
+      setResumeAtsScore(null);
       return;
     }
     fetch(`/api/resumes/${application.resumeId}`)
       .then((res) => (res.ok ? res.json() : null))
-      .then((data) => setResumeName(data?.name ?? null))
-      .catch(() => setResumeName(null));
+      .then((data) => {
+        setResumeName(data?.name ?? null);
+        setResumeAtsScore(data?.atsScore ?? null);
+      })
+      .catch(() => {
+        setResumeName(null);
+        setResumeAtsScore(null);
+      });
   }, [application?.resumeId]);
+
+  // Fetch JD data when application has a jdId
+  useEffect(() => {
+    if (!application?.jdId) {
+      setJdData(null);
+      return;
+    }
+    fetch(`/api/jd/${application.jdId}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data) {
+          setJdData({
+            companyName: data.companyName ?? null,
+            roleTitle: data.roleTitle ?? null,
+            content: data.content ?? '',
+          });
+        } else {
+          setJdData(null);
+        }
+      })
+      .catch(() => setJdData(null));
+  }, [application?.jdId]);
 
   // Notes auto-save with 2s debounce
   const handleNotesChange = useCallback(
@@ -339,17 +377,22 @@ export function ApplicationDrawer() {
                 </Select>
               </div>
 
-              {/* Linked resume */}
+              {/* Resume used */}
               <div className="space-y-1">
-                <Label>Resume</Label>
+                <Label>Resume Used</Label>
                 {application.resumeId ? (
-                  <Link
-                    href={`/editor/${application.resumeId}`}
-                    className="flex items-center gap-1.5 text-sm text-primary hover:underline"
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" />
-                    {resumeName ?? 'View resume'}
-                  </Link>
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href={`/editor/${application.resumeId}`}
+                      className="flex items-center gap-1.5 text-sm text-primary hover:underline"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                      {resumeName ?? 'View resume'}
+                    </Link>
+                    {resumeAtsScore !== null && (
+                      <MatchScoreBadge score={resumeAtsScore} />
+                    )}
+                  </div>
                 ) : (
                   <p className="text-xs text-muted-foreground">
                     No resume linked
@@ -360,9 +403,27 @@ export function ApplicationDrawer() {
               {/* Linked JD */}
               <div className="space-y-1">
                 <Label>Job Description</Label>
-                {application.jdId ? (
+                {application.jdId && jdData ? (
+                  <div className="space-y-1.5">
+                    <p className="text-sm text-foreground">
+                      {jdData.companyName ?? 'Company'} &mdash; {jdData.roleTitle ?? 'Role'}
+                    </p>
+                    <button
+                      type="button"
+                      className="text-xs text-primary hover:underline"
+                      onClick={() => setJdExpanded(!jdExpanded)}
+                    >
+                      {jdExpanded ? 'Hide JD' : 'View full JD'}
+                    </button>
+                    {jdExpanded && (
+                      <div className="mt-1 max-h-48 overflow-y-auto rounded border border-border bg-muted/30 p-2 text-xs text-muted-foreground whitespace-pre-wrap">
+                        {jdData.content}
+                      </div>
+                    )}
+                  </div>
+                ) : application.jdId ? (
                   <p className="text-xs text-muted-foreground">
-                    JD linked (ID: {application.jdId.slice(0, 8)}...)
+                    JD linked (loading...)
                   </p>
                 ) : (
                   <p className="text-xs text-muted-foreground">

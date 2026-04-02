@@ -9,6 +9,7 @@
  * Includes a three-dot menu for actions.
  */
 
+import { useState, useEffect } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import {
@@ -19,6 +20,12 @@ import {
   ClipboardList,
 } from 'lucide-react';
 import { cn, formatRelativeDate } from '@/lib/utils';
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+  TooltipProvider,
+} from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -73,6 +80,12 @@ function MatchScoreBadge({ score }: { score: number | null }) {
   );
 }
 
+/** Lightweight resume info for the card badge */
+interface ResumeBadgeData {
+  name: string;
+  atsScore: number | null;
+}
+
 export function ApplicationCard({
   application,
   isDragOverlay = false,
@@ -90,6 +103,18 @@ export function ApplicationCard({
     transition,
     isDragging,
   } = useSortable({ id: application.id });
+
+  // Lazy-load resume name + ATS score for badge
+  const [resumeInfo, setResumeInfo] = useState<ResumeBadgeData | null>(null);
+  useEffect(() => {
+    if (!application.resumeId) return;
+    fetch(`/api/resumes/${application.resumeId}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data) setResumeInfo({ name: data.name, atsScore: data.atsScore ?? null });
+      })
+      .catch(() => {});
+  }, [application.resumeId]);
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -206,6 +231,37 @@ export function ApplicationCard({
           {formatRelativeDate(application.updatedAt)}
         </span>
       </div>
+
+      {/* Resume badge */}
+      {resumeInfo && (
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <div
+                  className="mt-1.5 flex items-center gap-1 cursor-pointer"
+                  data-no-navigate
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (application.resumeId) onOpenResume?.(application.resumeId);
+                  }}
+                />
+              }
+            >
+              <FileText className="h-3 w-3 shrink-0 text-muted-foreground" />
+              <span className="truncate text-[10px] text-muted-foreground hover:text-foreground transition-colors">
+                {resumeInfo.name}
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>{resumeInfo.name}</p>
+              {resumeInfo.atsScore !== null && (
+                <p>ATS Score: {resumeInfo.atsScore}</p>
+              )}
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      )}
     </div>
   );
 }
