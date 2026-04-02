@@ -10,7 +10,7 @@
 
 import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { MoreHorizontal, ExternalLink, GitCompare, Archive, ArchiveRestore, Trash2 } from 'lucide-react';
+import { MoreHorizontal, ExternalLink, GitCompare, FileText, Archive, ArchiveRestore, Trash2 } from 'lucide-react';
 import { useEditorTabsStore } from '@/lib/store/editor-tabs-store';
 import { formatRelativeDate, cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -161,6 +161,16 @@ export function ChildCard({ resume, onDelete, onArchiveToggle }: ChildCardProps)
                     Compare with Parent
                   </DropdownMenuItem>
                 )}
+                <DropdownMenuItem
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    // Navigate to editor with cover letter generation query param
+                    router.push(`/editor/${resume.id}?action=cover-letter`);
+                  }}
+                >
+                  <FileText className="h-4 w-4" />
+                  Generate Cover Letter
+                </DropdownMenuItem>
                 {onArchiveToggle && (
                   <DropdownMenuItem
                     onClick={(e) => {

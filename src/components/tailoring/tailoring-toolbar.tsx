@@ -13,8 +13,9 @@
  * inline before suggestions are ready.
  */
 
-import { useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useCallback } from 'react';
+import { useRouter, useParams } from 'next/navigation';
+import { FileText } from 'lucide-react';
 import { useTailoringStore } from '@/lib/store/tailoring-store';
 import { useResumeStore } from '@/lib/store/resume-store';
 import { useAnalysisStore } from '@/lib/store/analysis-store';
@@ -23,8 +24,11 @@ import { ATSScoreBadge } from '@/components/analysis/ats-score-badge';
 import { DeepAnalysisStepper } from '@/components/jd/deep-analysis-stepper';
 import { DeepAnalysisInsights } from '@/components/jd/deep-analysis-insights';
 import { GapReport } from '@/components/jd/gap-report';
+import { CoverLetterDialog } from '@/components/jd/cover-letter-dialog';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import type { JobDescription } from '@/types/job-description';
+import type { CoverLetterResult } from '@/lib/ai/cover-letter-service';
 
 const intensityLabels: Record<string, string> = {
   keyword: 'Keyword',
@@ -35,6 +39,7 @@ const intensityLabels: Record<string, string> = {
 
 export function TailoringToolbar() {
   const router = useRouter();
+  const params = useParams<{ id: string }>();
   const suggestions = useTailoringStore((s) => s.suggestions);
   const isTailoring = useTailoringStore((s) => s.isTailoring);
   const tailoringError = useTailoringStore((s) => s.tailoringError);
@@ -44,8 +49,12 @@ export function TailoringToolbar() {
   const toggleLatexDiff = useTailoringStore((s) => s.toggleLatexDiff);
   const showLatexDiff = useTailoringStore((s) => s.showLatexDiff);
   const intensity = useTailoringStore((s) => s.tailoringIntensity);
+  const currentJd = useTailoringStore((s) => s.currentJd);
+  const childResumeId = useTailoringStore((s) => s.childResumeId);
   const document = useResumeStore((s) => s.document);
   const atsResult = useAnalysisStore((s) => s.atsResult);
+
+  const [clDialogOpen, setClDialogOpen] = useState(false);
 
   // Deep Analysis state
   const deepAnalysisEnabled = useTailoringStore((s) => s.deepAnalysisEnabled);
@@ -266,6 +275,23 @@ export function TailoringToolbar() {
           </Button>
         )}
 
+        {/* Generate Cover Letter -- visible when JD context is available */}
+        {currentJd && (
+          <>
+            <Separator orientation="vertical" className="mx-1 h-5" />
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setClDialogOpen(true)}
+              aria-label="Generate Cover Letter"
+              className="text-xs gap-1"
+            >
+              <FileText className="h-3.5 w-3.5" />
+              Cover Letter
+            </Button>
+          </>
+        )}
+
         <Separator orientation="vertical" className="mx-1 h-5" />
 
         <Button
@@ -294,6 +320,31 @@ export function TailoringToolbar() {
             reasoningTraces={reasoningTraces.length > 0 ? reasoningTraces : undefined}
           />
         </div>
+      )}
+
+      {/* Cover Letter Dialog */}
+      {currentJd && clDialogOpen && (
+        <CoverLetterDialog
+          open={clDialogOpen}
+          onOpenChange={setClDialogOpen}
+          jd={{
+            id: currentJd.id,
+            label: currentJd.label ?? '',
+            content: currentJd.content,
+            keywords: currentJd.keywords ?? null,
+            analysis: currentJd.analysis ?? null,
+            companyName: currentJd.companyName ?? null,
+            roleTitle: currentJd.roleTitle ?? null,
+            url: null,
+            createdAt: currentJd.createdAt ?? '',
+            updatedAt: currentJd.updatedAt ?? '',
+            archived: false,
+          }}
+          onGenerated={() => {
+            setClDialogOpen(false);
+          }}
+          preSelectedResumeId={childResumeId ?? params?.id ?? undefined}
+        />
       )}
     </div>
   );

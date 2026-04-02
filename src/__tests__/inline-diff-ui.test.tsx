@@ -27,6 +27,7 @@ vi.mock('next/navigation', () => ({
     forward: vi.fn(),
     refresh: vi.fn(),
   }),
+  useParams: () => ({ id: 'test-resume-id' }),
   usePathname: () => '/',
   useSearchParams: () => new URLSearchParams(),
 }));
@@ -59,6 +60,17 @@ const mockTailoringStore: Record<string, unknown> = {
   suggestionDecisions: { 's1:e1:b1': 'pending' },
   showLatexDiff: false,
   tailoringIntensity: 'balanced',
+  currentJd: null,
+  childResumeId: null,
+  isTailoring: false,
+  tailoringError: null,
+  clearTailoring: vi.fn(),
+  deepAnalysisEnabled: false,
+  isRunningDeepAnalysis: false,
+  deepAnalysisProgress: { recruiter: false, hiringManager: false, domainExpert: false, ats: false, gapReview: false, judge: false, finalizing: false },
+  gapReport: null,
+  personaReviews: null,
+  reasoningTraces: [],
   acceptAllSuggestions: vi.fn(),
   rejectAllSuggestions: vi.fn(),
   toggleLatexDiff: vi.fn(),
@@ -79,6 +91,11 @@ vi.mock('@/lib/store/resume-store', () => ({
         rawLatex: '\\documentclass{article}',
       },
     }),
+}));
+
+vi.mock('@/lib/store/analysis-store', () => ({
+  useAnalysisStore: (selector: (s: Record<string, unknown>) => unknown) =>
+    selector({ atsResult: null }),
 }));
 
 vi.mock('@/lib/ai/match-score', () => ({

@@ -51,6 +51,8 @@ interface CoverLetterDialogProps {
     result: CoverLetterResult,
     meta: { companyName: string; recipientName: string; userPhone: string; userLinkedin: string },
   ) => void;
+  /** Pre-select a specific resume (e.g., the tailored child resume) */
+  preSelectedResumeId?: string;
 }
 
 export function CoverLetterDialog({
@@ -58,6 +60,7 @@ export function CoverLetterDialog({
   onOpenChange,
   jd,
   onGenerated,
+  preSelectedResumeId,
 }: CoverLetterDialogProps) {
   const { data: session } = useSession();
 
@@ -99,8 +102,13 @@ export function CoverLetterDialog({
             const sorted = (data as Array<{ id: string; name: string; updatedAt: string }>)
               .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
             setResumes(sorted.map(r => ({ id: r.id, name: r.name, updatedAt: r.updatedAt })));
-            if (sorted.length > 0 && !selectedResumeId) {
-              setSelectedResumeId(sorted[0].id);
+            if (!selectedResumeId) {
+              // Pre-select the specified resume (e.g., tailored child) or first available
+              if (preSelectedResumeId && sorted.some(r => r.id === preSelectedResumeId)) {
+                setSelectedResumeId(preSelectedResumeId);
+              } else if (sorted.length > 0) {
+                setSelectedResumeId(sorted[0].id);
+              }
             }
           }
         }

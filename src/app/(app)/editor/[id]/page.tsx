@@ -24,6 +24,7 @@ import { LatexSyncIndicator } from '@/components/editor/latex-sync-indicator';
 import { EditorTabs } from '@/components/editor/editor-tabs';
 import { EditorLayout } from '@/components/editor/editor-layout';
 import { ParentBreadcrumb } from '@/components/editor/parent-breadcrumb';
+import { PostTailorPrompt } from '@/components/editor/post-tailor-prompt';
 import { BankSeedDialog } from '@/components/bank/bank-seed-dialog';
 
 /** Start the tailoring flow (deep analysis or standard) after JD context is set. */
@@ -540,6 +541,9 @@ export default function EditorPage({
 
       {/* Split-pane editor */}
       <EditorLayout />
+
+      {/* Post-tailoring prompt (CL generation + application tracking) */}
+      <PostTailorPrompt resumeId={id} />
 
       {/* Bank seed dialog - shown after accepting a parsed resume */}
       <BankSeedDialog

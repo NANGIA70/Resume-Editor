@@ -27,7 +27,7 @@ Return ONLY valid JSON (no markdown, no code blocks) with this exact structure:
 - **CRITICAL: ONE PAGE MAXIMUM.** The entire cover letter must fit on a single page when rendered in LaTeX with 1-inch margins at 12pt. Total body text should be 250-350 words maximum across all 4 paragraphs.
 
 - **opening**: Why this specific role excites you + a one-line value proposition. Reference the company name and role specifically. Avoid cliches like "I am excited to apply."
-- **technical**: Most relevant technical accomplishments mapped to JD requirements. Reference technologies, scale, metrics, and outcomes from the resume. Show impact, don't just list skills.
+- **technical**: Most relevant technical accomplishments mapped to JD requirements. Reference technologies, scale, metrics, and outcomes from the resume. Show impact, don't just list skills. SMART GAP DISCLOSURE: Only mention gaps that genuinely REMAIN in the resume. If the resume already addresses a JD requirement (even partially), treat it as covered. Do not draw attention to areas the resume handles well.
 - **impact**: Broader impact, leadership, cross-functional collaboration, or soft skills relevant to the role. If the JD emphasizes team leadership, focus here. If pure IC, focus on mentorship, code quality, or process improvements.
 - **closing**: Express genuine enthusiasm (not hyperbolic), mention availability, include a brief call to action.
 - Each paragraph should be 3-5 sentences. Total length: 250-400 words.

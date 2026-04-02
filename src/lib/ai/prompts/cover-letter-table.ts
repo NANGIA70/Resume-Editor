@@ -34,7 +34,7 @@ Return ONLY valid JSON (no markdown, no code blocks) with this exact structure:
   - Each requirement should be a concise summary of a JD requirement (short phrase or sentence).
   - Each experience should cite specific resume accomplishments with numbers, technologies, and outcomes.
   - Be direct -- don't pad with filler words.
-- **gapDisclosure**: Be honest about real gaps. Frame positively (eager to learn, relevant adjacent skills, transferable experience). 1-2 sentences.
+- **gapDisclosure**: SMART GAP DISCLOSURE -- Compare the provided resume against the job description. Only disclose gaps that REMAIN in the resume. If the resume already addresses a requirement (even partially through tailoring), do NOT mention it as a gap. Focus gap disclosure on genuinely missing qualifications that the resume does not cover at all. Frame positively (eager to learn, relevant adjacent skills, transferable experience). 1-2 sentences. If no real gaps remain, write a brief confidence statement instead.
 - Do NOT include any LaTeX formatting in the JSON values -- just plain text.
 - Do NOT use special characters that need LaTeX escaping (%, $, #, &, etc.) -- write them as words if needed (e.g., "percent" instead of "%").
 - Return ONLY valid JSON. No markdown code blocks, no explanatory text before or after.`;

@@ -336,11 +336,11 @@ function buildUserMessage(request: CoverLetterRequest): string {
 
   if (request.format === 'table') {
     parts.push(
-      '\n## Instructions\nGenerate a table-format cover letter as structured JSON. Map 4-7 key JD requirements to my experience. Include an honest gap disclosure.',
+      '\n## Instructions\nGenerate a table-format cover letter as structured JSON. Map 4-7 key JD requirements to my experience. SMART GAP DISCLOSURE: The resume provided is the TAILORED version. Only disclose gaps that genuinely REMAIN -- if the resume addresses a requirement (even partially), do NOT mention it as a gap.',
     );
   } else {
     parts.push(
-      '\n## Instructions\nGenerate a 4-paragraph prose cover letter as structured JSON. Be specific about my experience as it relates to the job requirements.',
+      '\n## Instructions\nGenerate a 4-paragraph prose cover letter as structured JSON. Be specific about my experience as it relates to the job requirements. SMART GAP DISCLOSURE: The resume provided is the TAILORED version. Only mention gaps that genuinely REMAIN in the resume.',
     );
   }
 
