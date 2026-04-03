@@ -400,7 +400,10 @@ export const useTailoringStore = create<TailoringStore>()((set, get) => ({
   // --- Lineage: clone-on-tailor ---
 
   cloneForTailoring: async (parentResumeId, jdId, companyName, roleTitle, rootAncestorName) => {
-    const childName = `${rootAncestorName} -- ${companyName} ${roleTitle}`.trim();
+    const suffix = [companyName, roleTitle].filter(Boolean).join(' ');
+    const childName = suffix
+      ? `${rootAncestorName} -- ${suffix}`
+      : `${rootAncestorName} -- Tailored ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
 
     try {
       const res = await fetch(`/api/resumes/${parentResumeId}/clone`, {

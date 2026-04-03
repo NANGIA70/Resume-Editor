@@ -3,18 +3,19 @@
 /**
  * Lineage tree visualization using React Flow + dagre layout.
  *
- * Converts TreeNode[] hierarchy to React Flow nodes and edges,
- * applies dagre left-to-right layout, and renders with custom node
- * components, hover tooltips, and click-to-navigate behavior.
+ * Premium design:
+ * - Clean background (no dots/grid)
+ * - Bezier edges with brand accent
+ * - No minimap (cluttered at small scale)
+ * - Subtle controls matching card style
+ * - Generous spacing between nodes
  */
 
 import { useMemo, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ReactFlow,
-  Background,
   Controls,
-  MiniMap,
   Position,
   type Node,
   type Edge,
@@ -35,8 +36,8 @@ const nodeTypes = {
 
 /* ---------- Dagre layout ---------- */
 
-const NODE_WIDTH = 200;
-const NODE_HEIGHT = 52;
+const NODE_WIDTH = 240;
+const NODE_HEIGHT = 64;
 
 function applyDagreLayout(
   nodes: Node<TreeNodeData>[],
@@ -44,7 +45,7 @@ function applyDagreLayout(
 ): Node<TreeNodeData>[] {
   const g = new Graph();
   g.setDefaultEdgeLabel(() => ({}));
-  g.setGraph({ rankdir: 'LR', nodesep: 50, ranksep: 120 });
+  g.setGraph({ rankdir: 'LR', nodesep: 60, ranksep: 160 });
 
   for (const node of nodes) {
     g.setNode(node.id, { width: NODE_WIDTH, height: NODE_HEIGHT });
@@ -78,16 +79,18 @@ function treeToFlowData(roots: TreeNode[]): {
   const nodes: Node<TreeNodeData>[] = [];
   const edges: Edge[] = [];
 
-  function walk(node: TreeNode) {
+  function walk(node: TreeNode, isRoot: boolean) {
     nodes.push({
       id: node.id,
       type: 'resume',
-      position: { x: 0, y: 0 }, // will be set by dagre
+      position: { x: 0, y: 0 },
       data: {
         name: node.name,
         atsScore: node.atsScore,
         isArchived: !!node.archivedAt,
         childCount: node.childCount,
+        isRoot,
+        updatedAt: node.updatedAt,
       },
     });
 
@@ -96,18 +99,19 @@ function treeToFlowData(roots: TreeNode[]): {
         id: `${node.id}->${child.id}`,
         source: node.id,
         target: child.id,
-        type: 'smoothstep',
+        type: 'default',
+        animated: false,
         style: {
-          strokeWidth: 2,
+          strokeWidth: 1.5,
+          stroke: 'var(--color-border)',
         },
-        className: 'stroke-border',
       });
-      walk(child);
+      walk(child, false);
     }
   }
 
   for (const root of roots) {
-    walk(root);
+    walk(root, true);
   }
 
   return { nodes, edges };
@@ -140,26 +144,20 @@ export function LineageTree({
   const router = useRouter();
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
 
-  // Build a lookup for createdAt / archivedAt from flat resume list
   const resumeMap = useMemo(() => {
-    const map = new Map<
-      string,
-      { createdAt: string; archivedAt: string | null }
-    >();
+    const map = new Map<string, { createdAt: string; archivedAt: string | null }>();
     for (const r of resumes) {
       map.set(r.id, { createdAt: r.createdAt, archivedAt: r.archivedAt });
     }
     return map;
   }, [resumes]);
 
-  // Compute laid-out nodes and edges
   const { layoutNodes, edges } = useMemo(() => {
     const { nodes, edges } = treeToFlowData(treeNodes);
-    const layoutNodes = applyDagreLayout(nodes, edges);
+    const layoutNodes = applyDagreLayout(nodes, edges) as TreeFlowNode[];
     return { layoutNodes, edges };
   }, [treeNodes]);
 
-  // Click: navigate to editor
   const handleNodeClick = useCallback(
     (_event: React.MouseEvent, node: TreeFlowNode) => {
       router.push(`/editor/${node.id}`);
@@ -167,10 +165,10 @@ export function LineageTree({
     [router]
   );
 
-  // Hover: show tooltip
   const handleNodeMouseEnter: NodeMouseHandler<TreeFlowNode> = useCallback(
     (event, node) => {
       const resumeData = resumeMap.get(node.id);
+      const mouseEvent = event as unknown as { clientX: number; clientY: number };
       setTooltip({
         nodeId: node.id,
         name: node.data.name,
@@ -178,8 +176,8 @@ export function LineageTree({
         isArchived: node.data.isArchived,
         createdAt: resumeData?.createdAt ?? '',
         position: {
-          x: (event as MouseEvent).clientX ?? 0,
-          y: (event as MouseEvent).clientY ?? 0,
+          x: mouseEvent.clientX ?? 0,
+          y: mouseEvent.clientY ?? 0,
         },
       });
     },
@@ -187,12 +185,11 @@ export function LineageTree({
   );
 
   const handleNodeMouseLeave = useCallback(() => {
-    // Small delay to allow mouse to enter tooltip
     setTimeout(() => setTooltip(null), 200);
   }, []);
 
   return (
-    <div className="relative h-full w-full [&_.react-flow]:bg-background [&_.react-flow__edge-path]:stroke-border [&_.react-flow__controls]:border-border [&_.react-flow__controls]:bg-card [&_.react-flow__controls-button]:border-border [&_.react-flow__controls-button]:bg-card [&_.react-flow__controls-button]:fill-foreground [&_.react-flow__controls-button:hover]:bg-muted [&_.react-flow__minimap]:border-border [&_.react-flow__minimap]:bg-card">
+    <div className="relative h-full w-full">
       <ReactFlow
         nodes={layoutNodes}
         edges={edges}
@@ -201,28 +198,21 @@ export function LineageTree({
         onNodeMouseEnter={handleNodeMouseEnter}
         onNodeMouseLeave={handleNodeMouseLeave}
         fitView
-        fitViewOptions={{ padding: 0.2 }}
-        minZoom={0.3}
+        fitViewOptions={{ padding: 0.3, maxZoom: 1.2 }}
+        minZoom={0.2}
         maxZoom={2}
         proOptions={{ hideAttribution: true }}
         nodesDraggable={false}
         nodesConnectable={false}
         edgesFocusable={false}
+        className="!bg-background"
       >
-        <Background gap={20} size={1} className="!bg-background" />
-        <Controls showInteractive={false} />
-        <MiniMap
-          nodeColor={(node) => {
-            const data = node.data as TreeNodeData;
-            if (data.isArchived) return 'hsl(var(--muted-foreground))';
-            return 'hsl(var(--primary))';
-          }}
-          maskColor="hsl(var(--background) / 0.7)"
-          className="!rounded-lg"
+        <Controls
+          showInteractive={false}
+          className="!rounded-lg !border-border !bg-card !shadow-sm [&>button]:!border-border [&>button]:!bg-card [&>button]:!fill-muted-foreground [&>button:hover]:!bg-muted [&>button:hover]:!fill-foreground"
         />
       </ReactFlow>
 
-      {/* Tooltip overlay */}
       {tooltip && (
         <TreeTooltip
           nodeId={tooltip.nodeId}

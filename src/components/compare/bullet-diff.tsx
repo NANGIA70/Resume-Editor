@@ -3,14 +3,14 @@
 /**
  * BulletDiff component
  *
- * Renders a single bullet comparison row with two columns (left/right) and
- * word-level highlighting. Shows cherry-pick arrows on hover.
+ * Renders a single bullet comparison row in a 3-column grid:
+ * left bullet | cherry-pick arrows | right bullet
  *
- * Color scheme per plan spec:
- * - Modified: amber background, green=added words, red=removed words
- * - Added: green background on right, empty left
- * - Removed: red background on left, empty right
- * - Unchanged: muted text, no highlight
+ * Color scheme:
+ * - Modified: amber left border, word-level green/red highlights
+ * - Added: green tint on right, placeholder on left
+ * - Removed: red tint on left, placeholder on right
+ * - Unchanged: muted text, no decoration
  */
 
 import type { BulletComparison } from '@/types/lineage';
@@ -27,23 +27,21 @@ interface BulletDiffProps {
 
 function renderWordChanges(changes: WordChange[], side: 'left' | 'right') {
   return changes.map((change, i) => {
-    // Left side shows removed text highlighted, right side shows added text highlighted
     if (side === 'left') {
       if (change.type === 'removed') {
         return (
           <span
             key={i}
-            className="rounded-sm bg-red-100 px-0.5 text-red-800 dark:bg-red-900/30 dark:text-red-300"
+            className="rounded-sm bg-red-100 px-0.5 text-red-800 line-through decoration-red-300 dark:bg-red-900/30 dark:text-red-300 dark:decoration-red-600"
           >
             {change.text}
           </span>
         );
       }
-      if (change.type === 'added') return null; // Don't show added text on left
+      if (change.type === 'added') return null;
       return <span key={i}>{change.text}</span>;
     }
 
-    // Right side
     if (change.type === 'added') {
       return (
         <span
@@ -54,7 +52,7 @@ function renderWordChanges(changes: WordChange[], side: 'left' | 'right') {
         </span>
       );
     }
-    if (change.type === 'removed') return null; // Don't show removed text on right
+    if (change.type === 'removed') return null;
     return <span key={i}>{change.text}</span>;
   });
 }
@@ -68,26 +66,25 @@ export function BulletDiff({
 }: BulletDiffProps) {
   const { status, leftBullet, rightBullet, changes } = comparison;
 
-  // Row background based on status
-  const rowClasses = {
-    modified:
-      'bg-amber-50 dark:bg-amber-900/20 border-l-2 border-amber-400',
-    added: 'bg-green-50/50 dark:bg-green-900/10',
-    removed: 'bg-red-50/50 dark:bg-red-900/10',
-    unchanged: '',
-  };
-
   return (
     <div
-      className={`group relative grid grid-cols-[1fr_auto_1fr] items-start gap-0 ${rowClasses[status]}`}
+      className={`group grid grid-cols-[1fr_2rem_1fr] border-b border-border/30 transition-colors hover:bg-muted/20 ${
+        status === 'modified'
+          ? 'border-l-2 border-l-amber-400 dark:border-l-amber-500'
+          : status === 'added'
+            ? 'border-l-2 border-l-green-400 dark:border-l-green-500'
+            : status === 'removed'
+              ? 'border-l-2 border-l-red-400 dark:border-l-red-500'
+              : ''
+      }`}
     >
       {/* Left bullet */}
       <div
-        className={`px-3 py-2 text-sm leading-relaxed ${
+        className={`px-4 py-2.5 text-sm leading-relaxed ${
           status === 'removed'
-            ? 'bg-red-100/50 dark:bg-red-900/20'
+            ? 'bg-red-50/50 dark:bg-red-900/10'
             : status === 'added'
-              ? 'text-muted-foreground/40'
+              ? ''
               : status === 'unchanged'
                 ? 'text-muted-foreground'
                 : ''
@@ -96,16 +93,16 @@ export function BulletDiff({
         {status === 'modified' ? (
           <span>{renderWordChanges(changes, 'left')}</span>
         ) : status === 'added' ? (
-          <span className="italic text-muted-foreground/40">--</span>
+          <span className="text-xs italic text-muted-foreground/40">&mdash;</span>
         ) : (
           <span>{leftBullet}</span>
         )}
       </div>
 
-      {/* Cherry-pick buttons in center */}
-      <div className="flex flex-col items-center justify-center gap-1 px-1 py-2">
+      {/* Cherry-pick center column */}
+      <div className="flex flex-col items-center justify-center gap-0.5 border-x border-border/20 px-0.5 py-2">
         {showCherryPick && status !== 'unchanged' && (
-          <>
+          <div className="opacity-0 transition-opacity group-hover:opacity-100">
             {leftBullet && (
               <CherryPickButton
                 direction="left-to-right"
@@ -120,17 +117,17 @@ export function BulletDiff({
                 loading={isCherryPicking}
               />
             )}
-          </>
+          </div>
         )}
       </div>
 
       {/* Right bullet */}
       <div
-        className={`px-3 py-2 text-sm leading-relaxed ${
+        className={`px-4 py-2.5 text-sm leading-relaxed ${
           status === 'added'
-            ? 'bg-green-100/50 dark:bg-green-900/20'
+            ? 'bg-green-50/50 dark:bg-green-900/10'
             : status === 'removed'
-              ? 'text-muted-foreground/40'
+              ? ''
               : status === 'unchanged'
                 ? 'text-muted-foreground'
                 : ''
@@ -139,7 +136,7 @@ export function BulletDiff({
         {status === 'modified' ? (
           <span>{renderWordChanges(changes, 'right')}</span>
         ) : status === 'removed' ? (
-          <span className="italic text-muted-foreground/40">--</span>
+          <span className="text-xs italic text-muted-foreground/40">&mdash;</span>
         ) : (
           <span>{rightBullet}</span>
         )}

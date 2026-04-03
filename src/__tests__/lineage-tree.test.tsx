@@ -95,21 +95,25 @@ describe('ResumeTreeNode', () => {
           name: 'My Resume',
           atsScore: 85,
           isArchived: false,
-          childCount: 2,
+          childCount: 2, isRoot: false,
         }}
         dragging={false}
         zIndex={0}
         isConnectable={false}
         positionAbsoluteX={0}
         positionAbsoluteY={0}
+        draggable={false}
+        selected={false}
+        selectable={false}
+        deletable={false}
       />
     );
 
     expect(screen.getByText('My Resume')).toBeDefined();
-    expect(screen.getByText('85')).toBeDefined();
+    expect(screen.getByText('85%')).toBeDefined();
   });
 
-  it('applies opacity-50 class when archived', () => {
+  it('applies opacity-40 class when archived', () => {
     const { container } = render(
       <ResumeTreeNode
         id="test-1"
@@ -118,17 +122,21 @@ describe('ResumeTreeNode', () => {
           name: 'Archived Resume',
           atsScore: null,
           isArchived: true,
-          childCount: 0,
+          childCount: 0, isRoot: false,
         }}
         dragging={false}
         zIndex={0}
         isConnectable={false}
         positionAbsoluteX={0}
         positionAbsoluteY={0}
+        draggable={false}
+        selected={false}
+        selectable={false}
+        deletable={false}
       />
     );
 
-    const nodeDiv = container.querySelector('.opacity-50');
+    const nodeDiv = container.querySelector('.opacity-40');
     expect(nodeDiv).not.toBeNull();
   });
 
@@ -141,13 +149,17 @@ describe('ResumeTreeNode', () => {
           name: 'No Score',
           atsScore: null,
           isArchived: false,
-          childCount: 0,
+          childCount: 0, isRoot: false,
         }}
         dragging={false}
         zIndex={0}
         isConnectable={false}
         positionAbsoluteX={0}
         positionAbsoluteY={0}
+        draggable={false}
+        selected={false}
+        selectable={false}
+        deletable={false}
       />
     );
 

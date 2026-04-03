@@ -3,19 +3,16 @@
 /**
  * DiffPanel component
  *
- * Two-panel layout using react-resizable-panels for side-by-side resume
- * comparison. Groups BulletComparison[] by section > entry, renders sticky
- * section headers, and synchronizes scroll proportionally between panels.
+ * Unified side-by-side diff view with:
+ * - Column headers showing resume name + ATS badge
+ * - Section/entry grouping with sticky headers
+ * - BulletDiff rows handle left|center|right columns
+ * - Summary stats bar at top
  *
- * Summary stats bar at top shows count of modified/added/removed bullets.
+ * Premium design: semantic tokens, ring borders, Instrument Serif headers.
  */
 
-import { useRef, useCallback, useMemo } from 'react';
-import {
-  ResizablePanelGroup,
-  ResizablePanel,
-  ResizableHandle,
-} from '@/components/ui/resizable';
+import { useMemo } from 'react';
 import type { BulletComparison } from '@/types/lineage';
 import { BulletDiff } from './bullet-diff';
 
@@ -32,17 +29,17 @@ interface DiffPanelProps {
   cherryPickingIndex: number | null;
 }
 
-function AtsScoreBadge({ score }: { score: number | null }) {
+function AtsChip({ score }: { score: number | null }) {
   if (score === null) return null;
   const color =
     score >= 80
-      ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+      ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
       : score >= 60
-        ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
-        : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300';
+        ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
+        : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400';
   return (
-    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${color}`}>
-      ATS {score}
+    <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${color}`}>
+      {score}%
     </span>
   );
 }
@@ -89,38 +86,6 @@ export function DiffPanel({
   onCherryPick,
   cherryPickingIndex,
 }: DiffPanelProps) {
-  const leftScrollRef = useRef<HTMLDivElement>(null);
-  const rightScrollRef = useRef<HTMLDivElement>(null);
-  const isSyncing = useRef(false);
-
-  const handleLeftScroll = useCallback(() => {
-    if (isSyncing.current) return;
-    isSyncing.current = true;
-    const left = leftScrollRef.current;
-    const right = rightScrollRef.current;
-    if (left && right) {
-      const ratio = left.scrollTop / (left.scrollHeight - left.clientHeight || 1);
-      right.scrollTop = ratio * (right.scrollHeight - right.clientHeight);
-    }
-    requestAnimationFrame(() => {
-      isSyncing.current = false;
-    });
-  }, []);
-
-  const handleRightScroll = useCallback(() => {
-    if (isSyncing.current) return;
-    isSyncing.current = true;
-    const left = leftScrollRef.current;
-    const right = rightScrollRef.current;
-    if (left && right) {
-      const ratio = right.scrollTop / (right.scrollHeight - right.clientHeight || 1);
-      left.scrollTop = ratio * (left.scrollHeight - left.clientHeight);
-    }
-    requestAnimationFrame(() => {
-      isSyncing.current = false;
-    });
-  }, []);
-
   const stats = useMemo(() => {
     const modified = diffs.filter((d) => d.status === 'modified').length;
     const added = diffs.filter((d) => d.status === 'added').length;
@@ -131,118 +96,102 @@ export function DiffPanel({
 
   const grouped = useMemo(() => groupDiffs(diffs), [diffs]);
 
-  // Render the diff content (shared between both panels -- single unified view)
-  const renderContent = () => (
-    <>
-      {grouped.map((group) => (
-        <div key={group.sectionTitle}>
-          {/* Sticky section header */}
-          <div className="sticky top-0 z-10 border-b border-border bg-muted/80 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground backdrop-blur-sm">
-            {group.sectionTitle}
-          </div>
-
-          {group.entries.map((entry) => (
-            <div key={`${group.sectionTitle}-${entry.entryTitle}`}>
-              {/* Entry sub-header */}
-              <div className="border-b border-border/50 bg-muted/40 px-3 py-1 text-xs font-medium text-foreground/80">
-                {entry.entryTitle}
-              </div>
-
-              {/* Bullets */}
-              {entry.comparisons.map(({ comparison, globalIndex }) => (
-                <BulletDiff
-                  key={globalIndex}
-                  comparison={comparison}
-                  index={globalIndex}
-                  onCherryPick={(direction) =>
-                    onCherryPick(direction, globalIndex)
-                  }
-                  showCherryPick={true}
-                  isCherryPicking={cherryPickingIndex === globalIndex}
-                />
-              ))}
-            </div>
-          ))}
-        </div>
-      ))}
-
-      {diffs.length === 0 && (
-        <div className="flex items-center justify-center py-16 text-sm text-muted-foreground">
-          No differences found between these resumes.
-        </div>
-      )}
-    </>
-  );
+  const hasChanges = stats.modified > 0 || stats.added > 0 || stats.removed > 0;
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full flex-col rounded-xl bg-card ring-1 ring-foreground/10">
       {/* Summary stats bar */}
-      <div className="flex items-center gap-3 border-b border-border bg-muted/30 px-4 py-2">
+      <div className="flex items-center gap-3 border-b border-border px-4 py-2.5">
         <span className="text-xs font-medium text-muted-foreground">
           Changes:
         </span>
         {stats.modified > 0 && (
-          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
             {stats.modified} modified
           </span>
         )}
         {stats.added > 0 && (
-          <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800 dark:bg-green-900/30 dark:text-green-300">
+          <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700 dark:bg-green-900/30 dark:text-green-400">
             {stats.added} added
           </span>
         )}
         {stats.removed > 0 && (
-          <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800 dark:bg-red-900/30 dark:text-red-300">
+          <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700 dark:bg-red-900/30 dark:text-red-400">
             {stats.removed} removed
           </span>
         )}
-        {stats.modified === 0 && stats.added === 0 && stats.removed === 0 && (
+        {!hasChanges && (
           <span className="text-xs text-muted-foreground">
-            {stats.unchanged} unchanged
+            {stats.unchanged} bullet{stats.unchanged !== 1 ? 's' : ''}, no differences
           </span>
         )}
       </div>
 
-      {/* Panel headers */}
-      <ResizablePanelGroup direction="horizontal" className="flex-1">
-        <ResizablePanel defaultSize={50} minSize={30}>
-          <div className="flex h-full flex-col">
-            <div className="flex items-center gap-2 border-b border-border px-4 py-2">
-              <span className="text-sm font-medium text-foreground truncate">
-                {leftName}
-              </span>
-              <AtsScoreBadge score={leftAtsScore} />
-            </div>
-            <div
-              ref={leftScrollRef}
-              onScroll={handleLeftScroll}
-              className="flex-1 overflow-y-auto"
-            >
-              {renderContent()}
-            </div>
-          </div>
-        </ResizablePanel>
+      {/* Column headers */}
+      <div className="grid grid-cols-[1fr_2rem_1fr] border-b border-border">
+        <div className="flex items-center gap-2 px-4 py-2.5">
+          <span className="truncate font-serif text-sm font-medium text-foreground">
+            {leftName}
+          </span>
+          <AtsChip score={leftAtsScore} />
+        </div>
+        <div /> {/* Cherry-pick column spacer */}
+        <div className="flex items-center gap-2 border-l border-border px-4 py-2.5">
+          <span className="truncate font-serif text-sm font-medium text-foreground">
+            {rightName}
+          </span>
+          <AtsChip score={rightAtsScore} />
+        </div>
+      </div>
 
-        <ResizableHandle withHandle />
+      {/* Diff content */}
+      <div className="flex-1 overflow-y-auto">
+        {grouped.map((group) => (
+          <div key={group.sectionTitle}>
+            {/* Section header */}
+            <div className="sticky top-0 z-10 border-b border-border bg-muted/80 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground backdrop-blur-sm">
+              {group.sectionTitle}
+            </div>
 
-        <ResizablePanel defaultSize={50} minSize={30}>
-          <div className="flex h-full flex-col">
-            <div className="flex items-center gap-2 border-b border-border px-4 py-2">
-              <span className="text-sm font-medium text-foreground truncate">
-                {rightName}
-              </span>
-              <AtsScoreBadge score={rightAtsScore} />
-            </div>
-            <div
-              ref={rightScrollRef}
-              onScroll={handleRightScroll}
-              className="flex-1 overflow-y-auto"
-            >
-              {renderContent()}
-            </div>
+            {group.entries.map((entry) => (
+              <div key={`${group.sectionTitle}-${entry.entryTitle}`}>
+                {/* Entry header */}
+                <div className="border-b border-border/50 bg-muted/30 px-4 py-1 text-xs font-medium text-foreground/70">
+                  {entry.entryTitle}
+                </div>
+
+                {/* Bullet rows */}
+                {entry.comparisons.map(({ comparison, globalIndex }) => (
+                  <BulletDiff
+                    key={globalIndex}
+                    comparison={comparison}
+                    index={globalIndex}
+                    onCherryPick={(direction) =>
+                      onCherryPick(direction, globalIndex)
+                    }
+                    showCherryPick={true}
+                    isCherryPicking={cherryPickingIndex === globalIndex}
+                  />
+                ))}
+              </div>
+            ))}
           </div>
-        </ResizablePanel>
-      </ResizablePanelGroup>
+        ))}
+
+        {diffs.length === 0 && (
+          <div className="flex items-center justify-center py-16 text-sm text-muted-foreground">
+            No bullets to compare.
+          </div>
+        )}
+
+        {!hasChanges && diffs.length > 0 && (
+          <div className="flex items-center justify-center border-t border-border py-8">
+            <p className="text-sm text-muted-foreground">
+              These resumes are identical. Tailor one to see differences.
+            </p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

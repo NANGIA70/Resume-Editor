@@ -20,7 +20,7 @@ export interface TreeNode extends ResumeRow {
 // ---------------------------------------------------------------------------
 
 export interface WordChange {
-  value: string;
+  text: string;
   type: 'added' | 'removed' | 'unchanged';
 }
 
