@@ -158,7 +158,7 @@ export interface TailoringStoreActions {
   setPersonaReviews: (reviews: PersonaReview[]) => void;
 
   // Lineage: clone-on-tailor
-  cloneForTailoring: (parentResumeId: string, jdId: string, companyName: string, roleTitle: string, rootAncestorName: string) => Promise<{ childId: string; childName: string } | null>;
+  cloneForTailoring: (parentResumeId: string, jdId: string, companyName: string, roleTitle: string) => Promise<{ childId: string; childName: string } | null>;
   cancelClone: () => Promise<void>;
 
   // Reset
@@ -399,17 +399,12 @@ export const useTailoringStore = create<TailoringStore>()((set, get) => ({
 
   // --- Lineage: clone-on-tailor ---
 
-  cloneForTailoring: async (parentResumeId, jdId, companyName, roleTitle, rootAncestorName) => {
-    const suffix = [companyName, roleTitle].filter(Boolean).join(' ');
-    const childName = suffix
-      ? `${rootAncestorName} -- ${suffix}`
-      : `${rootAncestorName} -- Tailored ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
-
+  cloneForTailoring: async (parentResumeId, jdId, companyName, roleTitle) => {
     try {
       const res = await fetch(`/api/resumes/${parentResumeId}/clone`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ jdId, childName }),
+        body: JSON.stringify({ jdId, companyName, roleTitle }),
       });
 
       if (!res.ok) {
@@ -418,6 +413,7 @@ export const useTailoringStore = create<TailoringStore>()((set, get) => ({
       }
 
       const child = await res.json();
+      const childName = child.childName || child.name || 'Tailored Resume';
       set({ childResumeId: child.id, childResumeName: childName });
       return { childId: child.id, childName };
     } catch (error) {

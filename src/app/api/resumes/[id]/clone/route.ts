@@ -16,7 +16,8 @@ type RouteContext = {
 
 const cloneBodySchema = z.object({
   jdId: z.string().min(1),
-  childName: z.string().min(1).max(300),
+  companyName: z.string().optional(),
+  roleTitle: z.string().optional(),
 });
 
 export async function POST(request: Request, context: RouteContext) {
@@ -37,11 +38,22 @@ export async function POST(request: Request, context: RouteContext) {
       );
     }
 
+    // Resolve root ancestor name server-side to prevent suffix cascading
+    const rootAncestor = await resumeRepository.findRootAncestor(userId, id);
+    const parent = await resumeRepository.findById(userId, id);
+    const rootName = rootAncestor?.name || parent?.name || 'Resume';
+
+    // Build child name from root ancestor + company/role
+    const suffix = [parsed.data.companyName, parsed.data.roleTitle].filter(Boolean).join(' ');
+    const childName = suffix
+      ? `${rootName} -- ${suffix}`
+      : `${rootName} -- Tailored ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+
     const child = await resumeRepository.cloneForTailoring(
       userId,
       id,
       parsed.data.jdId,
-      parsed.data.childName
+      childName
     );
 
     if (!child) {
@@ -51,7 +63,7 @@ export async function POST(request: Request, context: RouteContext) {
       );
     }
 
-    return NextResponse.json(child, { status: 201 });
+    return NextResponse.json({ ...child, childName }, { status: 201 });
   } catch (error) {
     console.error('POST /api/resumes/[id]/clone error:', error);
     return NextResponse.json(

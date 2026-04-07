@@ -292,16 +292,13 @@ export default function EditorPage({
     // --- Clone-on-tailor: create child resume, then navigate to it ---
     const companyName = state.companyName || '';
     const roleTitle = state.roleTitle || '';
-    // Use the current resume name as root ancestor (if it has no parent, it IS the root)
-    const rootAncestorName = resumeName || 'Resume';
 
     async function runCloneAndTailor() {
       const cloneResult = await tailoringStore.cloneForTailoring(
         id,
         state.jdId,
         companyName,
-        roleTitle,
-        rootAncestorName
+        roleTitle
       );
 
       if (cloneResult) {
