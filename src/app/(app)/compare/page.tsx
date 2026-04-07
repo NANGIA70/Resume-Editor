@@ -31,8 +31,11 @@ export default function ComparePage() {
     loading,
     error,
     cherryPickingIndex,
+    undoStack,
+    undoing,
     loadComparison,
     cherryPick,
+    undoCherryPick,
     clear,
   } = useComparisonStore();
 
@@ -144,6 +147,9 @@ export default function ComparePage() {
           rightAtsScore={rightAtsScore}
           onCherryPick={cherryPick}
           cherryPickingIndex={cherryPickingIndex}
+          undoStack={undoStack}
+          undoing={undoing}
+          onUndo={undoCherryPick}
         />
       </div>
     </div>

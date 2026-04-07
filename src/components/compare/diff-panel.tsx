@@ -12,8 +12,10 @@
  * Premium design: semantic tokens, ring borders, Instrument Serif headers.
  */
 
-import { useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
+import { Loader2, Undo2 } from 'lucide-react';
 import type { BulletComparison } from '@/types/lineage';
+import type { UndoEntry } from '@/lib/store/comparison-store';
 import { BulletDiff } from './bullet-diff';
 
 interface DiffPanelProps {
@@ -27,6 +29,9 @@ interface DiffPanelProps {
     bulletIndex: number
   ) => void;
   cherryPickingIndex: number | null;
+  undoStack: UndoEntry[];
+  undoing: boolean;
+  onUndo: () => void;
 }
 
 function AtsChip({ score }: { score: number | null }) {
@@ -85,6 +90,9 @@ export function DiffPanel({
   rightAtsScore,
   onCherryPick,
   cherryPickingIndex,
+  undoStack,
+  undoing,
+  onUndo,
 }: DiffPanelProps) {
   const stats = useMemo(() => {
     const modified = diffs.filter((d) => d.status === 'modified').length;
@@ -97,6 +105,24 @@ export function DiffPanel({
   const grouped = useMemo(() => groupDiffs(diffs), [diffs]);
 
   const hasChanges = stats.modified > 0 || stats.added > 0 || stats.removed > 0;
+
+  // Ctrl/Cmd+Z keyboard shortcut for undo
+  const handleUndo = useCallback(() => {
+    if (undoStack.length > 0 && !undoing) {
+      onUndo();
+    }
+  }, [undoStack.length, undoing, onUndo]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        handleUndo();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleUndo]);
 
   return (
     <div className="flex h-full flex-col rounded-xl bg-card ring-1 ring-foreground/10">
@@ -124,6 +150,23 @@ export function DiffPanel({
           <span className="text-xs text-muted-foreground">
             {stats.unchanged} bullet{stats.unchanged !== 1 ? 's' : ''}, no differences
           </span>
+        )}
+
+        {/* Undo button -- visible when undo stack is non-empty */}
+        {undoStack.length > 0 && (
+          <button
+            type="button"
+            onClick={onUndo}
+            disabled={undoing}
+            className="ml-auto inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50"
+          >
+            {undoing ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Undo2 className="h-3.5 w-3.5" />
+            )}
+            Undo{undoStack.length > 1 ? ` (${undoStack.length})` : ''}
+          </button>
         )}
       </div>
 
