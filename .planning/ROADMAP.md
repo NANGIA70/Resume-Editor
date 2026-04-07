@@ -178,7 +178,7 @@ Plans:
 | 10. Dashboard & Settings | v2.0 | 3/3 | Complete | 2026-03-19 |
 | 11. Experience Bank Dedup & AI Enhancement | v2.0 | 4/4 | Complete | 2026-03-20 |
 | 11.1 Deep Analysis AI Pipeline Overhaul | v2.0 | 4/4 | Complete | 2026-03-25 |
-| 12. Resume Lineage Tree | 5/5 | Complete   | 2026-04-02 | - |
+| 12. Resume Lineage Tree | | 5/7 | Gap Closure | 2026-04-02 |
 
 ## Dependency Graph
 
@@ -209,10 +209,10 @@ Phase 10: Dashboard & Settings
 Phase 11: Experience Bank Dedup & AI Enhancement [Complete]
     |
     v
-Phase 11.1: Deep Analysis AI Pipeline Overhaul (INSERTED) [In Progress]
+Phase 11.1: Deep Analysis AI Pipeline Overhaul (INSERTED) [Complete]
     |
     v
-Phase 12: Resume Lineage Tree
+Phase 12: Resume Lineage Tree [Gap Closure]
     |
     v
   [v2.x Release]
@@ -315,14 +315,16 @@ Phase 12: Resume Lineage Tree
   5. Cover letter generation uses the tailored child resume with smart gap disclosure
   6. Kanban cards show which resume was used, with click-to-open
   7. Stale children auto-archive after 30 days of Rejected/Withdrawn status
-**Plans:** 5/5 plans complete
+**Plans:** 7 plans (5 complete + 2 gap closure)
 
 Plans:
 - [x] 12-01-PLAN.md — Schema migration (lineage columns + cover_letters table), repository extensions, shared types
-- [ ] 12-02-PLAN.md — Clone-on-tailor flow, API routes (clone/tree/children/cover-letters), editor parent breadcrumb
-- [ ] 12-03-PLAN.md — Lineage tree page (React Flow + dagre), grouped card grid, sidebar nav
-- [ ] 12-04-PLAN.md — Side-by-side diff/compare view with cherry-pick
-- [ ] 12-05-PLAN.md — Post-tailor cover letter prompt, kanban resume badge, auto-archive, delete protection
+- [x] 12-02-PLAN.md — Clone-on-tailor flow, API routes (clone/tree/children/cover-letters), editor parent breadcrumb
+- [x] 12-03-PLAN.md — Lineage tree page (React Flow + dagre), grouped card grid, sidebar nav
+- [x] 12-04-PLAN.md — Side-by-side diff/compare view with cherry-pick
+- [x] 12-05-PLAN.md — Post-tailor cover letter prompt, kanban resume badge, auto-archive, delete protection
+- [ ] 12-06-PLAN.md — [GAP] Fix cover letter one-page overflow + child naming cascade
+- [ ] 12-07-PLAN.md — [GAP] Cherry-pick undo/revert capability
 
 ---
 *Roadmap created: 2026-03-09*
@@ -336,6 +338,7 @@ Plans:
 *Phase 11.1 inserted: 2026-03-20*
 *Phase 11.1 planned: 2026-03-20*
 *Phase 12 planned: 2026-03-25*
+*Phase 12 gap closure: 2026-04-07*
 *Derived from: REQUIREMENTS.md, research/SUMMARY.md*
 
 ### Phase 11.1: Deep Analysis AI Pipeline Overhaul (INSERTED)
