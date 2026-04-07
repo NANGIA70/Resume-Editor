@@ -149,6 +149,8 @@ progress:
 | Lazy auto-archive on findAll | 2026-04-02 | autoArchiveStale() called from findAll(); inner join with applications table for rejected 30+ days |
 | preSelectedResumeId for CL dialog | 2026-04-02 | Reuse CoverLetterDialog across post-tailor prompt, toolbar, child card menu with pre-selection |
 | Client-side delete protection | 2026-04-02 | Check tree node children before API call for immediate UI feedback |
+| 3 rows max for CL table (was 4) | 2026-04-07 | 4 rows + header + intro + gap overflows at 12pt with 1-inch margins |
+| Server-side root ancestor in clone API | 2026-04-07 | findRootAncestor() prevents suffix cascading on re-tailoring |
 | Snapshot-before-mutation undo pattern | 2026-04-07 | Deep clone target doc before cherry-pick API write; max 10 entries to limit memory |
 | Undo failure retry via stack push-back | 2026-04-07 | On undo API failure, push entry back to stack so user can retry |
 
