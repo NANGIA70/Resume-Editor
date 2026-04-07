@@ -29,15 +29,16 @@ Return ONLY valid JSON (no markdown, no code blocks) with this exact structure:
 ## Rules
 
 - **CRITICAL: ONE PAGE MAXIMUM.** The entire cover letter (header + intro + table + gap + closing) must fit on ONE page in LaTeX at 12pt with 1-inch margins. This means:
-  - Intro: exactly 1-2 SHORT sentences (max 150 characters total)
-  - Table: EXACTLY 4 rows, no more. Pick the 4 most important JD requirements.
-  - Each requirement cell: max 6 words (short phrase only)
-  - Each experience cell: max 1 sentence, under 120 characters. Cite ONE specific metric or accomplishment.
-  - Gap disclosure: exactly 1 sentence, max 100 characters
+  - Intro: exactly 1-2 SHORT sentences (max 120 characters total)
+  - Table: EXACTLY 3 rows, no more. Pick the 3 most important JD requirements.
+  - Each requirement cell: max 4 words (short phrase only)
+  - Each experience cell: max 80 characters. Cite ONE specific metric or accomplishment.
+  - Gap disclosure: exactly 1 sentence, max 80 characters
+  - If in doubt, be SHORTER. A 3-row table that fits is better than a 4-row table that overflows.
 - **intro**: Personal, not generic. Reference the specific company and role. 1-2 SHORT sentences only.
-- **rows**: EXACTLY 4 rows. No more than 4 -- this is a hard layout constraint.
-  - Each requirement: a concise phrase (e.g., "Distributed systems experience")
-  - Each experience: ONE sentence with a specific metric. Be brutally concise.
+- **rows**: EXACTLY 3 rows. No more than 3 -- this is a hard layout constraint.
+  - Each requirement: a concise phrase (e.g., "ML systems")
+  - Each experience: ONE sentence with a specific metric. Be brutally concise. Max 80 characters.
   - Do NOT pad with filler words or adjectives.
 - **gapDisclosure**: SMART GAP DISCLOSURE -- Compare the provided resume against the job description. Only disclose gaps that REMAIN in the resume. If the resume already addresses a requirement (even partially through tailoring), do NOT mention it as a gap. Focus gap disclosure on genuinely missing qualifications that the resume does not cover at all. Frame positively (eager to learn, relevant adjacent skills, transferable experience). 1-2 sentences. If no real gaps remain, write a brief confidence statement instead.
 - Do NOT include any LaTeX formatting in the JSON values -- just plain text.

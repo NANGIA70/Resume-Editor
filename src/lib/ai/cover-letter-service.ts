@@ -130,9 +130,24 @@ export async function generateCoverLetterContent(
       if (!parsed.intro || !Array.isArray(parsed.rows) || !parsed.gapDisclosure) {
         throw new Error('Invalid table format: missing intro, rows, or gapDisclosure');
       }
-      // Hard cap: max 4 rows to fit on one page
-      if (parsed.rows.length > 4) {
-        parsed.rows = parsed.rows.slice(0, 4);
+      // Hard cap: max 3 rows to fit on one page
+      if (parsed.rows.length > 3) {
+        parsed.rows = parsed.rows.slice(0, 3);
+      }
+      // Post-generation truncation safety net
+      if (typeof parsed.intro === 'string' && parsed.intro.length > 120) {
+        parsed.intro = parsed.intro.slice(0, 117) + '...';
+      }
+      if (typeof parsed.gapDisclosure === 'string' && parsed.gapDisclosure.length > 80) {
+        parsed.gapDisclosure = parsed.gapDisclosure.slice(0, 77) + '...';
+      }
+      for (const row of parsed.rows) {
+        if (typeof row.requirement === 'string' && row.requirement.length > 30) {
+          row.requirement = row.requirement.slice(0, 27) + '...';
+        }
+        if (typeof row.experience === 'string' && row.experience.length > 80) {
+          row.experience = row.experience.slice(0, 77) + '...';
+        }
       }
       return parsed as TableCoverLetterContent;
     } else {
@@ -214,7 +229,7 @@ export function buildCoverLetterLatex(
           `${escapeLatex(r.requirement)} &\n${escapeLatex(r.experience)} \\\\\\addlinespace`,
       )
       .join('\n');
-    bodyContent = `\\small\n${escapeLatex(tc.intro)}\n\n\\vspace{0.5em}\n\\begin{tabularx}{\\textwidth}{@{}p{0.36\\textwidth} X@{}}\n\\textbf{What you're looking for} & \\textbf{Where my experience overlaps} \\\\\n\\midrule\n${rows}\n\\bottomrule\n\\end{tabularx}\n\n\\vspace{0.75em}\n${escapeLatex(tc.gapDisclosure)}`;
+    bodyContent = `\\small\\setlength{\\parskip}{0em}\n${escapeLatex(tc.intro)}\n\n\\vspace{0.3em}\n\\begin{tabularx}{\\textwidth}{@{}p{0.36\\textwidth} X@{}}\n\\textbf{What you're looking for} & \\textbf{Where my experience overlaps} \\\\\n\\midrule\n${rows}\n\\bottomrule\n\\end{tabularx}\n\n\\vspace{0.3em}\n${escapeLatex(tc.gapDisclosure)}`;
   } else {
     const pc = content as ProseCoverLetterContent;
     bodyContent = [pc.opening, pc.technical, pc.impact, pc.closing]
@@ -340,7 +355,7 @@ function buildUserMessage(request: CoverLetterRequest): string {
 
   if (request.format === 'table') {
     parts.push(
-      '\n## Instructions\nGenerate a table-format cover letter as structured JSON. Map 4-7 key JD requirements to my experience. SMART GAP DISCLOSURE: The resume provided is the TAILORED version. Only disclose gaps that genuinely REMAIN -- if the resume addresses a requirement (even partially), do NOT mention it as a gap.',
+      '\n## Instructions\nGenerate a table-format cover letter as structured JSON. Map EXACTLY 3 key JD requirements to my experience. SMART GAP DISCLOSURE: The resume provided is the TAILORED version. Only disclose gaps that genuinely REMAIN -- if the resume addresses a requirement (even partially), do NOT mention it as a gap.',
     );
   } else {
     parts.push(
