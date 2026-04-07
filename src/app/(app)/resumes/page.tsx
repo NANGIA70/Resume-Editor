@@ -166,8 +166,17 @@ export default function ResumesPage() {
   };
 
   const handleDelete = async (id: string) => {
-    // Check if this resume has children (via the tree data)
-    const targetNode = rootNodes.find((n) => n.id === id);
+    // Search full tree (not just root level) for the node
+    function findNode(nodes: TreeNode[], targetId: string): TreeNode | null {
+      for (const n of nodes) {
+        if (n.id === targetId) return n;
+        const found = findNode(n.children, targetId);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    const targetNode = findNode(rootNodes, id);
     if (targetNode && targetNode.children.length > 0) {
       setDeleteBlockedResume({
         name: targetNode.name,
@@ -185,7 +194,14 @@ export default function ResumesPage() {
       });
 
       if (!res.ok) {
-        // Revert on failure (could be server-side hasChildren check)
+        const data = await res.json().catch(() => null);
+        if (data?.code === 'HAS_CHILDREN') {
+          setDeleteBlockedResume({
+            name: targetNode?.name ?? 'Resume',
+            childCount: data.childCount ?? 0,
+          });
+        }
+        // Revert optimistic removal
         fetchResumes();
       }
     } catch {

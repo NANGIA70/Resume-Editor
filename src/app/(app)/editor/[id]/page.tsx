@@ -146,6 +146,18 @@ export default function EditorPage({
   const [parentResumeId, setParentResumeId] = useState<string | null>(null);
   const [parentName, setParentName] = useState<string | null>(null);
 
+  // Clean up empty child resume on unmount (navigate away without finishing tailoring)
+  useEffect(() => {
+    return () => {
+      const store = useTailoringStore.getState();
+      if (store.childResumeId && store.suggestions.length === 0) {
+        // Fire-and-forget: delete the empty child
+        fetch(`/api/resumes/${store.childResumeId}`, { method: 'DELETE' }).catch(() => {});
+        useTailoringStore.setState({ childResumeId: null, childResumeName: null });
+      }
+    };
+  }, []);
+
   // Hook up auto-save (watches store changes, debounces PUT to API)
   const { status: saveStatus, flush } = useAutoSave(id);
 

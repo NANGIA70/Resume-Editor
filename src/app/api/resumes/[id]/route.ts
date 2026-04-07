@@ -88,6 +88,17 @@ export async function DELETE(request: Request, context: RouteContext) {
 
   try {
     const { id } = await context.params;
+
+    // Check for children before delete — return 409 with details
+    const hasChildren = await resumeRepository.hasChildren(userId, id);
+    if (hasChildren) {
+      const children = await resumeRepository.findChildren(userId, id);
+      return NextResponse.json(
+        { error: 'Cannot delete a resume with tailored versions. Delete or archive them first.', code: 'HAS_CHILDREN', childCount: children.length },
+        { status: 409 }
+      );
+    }
+
     const deleted = await resumeRepository.remove(userId, id);
 
     if (!deleted) {

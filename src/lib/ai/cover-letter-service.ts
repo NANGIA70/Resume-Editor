@@ -130,6 +130,10 @@ export async function generateCoverLetterContent(
       if (!parsed.intro || !Array.isArray(parsed.rows) || !parsed.gapDisclosure) {
         throw new Error('Invalid table format: missing intro, rows, or gapDisclosure');
       }
+      // Hard cap: max 4 rows to fit on one page
+      if (parsed.rows.length > 4) {
+        parsed.rows = parsed.rows.slice(0, 4);
+      }
       return parsed as TableCoverLetterContent;
     } else {
       // Validate prose structure
