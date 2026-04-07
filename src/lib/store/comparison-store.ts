@@ -14,6 +14,13 @@ import type { ResumeDocument } from '@/types/resume';
 import type { BulletComparison } from '@/types/lineage';
 import { diffResumeDocuments } from '@/lib/ai/diff-engine';
 
+export interface UndoEntry {
+  targetId: string;
+  previousDoc: ResumeDocument;
+  direction: 'left-to-right' | 'right-to-left';
+  bulletIndex: number;
+}
+
 export interface ComparisonStore {
   leftId: string | null;
   rightId: string | null;
@@ -27,6 +34,8 @@ export interface ComparisonStore {
   loading: boolean;
   error: string | null;
   cherryPickingIndex: number | null;
+  undoStack: UndoEntry[];
+  undoing: boolean;
 
   // Actions
   loadComparison: (leftId: string, rightId: string) => Promise<void>;
@@ -34,6 +43,7 @@ export interface ComparisonStore {
     direction: 'left-to-right' | 'right-to-left',
     bulletIndex: number
   ) => Promise<void>;
+  undoCherryPick: () => Promise<void>;
   clear: () => void;
 }
 
@@ -59,6 +69,8 @@ export const useComparisonStore = create<ComparisonStore>((set, get) => ({
   loading: false,
   error: null,
   cherryPickingIndex: null,
+  undoStack: [],
+  undoing: false,
 
   loadComparison: async (leftId: string, rightId: string) => {
     set({ loading: true, error: null, leftId, rightId });
@@ -100,19 +112,33 @@ export const useComparisonStore = create<ComparisonStore>((set, get) => ({
   },
 
   cherryPick: async (direction, bulletIndex) => {
-    const { diffs, leftId, rightId, leftDoc, rightDoc } = get();
+    const { diffs, leftId, rightId, leftDoc, rightDoc, undoStack } = get();
     const comparison = diffs[bulletIndex];
     if (!comparison || !leftDoc || !rightDoc || !leftId || !rightId) return;
 
     set({ cherryPickingIndex: bulletIndex });
 
     try {
+      // Snapshot the target document before modification for undo
+      const targetDocForSnapshot =
+        direction === 'left-to-right' ? rightDoc : leftDoc;
+      const snapshot: ResumeDocument = {
+        ...targetDocForSnapshot,
+        sections: JSON.parse(JSON.stringify(targetDocForSnapshot.sections)),
+      };
+      const targetId =
+        direction === 'left-to-right' ? rightId : leftId;
+      const newStack = [
+        ...undoStack,
+        { targetId, previousDoc: snapshot, direction, bulletIndex },
+      ];
+      // Cap at 10 entries
+      if (newStack.length > 10) newStack.shift();
+      set({ undoStack: newStack });
       const sourceText =
         direction === 'left-to-right'
           ? comparison.leftBullet
           : comparison.rightBullet;
-      const targetId =
-        direction === 'left-to-right' ? rightId : leftId;
       const targetDoc =
         direction === 'left-to-right' ? { ...rightDoc } : { ...leftDoc };
 
@@ -169,6 +195,42 @@ export const useComparisonStore = create<ComparisonStore>((set, get) => ({
     }
   },
 
+  undoCherryPick: async () => {
+    const { undoStack, leftId, rightId, leftDoc, rightDoc } = get();
+    if (undoStack.length === 0 || !leftDoc || !rightDoc) return;
+
+    const newStack = [...undoStack];
+    const entry = newStack.pop()!;
+    set({ undoStack: newStack, undoing: true });
+
+    try {
+      // Restore previous document via API
+      await fetch(`/api/resumes/${entry.targetId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          documentJson: JSON.stringify(entry.previousDoc),
+        }),
+      });
+
+      // Update local state with restored document
+      const isLeftTarget = entry.targetId === leftId;
+      const newLeftDoc = isLeftTarget ? entry.previousDoc : leftDoc;
+      const newRightDoc = isLeftTarget ? rightDoc : entry.previousDoc;
+      const newDiffs = diffResumeDocuments(newLeftDoc, newRightDoc);
+
+      set({
+        leftDoc: newLeftDoc,
+        rightDoc: newRightDoc,
+        diffs: newDiffs,
+        undoing: false,
+      });
+    } catch {
+      // Restore the entry on failure so user can retry
+      set({ undoStack: [...get().undoStack, entry], undoing: false });
+    }
+  },
+
   clear: () => {
     set({
       leftId: null,
@@ -183,6 +245,8 @@ export const useComparisonStore = create<ComparisonStore>((set, get) => ({
       loading: false,
       error: null,
       cherryPickingIndex: null,
+      undoStack: [],
+      undoing: false,
     });
   },
 }));
