@@ -178,7 +178,7 @@ Plans:
 | 10. Dashboard & Settings | v2.0 | 3/3 | Complete | 2026-03-19 |
 | 11. Experience Bank Dedup & AI Enhancement | v2.0 | 4/4 | Complete | 2026-03-20 |
 | 11.1 Deep Analysis AI Pipeline Overhaul | v2.0 | 4/4 | Complete | 2026-03-25 |
-| 12. Resume Lineage Tree | | 5/7 | Gap Closure | 2026-04-02 |
+| 12. Resume Lineage Tree | | 7/7 | Complete | 2026-04-07 |
 
 ## Dependency Graph
 
@@ -323,8 +323,8 @@ Plans:
 - [x] 12-03-PLAN.md — Lineage tree page (React Flow + dagre), grouped card grid, sidebar nav
 - [x] 12-04-PLAN.md — Side-by-side diff/compare view with cherry-pick
 - [x] 12-05-PLAN.md — Post-tailor cover letter prompt, kanban resume badge, auto-archive, delete protection
-- [ ] 12-06-PLAN.md — [GAP] Fix cover letter one-page overflow + child naming cascade
-- [ ] 12-07-PLAN.md — [GAP] Cherry-pick undo/revert capability
+- [x] 12-06-PLAN.md — [GAP] Fix cover letter one-page overflow + child naming cascade
+- [x] 12-07-PLAN.md — [GAP] Cherry-pick undo/revert capability
 
 ---
 *Roadmap created: 2026-03-09*

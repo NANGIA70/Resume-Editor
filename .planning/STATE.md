@@ -3,23 +3,23 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Product Experience
 current_phase: Phase 12 — Resume Lineage Tree
-current_plan: Plan 5 of 5 complete (cover letter post-tailoring flow)
+current_plan: Plan 7 of 7 complete (cherry-pick undo)
 status: phase-complete
-stopped_at: Completed 12-05-PLAN.md (cover letter post-tailoring flow)
-last_updated: "2026-04-02T00:00:00Z"
+stopped_at: Completed 12-07-PLAN.md (cherry-pick undo capability)
+last_updated: "2026-04-07T00:00:00Z"
 progress:
   total_phases: 10
   completed_phases: 8
-  total_plans: 34
-  completed_plans: 33
+  total_plans: 35
+  completed_plans: 35
 ---
 
 # Project State: ResumeForge
 
-**Last updated:** 2026-04-02
+**Last updated:** 2026-04-07
 **Current phase:** Phase 12 — Resume Lineage Tree
-**Current plan:** Plan 5 of 5 complete (cover letter post-tailoring flow)
-**Overall status:** Phase 12 complete. All 5 plans done.
+**Current plan:** Plan 7 of 7 complete (cherry-pick undo)
+**Overall status:** Phase 12 complete. All 7 plans done (including 2 gap closure).
 
 ## Phase Status
 
@@ -34,7 +34,7 @@ progress:
 | 10 | Dashboard & Settings | Complete | 3/3 |
 | 11 | Experience Bank Dedup & AI Enhancement | Complete | 4/4 |
 | 11.1 | Deep Analysis AI Pipeline Overhaul (INSERTED) | Complete | 4/4 |
-| 12 | Resume Lineage Tree | Complete | 5/5 |
+| 12 | Resume Lineage Tree | Complete | 7/7 |
 
 ## What Has Been Done
 
@@ -87,12 +87,14 @@ progress:
   - Plan 02 DONE: Persona prompt overhaul -- 4 domain-expert frameworks with structured JSON output types
   - Plan 03 DONE: Opus judge/arbitrator pipeline, gap report UI, confidence gating, editor orchestration
   - Plan 04 DONE: Cover letter quality overhaul -- structured editors, live preview, full Overleaf template
-- Phase 12 COMPLETE: Resume Lineage Tree (5 plans)
+- Phase 12 COMPLETE: Resume Lineage Tree (7 plans, including 2 gap closure)
   - Plan 01 DONE: Lineage schema + repository (parentResumeId, coverLetters table, tree queries, buildTree)
   - Plan 02 DONE: Clone-on-tailor flow + API routes (clone/tree/children/cover-letter CRUD, parent breadcrumb)
   - Plan 03 DONE: Tree visualization page
   - Plan 04 DONE: Diff view and cherry-pick (side-by-side comparison, word-level highlighting, cherry-pick)
   - Plan 05 DONE: Cover letter post-tailoring flow (smart gap disclosure, kanban badge, auto-archive)
+  - Plan 06 DONE: [GAP] Fix cover letter one-page overflow + child naming cascade
+  - Plan 07 DONE: [GAP] Cherry-pick undo/revert capability (undo stack, Ctrl+Z, undo button)
 
 ## Decisions Made
 
@@ -147,6 +149,8 @@ progress:
 | Lazy auto-archive on findAll | 2026-04-02 | autoArchiveStale() called from findAll(); inner join with applications table for rejected 30+ days |
 | preSelectedResumeId for CL dialog | 2026-04-02 | Reuse CoverLetterDialog across post-tailor prompt, toolbar, child card menu with pre-selection |
 | Client-side delete protection | 2026-04-02 | Check tree node children before API call for immediate UI feedback |
+| Snapshot-before-mutation undo pattern | 2026-04-07 | Deep clone target doc before cherry-pick API write; max 10 entries to limit memory |
+| Undo failure retry via stack push-back | 2026-04-07 | On undo API failure, push entry back to stack so user can retry |
 
 ## Roadmap Evolution
 
@@ -203,6 +207,8 @@ progress:
 | 12-02 | 6min | 2 | 10 |
 | 12-04 | 7min | 2 | 7 |
 | 12-05 | 12min | 2 | 16 |
+| 12-06 | 2min | 2 | 5 |
+| 12-07 | 2min | 2 | 3 |
 
 ## Blockers
 
@@ -210,7 +216,7 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 12-05-PLAN.md (cover letter post-tailoring flow) -- Phase 12 complete
+- **Stopped at:** Completed 12-07-PLAN.md (cherry-pick undo capability) -- Phase 12 gap closure complete
 - **Resume with:** Next phase planning
 
 ## Future Ideas (captured during testing)
