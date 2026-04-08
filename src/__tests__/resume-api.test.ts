@@ -27,6 +27,10 @@ vi.mock('@/lib/db/resume-repository', () => ({
     update: vi.fn(),
     remove: vi.fn(),
     duplicate: vi.fn(),
+    hasChildren: vi.fn().mockResolvedValue(false),
+    findChildren: vi.fn().mockResolvedValue([]),
+    findRootAncestor: vi.fn(),
+    cloneForTailoring: vi.fn(),
   },
 }));
 

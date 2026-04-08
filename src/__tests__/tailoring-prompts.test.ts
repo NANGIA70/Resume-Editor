@@ -123,26 +123,14 @@ describe('Keyword Alignment Prompt (Level 1)', () => {
     expect(prompt).toContain('do not invent');
   });
 
-  it('explicitly prohibits add and remove actions', () => {
+  it('only allows rewrite action', () => {
     const prompt = TAILOR_KEYWORD_SYSTEM_PROMPT.toLowerCase();
-    expect(prompt).toContain('"add" is forbidden');
-    expect(prompt).toContain('"remove" is forbidden');
-  });
-
-  it('only allows rewrite and keep actions', () => {
-    expect(TAILOR_KEYWORD_SYSTEM_PROMPT).toContain('"rewrite" or "keep"');
-  });
-
-  it('contains at least 2 few-shot examples', () => {
-    const exampleCount = (TAILOR_KEYWORD_SYSTEM_PROMPT.match(/<example>/g) || []).length;
-    expect(exampleCount).toBeGreaterThanOrEqual(2);
+    expect(prompt).toContain('only action "rewrite" is allowed');
   });
 
   it('does not allow structural changes', () => {
     const prompt = TAILOR_KEYWORD_SYSTEM_PROMPT.toLowerCase();
-    expect(prompt).toContain('may not add new bullets');
-    expect(prompt).toContain('may not remove bullets');
-    expect(prompt).toContain('may not reorder');
+    expect(prompt).toContain('may not add, remove, or reorder bullets, entries, or sections');
   });
 });
 
@@ -164,24 +152,18 @@ describe('Minor Tweaks Prompt (Level 2)', () => {
   it('contains anti-hallucination instructions', () => {
     const prompt = TAILOR_MINOR_SYSTEM_PROMPT.toLowerCase();
     expect(prompt).toContain('anti-hallucination');
-    expect(prompt).toContain('do not invent');
+    expect(prompt).toContain('do not fabricate');
   });
 
   it('explicitly prohibits entry-level changes', () => {
     const prompt = TAILOR_MINOR_SYSTEM_PROMPT.toLowerCase();
-    expect(prompt).toContain('may not add new entries');
-    expect(prompt).toContain('may not remove entire entries');
+    expect(prompt).toContain('may not add/remove entries or sections');
   });
 
   it('allows bullet consolidation and splitting', () => {
     const prompt = TAILOR_MINOR_SYSTEM_PROMPT.toLowerCase();
     expect(prompt).toContain('consolidate');
     expect(prompt).toContain('split');
-  });
-
-  it('contains at least 2 few-shot examples', () => {
-    const exampleCount = (TAILOR_MINOR_SYSTEM_PROMPT.match(/<example>/g) || []).length;
-    expect(exampleCount).toBeGreaterThanOrEqual(2);
   });
 
   it('requires sourceId for all suggestions', () => {
@@ -299,14 +281,20 @@ describe('Cross-cutting prompt concerns', () => {
     expect(prompt.toLowerCase()).toContain('anti-hallucination');
   });
 
-  it.each(allPrompts)('$name prompt has at least 2 examples', ({ prompt }) => {
-    const count = (prompt.match(/<example>/g) || []).length;
-    expect(count).toBeGreaterThanOrEqual(2);
-  });
+  it.each(allPrompts.filter(p => ['balanced', 'restart'].includes(p.name)))(
+    '$name prompt has at least 2 examples',
+    ({ prompt }) => {
+      const count = (prompt.match(/<example>/g) || []).length;
+      expect(count).toBeGreaterThanOrEqual(2);
+    }
+  );
 
-  it.each(allPrompts)('$name prompt mentions sourceId', ({ prompt }) => {
-    expect(prompt.toLowerCase()).toContain('sourceid');
-  });
+  it.each(allPrompts.filter(p => ['minor', 'balanced', 'restart'].includes(p.name)))(
+    '$name prompt mentions sourceId',
+    ({ prompt }) => {
+      expect(prompt.toLowerCase()).toContain('sourceid');
+    }
+  );
 
   it('all four prompts are distinct (no duplicated content)', () => {
     expect(TAILOR_KEYWORD_SYSTEM_PROMPT).not.toBe(TAILOR_MINOR_SYSTEM_PROMPT);

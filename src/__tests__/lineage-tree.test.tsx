@@ -208,7 +208,7 @@ describe('LineageTree', () => {
     expect(flowEl.getAttribute('data-node-count')).toBe('2');
   });
 
-  it('renders controls, background, and minimap', () => {
+  it('renders controls (no background/minimap after design overhaul)', () => {
     render(
       <LineageTree
         treeNodes={[makeTreeNode()]}
@@ -216,8 +216,6 @@ describe('LineageTree', () => {
       />
     );
 
-    expect(screen.getByTestId('rf-background')).toBeDefined();
     expect(screen.getByTestId('rf-controls')).toBeDefined();
-    expect(screen.getByTestId('rf-minimap')).toBeDefined();
   });
 });

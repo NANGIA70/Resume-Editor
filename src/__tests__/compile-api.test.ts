@@ -85,11 +85,11 @@ describeIfLatex('POST /api/compile', () => {
     expect(buffer.subarray(0, 5).toString()).toBe('%PDF-');
   }, 30000); // 30s timeout for compilation
 
-  it('returns 400 for invalid document (missing firstName)', async () => {
+  it('compiles successfully even with empty firstName (lenient validation)', async () => {
     const { POST } = await import('@/app/api/compile/route');
     const { sampleResume } = await import('@/lib/resume/fixtures');
 
-    const invalidDoc = {
+    const docWithEmptyName = {
       ...sampleResume,
       metadata: { ...sampleResume.metadata, firstName: '' },
     };
@@ -97,16 +97,15 @@ describeIfLatex('POST /api/compile', () => {
     const request = new Request('http://localhost/api/compile', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ document: invalidDoc }),
+      body: JSON.stringify({ document: docWithEmptyName }),
     });
 
     const response = await POST(request);
 
-    expect(response.status).toBe(400);
-    const body = await response.json();
-    expect(body.error).toBe('Invalid document');
-    expect(body.details).toBeDefined();
-  });
+    // Route uses safeParse with passthrough — validation issues are warned but not rejected
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Content-Type')).toBe('application/pdf');
+  }, 30000);
 
   it('returns 400 for unknown templateId', async () => {
     const { POST } = await import('@/app/api/compile/route');
