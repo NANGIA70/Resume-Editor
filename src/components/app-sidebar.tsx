@@ -216,13 +216,17 @@ export function AppSidebar() {
                 className="w-56"
               >
                 <DropdownMenuItem
-                  onSelect={() => router.push('/settings')}
+                  onClick={() => router.push('/settings')}
+                  className="cursor-pointer"
                 >
                   <Settings />
                   Settings
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={handleLogout}>
+                <DropdownMenuItem
+                  onClick={handleLogout}
+                  className="text-destructive focus:text-destructive cursor-pointer"
+                >
                   <LogOut />
                   Log out
                 </DropdownMenuItem>
