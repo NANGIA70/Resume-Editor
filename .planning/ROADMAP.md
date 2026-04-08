@@ -179,7 +179,7 @@ Plans:
 | 11. Experience Bank Dedup & AI Enhancement | v2.0 | 4/4 | Complete | 2026-03-20 |
 | 11.1 Deep Analysis AI Pipeline Overhaul | v2.0 | 4/4 | Complete | 2026-03-25 |
 | 12. Resume Lineage Tree | | 7/7 | Complete | 2026-04-07 |
-| 13. Tech Debt Cleanup | | 0/2 | Planned | |
+| 13. Tech Debt Cleanup | | 1/2 | In Progress | |
 
 ## Dependency Graph
 
@@ -344,7 +344,7 @@ Plans:
 **Plans:** 2 plans
 
 Plans:
-- [ ] 13-01-PLAN.md — Auth guard middleware, orphaned route cleanup, Accordion fix, TODO stubs
+- [x] 13-01-PLAN.md — Auth guard middleware, orphaned route cleanup, Accordion fix, TODO stubs
 - [ ] 13-02-PLAN.md — Cover letters list page, sidebar nav update, resumes view toggle
 
 ### Phase 13: Tech Debt Cleanup — Requirement Traceability

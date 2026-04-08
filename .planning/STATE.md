@@ -2,24 +2,24 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Full Product Experience
-current_phase: Phase 12 — Resume Lineage Tree
-current_plan: Plan 7 of 7 complete (cherry-pick undo)
-status: phase-complete
-stopped_at: Completed 12-07-PLAN.md (cherry-pick undo capability)
-last_updated: "2026-04-07T00:00:00Z"
+current_phase: Phase 13 — Tech Debt Cleanup
+current_plan: Plan 1 of 2 complete (auth guard + cleanup)
+status: in-progress
+stopped_at: Completed 13-01-PLAN.md (auth guard, orphaned routes, Accordion fix, TODO stubs)
+last_updated: "2026-04-08T17:43:40Z"
 progress:
-  total_phases: 10
+  total_phases: 11
   completed_phases: 8
-  total_plans: 35
-  completed_plans: 35
+  total_plans: 37
+  completed_plans: 36
 ---
 
 # Project State: ResumeForge
 
 **Last updated:** 2026-04-07
-**Current phase:** Phase 12 — Resume Lineage Tree
-**Current plan:** Plan 7 of 7 complete (cherry-pick undo)
-**Overall status:** Phase 12 complete. All 7 plans done (including 2 gap closure).
+**Current phase:** Phase 13 — Tech Debt Cleanup
+**Current plan:** Plan 1 of 2 complete (auth guard + cleanup)
+**Overall status:** Phase 13 in progress. Plan 01 done (auth guard, orphaned routes, Accordion fix).
 
 ## Phase Status
 
@@ -95,6 +95,8 @@ progress:
   - Plan 05 DONE: Cover letter post-tailoring flow (smart gap disclosure, kanban badge, auto-archive)
   - Plan 06 DONE: [GAP] Fix cover letter one-page overflow + child naming cascade
   - Plan 07 DONE: [GAP] Cherry-pick undo/revert capability (undo stack, Ctrl+Z, undo button)
+- Phase 13 IN PROGRESS: Tech Debt Cleanup (1/2 plans done)
+  - Plan 01 DONE: Auth guard middleware, orphaned route removal, Accordion fix, TODO stubs
 
 ## Decisions Made
 
@@ -153,6 +155,9 @@ progress:
 | Server-side root ancestor in clone API | 2026-04-07 | findRootAncestor() prevents suffix cascading on re-tailoring |
 | Snapshot-before-mutation undo pattern | 2026-04-07 | Deep clone target doc before cherry-pick API write; max 10 entries to limit memory |
 | Undo failure retry via stack push-back | 2026-04-07 | On undo API failure, push entry back to stack so user can retry |
+| middleware.ts with explicit route-group matcher | 2026-04-08 | config.matcher targets (app) route patterns instead of broad negative lookahead |
+| callbackURL param for auth redirect | 2026-04-08 | Aligned with better-auth conventions for post-login redirect |
+| Controlled Accordion via useEffect sync | 2026-04-08 | sectionIds.join(',') as dependency key for efficient change detection |
 
 ## Roadmap Evolution
 
@@ -211,6 +216,7 @@ progress:
 | 12-05 | 12min | 2 | 16 |
 | 12-06 | 2min | 2 | 5 |
 | 12-07 | 2min | 2 | 3 |
+| 13-01 | 2min | 2 | 5 |
 
 ## Blockers
 
@@ -218,8 +224,8 @@ None currently.
 
 ## Session Continuity
 
-- **Stopped at:** Completed 12-07-PLAN.md (cherry-pick undo capability) -- Phase 12 gap closure complete
-- **Resume with:** Next phase planning
+- **Stopped at:** Completed 13-01-PLAN.md (auth guard, orphaned routes, Accordion fix, TODO stubs)
+- **Resume with:** Execute 13-02-PLAN.md (cover letters page, view toggle)
 
 ## Future Ideas (captured during testing)
 
