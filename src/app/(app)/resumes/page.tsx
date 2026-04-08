@@ -15,7 +15,8 @@
  */
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { Plus, FileText, AlertTriangle } from 'lucide-react';
+import Link from 'next/link';
+import { Plus, FileText, AlertTriangle, LayoutGrid, GitBranch } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -31,10 +32,67 @@ import { useEditorTabsStore } from '@/lib/store/editor-tabs-store';
 import { ResumeCardGrid } from '@/components/resumes/resume-card-grid';
 import { ResumeCardGroup } from '@/components/resumes/resume-card-group';
 import { NewResumeDialog } from '@/components/resumes/new-resume-dialog';
+import { formatRelativeDate } from '@/lib/utils';
 import { buildTree, type TreeNode } from '@/types/lineage';
 import type { ResumeRow } from '@/lib/db/resume-repository';
 
 const LOCALSTORAGE_KEY = 'resume-forge-storage';
+const VIEW_MODE_KEY = 'resumeforge-resumes-view';
+
+/* ---------- ATS Score Badge (shared for lineage view) ---------- */
+
+function AtsScoreBadge({ score }: { score: number | null }) {
+  if (score === null || score === undefined) return null;
+  const color =
+    score >= 80
+      ? 'text-emerald-600 bg-emerald-500/10 border-emerald-500/20'
+      : score >= 60
+        ? 'text-amber-600 bg-amber-500/10 border-amber-500/20'
+        : 'text-red-600 bg-red-500/10 border-red-500/20';
+  return (
+    <span
+      className={`inline-flex items-center rounded-full border px-1.5 py-0.5 text-[10px] font-semibold ${color}`}
+    >
+      ATS {score}
+    </span>
+  );
+}
+
+/* ---------- Lineage Tree Item ---------- */
+
+function LineageTreeItem({
+  node,
+  depth,
+}: {
+  node: TreeNode;
+  depth: number;
+}) {
+  return (
+    <>
+      <Link
+        href={`/editor/${node.id}`}
+        className="group flex items-center gap-3 rounded-lg border border-border bg-card p-3 transition-colors hover:bg-muted/50"
+        style={{ marginLeft: depth * 24 }}
+      >
+        {depth > 0 && (
+          <span className="text-muted-foreground/40 text-xs">{'|--'}</span>
+        )}
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-serif text-sm font-medium text-foreground">
+            {node.name}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {formatRelativeDate(node.updatedAt)}
+          </p>
+        </div>
+        <AtsScoreBadge score={node.atsScore} />
+      </Link>
+      {node.children.map((child) => (
+        <LineageTreeItem key={child.id} node={child} depth={depth + 1} />
+      ))}
+    </>
+  );
+}
 
 export default function ResumesPage() {
   const [resumes, setResumes] = useState<ResumeRow[]>([]);
@@ -42,6 +100,21 @@ export default function ResumesPage() {
   const [newDialogOpen, setNewDialogOpen] = useState(false);
   const [migrated, setMigrated] = useState(false);
   const migrationAttempted = useRef(false);
+
+  // View mode toggle with localStorage persistence
+  const [viewMode, setViewMode] = useState<'grid' | 'lineage'>('grid');
+
+  useEffect(() => {
+    const saved = localStorage.getItem(VIEW_MODE_KEY);
+    if (saved === 'grid' || saved === 'lineage') {
+      setViewMode(saved);
+    }
+  }, []);
+
+  const handleViewModeChange = (mode: 'grid' | 'lineage') => {
+    setViewMode(mode);
+    localStorage.setItem(VIEW_MODE_KEY, mode);
+  };
 
   // Delete protection: warn when parent has children
   const [deleteBlockedResume, setDeleteBlockedResume] = useState<{
@@ -271,10 +344,39 @@ export default function ResumesPage() {
         <h1 className="font-serif text-2xl font-normal text-foreground">
           Resumes
         </h1>
-        <Button onClick={() => setNewDialogOpen(true)}>
-          <Plus className="h-4 w-4" data-icon="inline-start" />
-          New Resume
-        </Button>
+        <div className="flex items-center gap-3">
+          {/* View toggle */}
+          <div className="inline-flex rounded-lg border border-border p-0.5 gap-0.5">
+            <button
+              onClick={() => handleViewModeChange('grid')}
+              className={`px-2.5 py-1 rounded-md text-xs inline-flex items-center gap-1 transition-colors ${
+                viewMode === 'grid'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-muted text-muted-foreground hover:text-foreground'
+              }`}
+              aria-label="Grid view"
+            >
+              <LayoutGrid className="h-3.5 w-3.5" />
+              Grid
+            </button>
+            <button
+              onClick={() => handleViewModeChange('lineage')}
+              className={`px-2.5 py-1 rounded-md text-xs inline-flex items-center gap-1 transition-colors ${
+                viewMode === 'lineage'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-muted text-muted-foreground hover:text-foreground'
+              }`}
+              aria-label="Lineage view"
+            >
+              <GitBranch className="h-3.5 w-3.5" />
+              Lineage
+            </button>
+          </div>
+          <Button onClick={() => setNewDialogOpen(true)}>
+            <Plus className="h-4 w-4" data-icon="inline-start" />
+            New Resume
+          </Button>
+        </div>
       </div>
 
       {/* Content */}
@@ -300,7 +402,7 @@ export default function ResumesPage() {
             </CardContent>
           </Card>
         </div>
-      ) : (
+      ) : viewMode === 'grid' ? (
         /* Card grid: only root nodes shown at top level, children grouped under parents */
         <ResumeCardGrid>
           {rootNodes.map((node) => (
@@ -314,6 +416,13 @@ export default function ResumesPage() {
             />
           ))}
         </ResumeCardGrid>
+      ) : (
+        /* Lineage view: indented hierarchical list */
+        <div className="flex flex-col gap-2">
+          {rootNodes.map((node) => (
+            <LineageTreeItem key={node.id} node={node} depth={0} />
+          ))}
+        </div>
       )}
 
       {/* New Resume Dialog */}
