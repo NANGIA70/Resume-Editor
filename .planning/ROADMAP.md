@@ -326,6 +326,16 @@ Plans:
 - [x] 12-06-PLAN.md — [GAP] Fix cover letter one-page overflow + child naming cascade
 - [x] 12-07-PLAN.md — [GAP] Cherry-pick undo/revert capability
 
+### Phase 13: Tech Debt Cleanup
+
+**Goal:** Close all tech debt from v2.0 milestone audit: client-side auth guard, cover letter persistence UI, orphaned API routes, grid/lineage view toggle, Accordion warning fix, and remove dead code.
+**Requirements**: DEBT-AUTH-GUARD, DEBT-CL-PERSIST, DEBT-ORPHAN-ROUTES, DEBT-VIEW-TOGGLE, DEBT-UI-POLISH
+**Depends on:** Phase 12
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 13 to break down)
+
 ---
 *Roadmap created: 2026-03-09*
 *v2.0 roadmap added: 2026-03-16*
