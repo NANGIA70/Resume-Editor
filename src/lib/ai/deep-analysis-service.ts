@@ -15,6 +15,12 @@
  */
 
 import type Anthropic from '@anthropic-ai/sdk';
+
+// TODO [Phase Future]: Deep Analysis without JD (plain quality check)
+// Run multi-persona analysis against resume alone (no job description).
+// Evaluates general quality: bullet strength, quantification, clarity,
+// structure, ATS-friendliness. Separate button from JD-based analysis.
+// See STATE.md "Future Ideas" for full description.
 import {
   RECRUITER_PROMPT,
   HIRING_MANAGER_PROMPT,

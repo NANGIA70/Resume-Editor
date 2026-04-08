@@ -9,7 +9,7 @@
  * be reordered via nested DndContext.
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   DndContext,
   closestCenter,
@@ -99,6 +99,18 @@ export function SectionList() {
 
   const sectionIds = sections.map((s) => s.id);
 
+  // Controlled accordion state — avoids controlled/uncontrolled console warning.
+  // New sections open automatically via useEffect that detects added IDs.
+  const [openSections, setOpenSections] = useState<(string | null)[]>(sectionIds);
+
+  useEffect(() => {
+    setOpenSections((prev) => {
+      const newIds = sectionIds.filter((id) => !prev.includes(id));
+      if (newIds.length === 0) return prev;
+      return [...prev, ...newIds];
+    });
+  }, [sectionIds.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <div className="space-y-4 pl-6">
       <DndContext
@@ -108,7 +120,7 @@ export function SectionList() {
         onDragEnd={handleSectionDragEnd}
       >
         <SortableContext items={sectionIds} strategy={verticalListSortingStrategy}>
-          <Accordion multiple defaultValue={sectionIds}>
+          <Accordion multiple value={openSections} onValueChange={setOpenSections}>
             {sections.map((section) => (
               <SortableSection key={section.id} id={section.id}>
                 <AccordionItem value={section.id}>

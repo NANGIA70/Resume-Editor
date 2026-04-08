@@ -16,6 +16,12 @@
 
 import { RESUME_WRITING_RULES } from './resume-rules';
 
+// TODO [Phase Future]: Two-pass judge pipeline (compile-verify-trim)
+// Generate suggestions freely -> apply to resume copy -> compile LaTeX ->
+// parse .log for Overfull \hbox warnings -> fire targeted trim calls for
+// overflowing bullets with exact char budget + JD context.
+// See STATE.md "Future Ideas" for full description.
+
 /**
  * Intensity level descriptions -- defines what the judge is allowed to do
  * at each intensity level. Extracted from the 4 tailoring prompts.
