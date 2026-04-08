@@ -179,6 +179,7 @@ Plans:
 | 11. Experience Bank Dedup & AI Enhancement | v2.0 | 4/4 | Complete | 2026-03-20 |
 | 11.1 Deep Analysis AI Pipeline Overhaul | v2.0 | 4/4 | Complete | 2026-03-25 |
 | 12. Resume Lineage Tree | | 7/7 | Complete | 2026-04-07 |
+| 13. Tech Debt Cleanup | | 0/2 | Planned | |
 
 ## Dependency Graph
 
@@ -212,7 +213,10 @@ Phase 11: Experience Bank Dedup & AI Enhancement [Complete]
 Phase 11.1: Deep Analysis AI Pipeline Overhaul (INSERTED) [Complete]
     |
     v
-Phase 12: Resume Lineage Tree [Gap Closure]
+Phase 12: Resume Lineage Tree [Complete]
+    |
+    v
+Phase 13: Tech Debt Cleanup
     |
     v
   [v2.x Release]
@@ -331,10 +335,29 @@ Plans:
 **Goal:** Close all tech debt from v2.0 milestone audit: client-side auth guard, cover letter persistence UI, orphaned API routes, grid/lineage view toggle, Accordion warning fix, and remove dead code.
 **Requirements**: DEBT-AUTH-GUARD, DEBT-CL-PERSIST, DEBT-ORPHAN-ROUTES, DEBT-VIEW-TOGGLE, DEBT-UI-POLISH
 **Depends on:** Phase 12
-**Plans:** 0 plans
+**Success Criteria** (what must be TRUE):
+  1. Unauthenticated users are redirected to /auth before seeing any protected page
+  2. Cover letters are viewable and manageable from a dedicated page
+  3. No orphaned API routes exist
+  4. Resumes page has grid/lineage view toggle
+  5. No Accordion console warnings in editor
+**Plans:** 2 plans
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 13 to break down)
+- [ ] 13-01-PLAN.md — Auth guard middleware, orphaned route cleanup, Accordion fix, TODO stubs
+- [ ] 13-02-PLAN.md — Cover letters list page, sidebar nav update, resumes view toggle
+
+### Phase 13: Tech Debt Cleanup — Requirement Traceability
+
+| Requirement | Description | Plan |
+|-------------|-------------|------|
+| DEBT-AUTH-GUARD | Client-side auth guard middleware for (app) routes | 13-01 |
+| DEBT-ORPHAN-ROUTES | Remove orphaned /api/resumes/tree and /api/resumes/[id]/children | 13-01 |
+| DEBT-UI-POLISH | Fix Accordion warning, add TODO stubs for future AI features | 13-01 |
+| DEBT-CL-PERSIST | Cover letter CRUD persistence UI (wire existing API routes) | 13-02 |
+| DEBT-VIEW-TOGGLE | Grid/lineage view toggle on /resumes page | 13-02 |
+
+**Phase 13 Coverage: 5/5 (100%)**
 
 ---
 *Roadmap created: 2026-03-09*
@@ -349,6 +372,7 @@ Plans:
 *Phase 11.1 planned: 2026-03-20*
 *Phase 12 planned: 2026-03-25*
 *Phase 12 gap closure: 2026-04-07*
+*Phase 13 planned: 2026-04-08*
 *Derived from: REQUIREMENTS.md, research/SUMMARY.md*
 
 ### Phase 11.1: Deep Analysis AI Pipeline Overhaul (INSERTED)
