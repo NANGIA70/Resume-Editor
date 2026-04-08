@@ -216,7 +216,7 @@ Phase 11.1: Deep Analysis AI Pipeline Overhaul (INSERTED) [Complete]
 Phase 12: Resume Lineage Tree [Complete]
     |
     v
-Phase 13: Tech Debt Cleanup
+Phase 13: Tech Debt Cleanup [Complete]
     |
     v
   [v2.x Release]
@@ -345,7 +345,7 @@ Plans:
 
 Plans:
 - [x] 13-01-PLAN.md — Auth guard middleware, orphaned route cleanup, Accordion fix, TODO stubs
-- [ ] 13-02-PLAN.md — Cover letters list page, sidebar nav update, resumes view toggle
+- [x] 13-02-PLAN.md — Cover letters list page, sidebar nav update, resumes view toggle
 
 ### Phase 13: Tech Debt Cleanup — Requirement Traceability
 
